@@ -38,7 +38,7 @@
   }
   function renderHome() {
     // Library tabs: one field at a time (search still looks across every field)
-    const TABS = [['EM', FIELD.EM], ['ICU', FIELD.ICU], ['Anaes', FIELD.Anaes], ['Paeds', FIELD.Paeds], ['Tutorial', 'Tutorials']];
+    const TABS = [['Tutorial', 'Tutorials'], ['EM', FIELD.EM], ['ICU', FIELD.ICU], ['Anaes', FIELD.Anaes], ['Paeds', FIELD.Paeds]];
     const inField = (s, f) => (f === 'Tutorial' ? !!s.tutorial : !s.tutorial && s.field === f);
     const ft = $('#fieldChips');
     if (ft) {

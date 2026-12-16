@@ -6,17 +6,24 @@
   <title>CrashCall</title>
   <meta name="description" content="Free interactive simulator for emergency medicine, critical care and anaesthesia: shock, airway and anaesthetic emergencies with live monitoring, drugs, imaging and physiology hints.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232047d4'/%3E%3Cpath d='M8 34h12l5-12 8 24 6-16 4 4h13' stroke='%23fff' stroke-width='5' fill='none' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#121a2e">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="CrashCall">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css?v=20261111a">
-  <link rel="stylesheet" href="theme.css?v=20261216d">
+  <link rel="stylesheet" href="theme.css?v=20261216e">
 </head>
 <body>
   <!-- ================= HOME ================= -->
   <section id="home" class="screen active">
     <header class="home-head">
       <div class="brand"><svg viewBox="0 0 38 38" width="38" height="38" aria-hidden="true"><rect width="38" height="38" rx="12" fill="var(--accent)"/><path d="M8 20h6l3-7 4 13 3-6h6" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>CrashCall</span></div>
-      <nav class="home-nav" aria-label="Main"><button class="pill" id="qrhHome">QRH</button><button class="pill" id="rcukHome" title="Resuscitation Council UK 2025 algorithms">RCUK 2025</button><button class="pill" id="progBtn">My progress</button><button class="pill" id="lbBtn">Leaderboard</button><button class="pill" id="adminBtn" hidden>Admin</button><button class="pill" id="themeBtn" aria-label="Toggle dark mode"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button><button class="pill dark" id="acctBtn" hidden>Sign in</button></nav>
+      <nav class="home-nav" aria-label="Main"><button class="pill" id="qrhHome">QRH</button><button class="pill" id="rcukHome" title="Resuscitation Council UK 2025 algorithms">RCUK 2025</button><button class="pill" id="progBtn">My progress</button><a class="pill" href="#installApp">Get the app</a><button class="pill" id="lbBtn">Leaderboard</button><button class="pill" id="adminBtn" hidden>Admin</button><button class="pill" id="themeBtn" aria-label="Toggle dark mode"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button><button class="pill dark" id="acctBtn" hidden>Sign in</button></nav>
     </header>
     <div class="hero-card">
       <div class="hero-main">
@@ -51,6 +58,18 @@
       <p class="lib-count" id="libCount"></p>
       <div class="grid" id="scnGrid"></div>
     </div>
+    <section class="install" id="installApp" aria-labelledby="installHead">
+      <div class="inst-top">
+        <div><h2 id="installHead">Use CrashCall as an app</h2><p class="inst-status">Add it to your home screen or computer: it opens full screen with its own icon. Nothing to download from an app store.</p></div>
+        <button class="cta-dark" id="installBtn" hidden>Install CrashCall</button>
+      </div>
+      <div class="inst-grid">
+        <div class="inst-card" data-dev="ios"><h3>iPhone and iPad <span class="inst-this" hidden>This device</span></h3><ol><li>Open crashcall.co.uk in <b>Safari</b>.</li><li>Tap the <b>Share</b> button (the square with an arrow).</li><li>Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol></div>
+        <div class="inst-card" data-dev="android"><h3>Android <span class="inst-this" hidden>This device</span></h3><ol><li>Open crashcall.co.uk in <b>Chrome</b>.</li><li>Tap the <b>⋮</b> menu at the top right.</li><li>Tap <b>Add to Home screen</b> (or <b>Install app</b>), then <b>Install</b>.</li></ol></div>
+        <div class="inst-card" data-dev="desktop"><h3>Computer: Chrome or Edge <span class="inst-this" hidden>This device</span></h3><ol><li>Click the <b>install icon</b> at the right of the address bar, if you see it.</li><li>Or in Chrome: <b>⋮</b> menu → <b>Cast, save and share</b> → <b>Install page as app</b>.</li><li>Or in Edge: <b>…</b> menu → <b>Apps</b> → <b>Install this site as an app</b>.</li></ol></div>
+        <div class="inst-card" data-dev="mac"><h3>Mac (Safari) <span class="inst-this" hidden>This device</span></h3><ol><li>Open crashcall.co.uk in <b>Safari</b> (macOS Sonoma or later).</li><li>Choose <b>File</b> → <b>Add to Dock</b>.</li><li>Click <b>Add</b>. CrashCall appears in your Dock and Launchpad.</li></ol></div>
+      </div>
+    </section>
     <footer class="foot">
       <p><strong>Educational use only.</strong> The physiology model is deliberately simplified and time is compressed; doses and pathways reflect UK guidance at the time of writing but always follow your local protocols and current national guidelines. X-ray, CT and ultrasound images are openly-licensed examples from Wikimedia Commons (authors and licences shown with each image); they illustrate the finding and are not the simulated patient.</p>
       <p>© 2026 Ben Moran. All rights reserved. CrashCall™ — the software, scenarios, text and artwork may not be copied, adapted or redistributed without written permission. Third-party material (AoA Quick Reference Handbook summaries, RCUK links, Wikimedia images) remains the property of its owners and is credited where used. <a href="terms.html">Terms of use</a></p>
@@ -159,7 +178,8 @@
   <script src="leaderboard.js?v=20261111a"></script>
   <script src="progress.js?v=20261111a"></script>
   <script src="cert.js?v=20261111a"></script>
-  <script src="app.js?v=20261216d"></script>
+  <script src="app.js?v=20261216e"></script>
+  <script src="install.js?v=20261216e"></script>
   <script src="admin.js?v=20261111a"></script>
   <script src="firebase-config.js?v=20261111a"></script>
   <script type="module" src="account.js?v=20261111a"></script>

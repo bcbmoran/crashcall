@@ -139,3 +139,22 @@ h1, h2 { letter-spacing: -0.02em; }
 .ftab.EM.on .n { background: var(--em-bg); color: var(--em-fg); } .ftab.ICU.on .n { background: var(--icu-bg); color: var(--icu-fg); } .ftab.Anaes.on .n { background: var(--an-bg); color: var(--an-fg); } .ftab.Paeds.on .n { background: var(--pd-bg); color: var(--pd-fg); } .ftab.Tutorial.on .n { background: var(--tut-bg); color: var(--tut-fg); }
 .lib-count { margin: 20px 0 14px; font-weight: 600; color: var(--muted); }
 @media (max-width: 640px) { .field-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } .field-tabs::-webkit-scrollbar { display: none; } .ftab { flex: 0 0 auto; padding: 10px 14px; font-size: 15px; min-height: 46px; } }
+
+/* use CrashCall as an app */
+.install { max-width: 1200px; margin: 0 auto; padding: 32px 24px 0; box-sizing: border-box; }
+.inst-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 24px; }
+.install h2 { font-size: 1.6rem; font-weight: 800; margin: 0 0 4px; }
+.inst-status { margin: 0; color: var(--muted); max-width: 640px; }
+.cta-dark { appearance: none; border: 0; border-radius: 999px; background: var(--text); color: var(--bg); font: 800 16px "Plus Jakarta Sans", system-ui, sans-serif; padding: 14px 24px; min-height: 48px; cursor: pointer; }
+.cta-dark[hidden] { display: none; }
+.inst-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; margin-top: 16px; }
+.inst-card { background: var(--surface); border-radius: 22px; padding: 20px 22px; box-shadow: var(--shadow); border: 2px solid transparent; }
+.inst-card.this-device { border-color: var(--accent); }
+.inst-card h3 { margin: 0 0 10px; font-size: 1.05rem; font-weight: 800; color: var(--text); text-transform: none; letter-spacing: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.inst-this { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: var(--accent-2); color: var(--accent); }
+.inst-this[hidden] { display: none; }
+.inst-card ol { margin: 0; padding-left: 1.2em; color: var(--muted); font-size: .93rem; line-height: 1.55; }
+.inst-card li + li { margin-top: 4px; }
+.inst-card b { color: var(--text); }
+.install.installed .inst-grid { display: none; }
+.install { padding-bottom: 24px; } a.pill { text-decoration: none; }
