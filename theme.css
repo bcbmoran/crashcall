@@ -158,3 +158,10 @@ h1, h2 { letter-spacing: -0.02em; }
 .inst-card b { color: var(--text); }
 .install.installed .inst-grid { display: none; }
 .install { padding-bottom: 24px; } a.pill { text-decoration: none; }
+
+/* offline and update messages */
+.net-bar { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 60; display: flex; align-items: center; gap: 12px; max-width: min(640px, calc(100vw - 24px)); padding: 12px 14px 12px 18px; border-radius: 16px; background: var(--ink, #121a2e); color: #fff; font: 600 14px/1.4 "Plus Jakarta Sans", system-ui, sans-serif; box-shadow: 0 8px 30px rgba(0,0,0,.25); }
+.net-bar[hidden] { display: none; }
+.net-bar.off { background: #4a3c00; color: #fff3b0; }
+.net-btn { appearance: none; border: 0; border-radius: 999px; background: var(--cta, #ffcf3f); color: #121a2e; font: 800 14px "Plus Jakarta Sans", system-ui, sans-serif; padding: 10px 16px; min-height: 40px; cursor: pointer; white-space: nowrap; }
+.net-x { appearance: none; border: 0; background: transparent; color: inherit; font-size: 16px; min-width: 40px; min-height: 40px; cursor: pointer; border-radius: 999px; }

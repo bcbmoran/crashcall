@@ -1,0 +1,112 @@
+/* CrashCall — © 2026 Ben Moran. All rights reserved. No copying, modification or redistribution without written permission. */
+/* Service worker: lets CrashCall open and run cases offline.
+   - Pages (HTML): network first, so people always get the latest version when online; the saved copy is used offline.
+   - The site's own scripts and styles: their URLs carry ?v=…, so a saved copy is always the right version (cache first).
+   - Google Fonts, the Firebase library and Wikimedia images: saved after first use.
+   - Sign-in, progress saving (Firestore), the leaderboard and feedback are never cached: they need the internet.
+   When you upload changes, bump VERSION below and update CORE to match the ?v= tags in index.html. */
+const VERSION = 'cc-20261216f';
+const CORE = [
+  './',
+  'index.html',
+  'terms.html',
+  'manifest.webmanifest',
+  'icon-192.png',
+  'icon-512.png',
+  'icon-maskable-512.png',
+  'apple-touch-icon.png',
+  'style.css?v=20261111a',
+  'theme.css?v=20261216f',
+  'drugs.js?v=20261111a',
+  'engine.js?v=20261111a',
+  'ecg.js?v=20261111a',
+  'capno.js?v=20261111a',
+  'abp.js?v=20261111a',
+  'monitor.js?v=20261111a',
+  'audio.js?v=20261216a',
+  'patient.js?v=20261216b',
+  'media.js?v=20261111a',
+  'imaging.js?v=20261111a',
+  'schematics.js?v=20261111a',
+  'qrh.js?v=20261111a',
+  'rcuk.js?v=20261111a',
+  'scenarios.js?v=20261111a',
+  'scenarios2.js?v=20261111a',
+  'scenarios3.js?v=20261111a',
+  'scenarios4.js?v=20261111a',
+  'scenarios5.js?v=20261111a',
+  'scenarios6.js?v=20261111a',
+  'scenarios7.js?v=20261111a',
+  'ga.js?v=20261111a',
+  'theatre.js?v=20261111a',
+  'scenarios8.js?v=20261111a',
+  'scenarios9.js?v=20261111a',
+  'tutorial.js?v=20261111a',
+  'leaderboard.js?v=20261111a',
+  'progress.js?v=20261111a',
+  'cert.js?v=20261111a',
+  'app.js?v=20261216e',
+  'install.js?v=20261216f',
+  'admin.js?v=20261111a',
+  'firebase-config.js?v=20261111a',
+  'account.js?v=20261111a'
+];
+const RUNTIME = 'cc-runtime';
+const IMAGES = 'cc-images';
+const MAX_IMAGES = 150;
+
+self.addEventListener('install', (e) => {
+  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(CORE)));
+});
+self.addEventListener('activate', (e) => {
+  e.waitUntil((async () => {
+    const keep = [VERSION, RUNTIME, IMAGES];
+    for (const k of await caches.keys()) if (!keep.includes(k)) await caches.delete(k);
+    await self.clients.claim();
+  })());
+});
+self.addEventListener('message', (e) => { if (e.data === 'skipWaiting') self.skipWaiting(); });
+
+async function networkFirst(req) {
+  const c = await caches.open(VERSION);
+  try {
+    const res = await fetch(req);
+    if (res && res.ok) c.put(req, res.clone());
+    return res;
+  } catch (err) {
+    return (await c.match(req, { ignoreSearch: true })) || (await c.match('index.html')) || Response.error();
+  }
+}
+async function cacheFirst(req, name, max) {
+  const c = await caches.open(name);
+  const hit = await c.match(req);
+  if (hit) return hit;
+  const res = await fetch(req);
+  if (res && (res.ok || res.type === 'opaque')) {
+    c.put(req, res.clone());
+    if (max) c.keys().then((ks) => { if (ks.length > max) c.delete(ks[0]); });
+  }
+  return res;
+}
+async function staleWhileRevalidate(req) {
+  const c = await caches.open(RUNTIME);
+  const hit = await c.match(req);
+  const net = fetch(req).then((res) => { if (res && (res.ok || res.type === 'opaque')) c.put(req, res.clone()); return res; }).catch(() => hit);
+  return hit || net;
+}
+
+self.addEventListener('fetch', (e) => {
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (req.mode === 'navigate') { e.respondWith(networkFirst(req)); return; }
+  if (url.origin === self.location.origin) {
+    if (url.search.includes('v=')) e.respondWith(cacheFirst(req, VERSION));
+    else e.respondWith(networkFirst(req));
+    return;
+  }
+  if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') { e.respondWith(staleWhileRevalidate(req)); return; }
+  if (url.hostname === 'www.gstatic.com' && url.pathname.startsWith('/firebasejs/')) { e.respondWith(cacheFirst(req, RUNTIME)); return; }
+  if (url.hostname === 'upload.wikimedia.org') { e.respondWith(cacheFirst(req, IMAGES, MAX_IMAGES)); return; }
+  // everything else (Firebase sign-in and database, leaderboard, links) goes straight to the network
+});
