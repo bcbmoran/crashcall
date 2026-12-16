@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css?v=20261111a">
-  <link rel="stylesheet" href="theme.css?v=20261216c">
+  <link rel="stylesheet" href="theme.css?v=20261216d">
 </head>
 <body>
   <!-- ================= HOME ================= -->
@@ -45,11 +45,10 @@
       <div class="guest-banner" id="guestBanner" hidden></div>
       <div class="lib-head">
         <h2>Scenario library</h2>
-        <div class="filters" role="group" aria-label="Filters">
-          <div class="lib-search"><input type="search" id="libSearch" placeholder="Search scenarios — e.g. sepsis, asthma, arrest, LAST" aria-label="Search scenarios" autocomplete="off"><span class="muted small" id="libCount"></span></div>
-          <div class="chips" id="fieldChips"></div>
-        </div>
+        <div class="lib-search"><input type="search" id="libSearch" placeholder="Search all fields: sepsis, asthma, arrest, LAST…" aria-label="Search all scenarios" autocomplete="off"></div>
       </div>
+      <div class="field-tabs" id="fieldChips" role="tablist" aria-label="Field"></div>
+      <p class="lib-count" id="libCount"></p>
       <div class="grid" id="scnGrid"></div>
     </div>
     <footer class="foot">
@@ -160,7 +159,7 @@
   <script src="leaderboard.js?v=20261111a"></script>
   <script src="progress.js?v=20261111a"></script>
   <script src="cert.js?v=20261111a"></script>
-  <script src="app.js?v=20261111a"></script>
+  <script src="app.js?v=20261216d"></script>
   <script src="admin.js?v=20261111a"></script>
   <script src="firebase-config.js?v=20261111a"></script>
   <script type="module" src="account.js?v=20261111a"></script>

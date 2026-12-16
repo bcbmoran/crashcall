@@ -31,20 +31,27 @@
   };
 
   // ---------------- home ----------------
-  const filt = { field: 'All', shock: 'All' };
+  const filt = { field: ['EM', 'ICU', 'Anaes', 'Paeds', 'Tutorial'].includes(store.get('libField', 'EM')) ? store.get('libField', 'EM') : 'EM', shock: 'All' };
   function chips(el, list, key) {
     el.innerHTML = ['All', ...list].map((x) => `<button class="chip ${filt[key] === x ? 'on' : ''}" data-v="${x}">${x === 'All' ? (key === 'field' ? 'All fields' : 'All types') : FIELD[x] || x}</button>`).join('');
     $$('.chip', el).forEach((b) => (b.onclick = () => { filt[key] = b.dataset.v; renderHome(); }));
   }
   function renderHome() {
-    chips($('#fieldChips'), ['EM', 'ICU', 'Anaes', 'Paeds'], 'field');
+    // Library tabs: one field at a time (search still looks across every field)
+    const TABS = [['EM', FIELD.EM], ['ICU', FIELD.ICU], ['Anaes', FIELD.Anaes], ['Paeds', FIELD.Paeds], ['Tutorial', 'Tutorials']];
+    const inField = (s, f) => (f === 'Tutorial' ? !!s.tutorial : !s.tutorial && s.field === f);
+    const ft = $('#fieldChips');
+    if (ft) {
+      ft.innerHTML = TABS.map(([k, t]) => `<button class="ftab ${k}${filt.field === k ? ' on' : ''}" role="tab" aria-selected="${filt.field === k}" data-ft="${k}"><span class="dot"></span>${t}<span class="n">${S.SCENARIOS.filter((s) => inField(s, k)).length}</span></button>`).join('');
+      $$('[data-ft]', ft).forEach((b) => (b.onclick = () => { filt.field = b.dataset.ft; store.set('libField', filt.field); renderHome(); }));
+    }
     const best = store.get('best', {});
     const guest = P && P.enabled && !P.user;
     const si = $('#libSearch'), q = si ? si.value.trim().toLowerCase() : '';
     const words = q.split(/\s+/).filter(Boolean);
     // In blind mode only the stem and field are searchable, so titles and diagnoses stay hidden.
     const hay = (s) => (blindOn() && !s.tutorial ? [s.stem, FIELD[s.field]] : [s.title, s.stem, s.shock, s.category, FIELD[s.field], s.id]).join(' ').toLowerCase();
-    let list = S.SCENARIOS.filter((s) => (filt.field === 'All' || s.field === filt.field) && (filt.shock === 'All' || shockKey(s) === filt.shock) && words.every((w) => hay(s).includes(w)));
+    let list = S.SCENARIOS.filter((s) => (q ? true : inField(s, filt.field)) && (filt.shock === 'All' || shockKey(s) === filt.shock) && words.every((w) => hay(s).includes(w)));
     // Library order: tutorials, then by field, then grouped by shock type / category, then difficulty
     const FORD = ['Tutorial', 'EM', 'ICU', 'Anaes', 'Paeds'];
     const grp = (s) => (s.tutorial ? '0' : s.shock ? '1' + shockKey(s) : '2' + (s.category || 'Other'));
@@ -52,10 +59,10 @@
     const hist = histMap();
     // Guests: within each field, the free scenario first, then the ones that need an account.
     if (guest) { const fk = (s) => (s.tutorial ? -1 : FORD.indexOf(s.field)); const rank = (s) => (isLocked(s) ? 1 : 0); list = list.map((s, i) => [s, i]).sort((a, b) => fk(a[0]) - fk(b[0]) || rank(a[0]) - rank(b[0]) || a[1] - b[1]).map((x) => x[0]); }
-    const cnt = $('#libCount'); if (cnt) cnt.textContent = q || filt.field !== 'All' ? `${list.length} scenario${list.length === 1 ? '' : 's'}` : '';
+    const cnt = $('#libCount'); if (cnt) cnt.textContent = q ? `${list.length} match${list.length === 1 ? '' : 'es'} across all fields` : `${(TABS.find((t) => t[0] === filt.field) || TABS[0])[1]} · ${list.length} scenario${list.length === 1 ? '' : 's'}`;
     const gb = $('#guestBanner'); if (gb) { gb.hidden = !guest; gb.innerHTML = guest ? `<span>👋 <b>Guest mode:</b> try the tutorial and one scenario from each field. <a href="#" data-gsign>Sign in or create a free account</a> to unlock all ${S.SCENARIOS.filter((s) => !s.tutorial).length} scenarios and save your progress.</span>` : ''; const a = gb.querySelector('[data-gsign]'); if (a) a.onclick = (ev) => { ev.preventDefault(); if (P) P.pending = null; S.Account && S.Account.open(); }; }
     let lastField = null;
-    const head = (s) => { const f = s.tutorial ? 'Tutorial' : s.field; if (f === lastField || q) return ''; lastField = f; return `<h3 class="lib-sec">${f === 'Tutorial' ? 'Tutorials' : FIELD[f]} <span class="muted small">${list.filter((x) => (x.tutorial ? 'Tutorial' : x.field) === f).length}</span></h3>`; };
+    const head = (s) => { const f = s.tutorial ? 'Tutorial' : s.field; if (f === lastField || !q) return ''; lastField = f; return `<h3 class="lib-sec">${f === 'Tutorial' ? 'Tutorials' : FIELD[f]} <span class="muted small">${list.filter((x) => (x.tutorial ? 'Tutorial' : x.field) === f).length}</span></h3>`; };
     const badge = (s) => { const h = hist[s.id]; if (!h || s.tutorial) return ''; return h.wins ? `<span class="done-badge win" title="Stabilised ${h.wins} of ${h.n} attempt${h.n === 1 ? '' : 's'}">✓</span>` : `<span class="done-badge tried" title="Attempted ${h.n} time${h.n === 1 ? '' : 's'} — not yet stabilised">✓</span>`; };
     $('#scnGrid').innerHTML = list.map((s) => `${head(s)}<button class="scn${isLocked(s) ? ' locked' : ''}" data-id="${s.id}">${badge(s)}
         <div class="meta"><span class="tag ${s.field}">${FIELD[s.field]}</span><span>${blindOn() && !s.tutorial ? '' : esc(s.shock || s.category || '')}</span></div>
