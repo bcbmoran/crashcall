@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>About CrashCall · a resus simulator for EM, critical care, anaesthesia and paediatrics</title>
+  <meta name="description" content="CrashCall is a browser-based simulator for emergency medicine, critical care, anaesthesia and paediatrics. Manage a deteriorating patient with a live monitor, real drugs and kit, then get a debrief referenced to UK and Irish guidelines.">
+  <meta property="og:title" content="CrashCall: run the resus, learn from every call">
+  <meta property="og:description" content="103 scenarios across EM, critical care, anaesthesia and paediatrics, at junior, senior and consultant grade, with guideline-referenced debriefs.">
+  <meta property="og:image" content="https://crashcall.co.uk/lp-case-light.webp">
+  <meta property="og:url" content="https://crashcall.co.uk/about.html">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232047d4'/%3E%3Cpath d='M8 34h12l5-12 8 24 6-16 4 4h13' stroke='%23fff' stroke-width='5' fill='none' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#121a2e">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <script>try { var t = JSON.parse(localStorage.getItem('resussim.theme')); if (t) document.documentElement.dataset.theme = t; } catch (e) {}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="theme.css?v=20261216f">
+  <style>
+    /* About / landing page. Colours, type and radii come from theme.css (see DESIGN.md). */
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 84px; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    body { margin: 0; background: var(--bg); color: var(--text); font-size: 17px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+    a { color: var(--accent); }
+    img { max-width: 100%; display: block; }
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+    .hero :focus-visible, .final :focus-visible { outline-color: var(--cta); }
+    .wrap { max-width: 1152px; margin: 0 auto; padding: 0 24px; }
+    .skip { position: absolute; left: 12px; top: -60px; background: var(--cta); color: #121a2e; padding: 10px 16px; border-radius: 10px; font-weight: 800; z-index: 50; text-decoration: none; }
+    .skip:focus { top: 12px; }
+
+    /* header */
+    .lp-head { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid transparent; }
+    .lp-head.scrolled { border-bottom-color: var(--border); }
+    .lp-head .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 14px; padding-bottom: 14px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.35rem; color: var(--text); text-decoration: none; }
+    .lp-nav { display: flex; align-items: center; gap: 2px; }
+    .lp-nav a.pill { text-decoration: none; }
+    .open-btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 999px; background: var(--text); color: var(--bg); font-weight: 800; font-size: 15px; text-decoration: none; margin-left: 6px; white-space: nowrap; }
+    .open-btn:hover { filter: brightness(1.15); }
+    @media (max-width: 860px) { .lp-nav .pill.nav-link { display: none; } }
+    .lbl-short { display: none; }
+    @media (max-width: 480px) { .lbl-long { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } .lbl-short { display: inline; } .open-btn { padding: 0 14px; margin-left: 2px; } .lp-head .wrap { padding-left: 16px; padding-right: 16px; } }
+
+    /* sections */
+    section { padding: 72px 0; }
+    .eyebrow { margin: 0 0 10px; }
+    .light .eyebrow { color: var(--accent); }
+    h2 { font-size: clamp(1.75rem, 3.4vw, 2.5rem); line-height: 1.12; font-weight: 800; letter-spacing: -0.03em; margin: 0 0 14px; }
+    .lede { font-size: 1.12rem; color: var(--muted); max-width: 640px; margin: 0; }
+    .sec-head { margin-bottom: 36px; }
+
+    /* hero */
+    .hero { padding: 16px 0 0; }
+    .hero-box { background: var(--ink); color: #fff; border-radius: 28px; padding: 56px 48px 0; overflow: hidden; }
+    .hero-top { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 40px; align-items: end; }
+    .hero h1 { margin: 0; font-size: clamp(2.4rem, 5.6vw, 4.1rem); line-height: 1.02; font-weight: 800; letter-spacing: -0.035em; }
+    .hero h1 em { font-style: normal; color: var(--cta); }
+    .hero-copy p { margin: 0 0 22px; color: #c3cbe0; font-size: 1.12rem; }
+    .hero-btns { display: flex; flex-wrap: wrap; gap: 10px; }
+    .hero-btns a { text-decoration: none; display: inline-flex; align-items: center; }
+    .hero-note { margin: 14px 0 0 !important; font-size: .9rem !important; color: #a6b0cc !important; }
+    .shot { margin-top: 44px; border-radius: 16px 16px 0 0; background: #2a3554; padding: 10px 10px 0; box-shadow: 0 -20px 60px rgba(0,0,0,.35); }
+    .shot .dots { display: flex; gap: 6px; padding: 2px 4px 10px; }
+    .shot .dots i { width: 10px; height: 10px; border-radius: 50%; background: #55618a; }
+    .shot img { border-radius: 8px 8px 0 0; width: 100%; height: auto; aspect-ratio: 2 / 1; object-fit: cover; object-position: top; }
+    @media (max-width: 860px) { .hero-box { padding: 36px 22px 0; border-radius: 22px; } .hero-top { grid-template-columns: 1fr; gap: 22px; } }
+
+    :root[data-theme="dark"] .hero-box, :root[data-theme="dark"] .final .box { box-shadow: inset 0 0 0 1px var(--border); }
+    @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .hero-box, :root:not([data-theme="light"]) .final .box { box-shadow: inset 0 0 0 1px var(--border); } }
+    /* light/dark image pairs */
+    .img-dark { display: none !important; }
+    :root[data-theme="dark"] .img-light { display: none !important; }
+    :root[data-theme="dark"] .img-dark { display: block !important; }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .img-light { display: none !important; }
+      :root:not([data-theme="light"]) .img-dark { display: block !important; }
+    }
+
+    /* facts strip */
+    .facts { padding: 40px 0 0; }
+    .fact-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    .fact { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; }
+    .fact b { display: block; font-size: 2.3rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1; }
+    .fact span { display: block; margin-top: 8px; color: var(--muted); font-size: .95rem; font-weight: 600; line-height: 1.4; }
+    .sources { margin: 18px 0 0; color: var(--muted); font-size: .95rem; }
+    .sources strong { color: var(--text); }
+    @media (max-width: 860px) { .fact-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+    /* how it works */
+    .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; counter-reset: step; list-style: none; padding: 0; margin: 0; }
+    .steps li { background: var(--surface); border: 1px solid var(--border); border-radius: 22px; padding: 26px; }
+    .steps li::before { counter-increment: step; content: counter(step); display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: var(--accent-2); color: var(--accent); font-weight: 800; margin-bottom: 16px; }
+    .steps h3 { margin: 0 0 8px; font-size: 1.2rem; font-weight: 800; }
+    .steps p { margin: 0; color: var(--muted); }
+    @media (max-width: 860px) { .steps { grid-template-columns: 1fr; } }
+
+    /* feature rows */
+    .feature { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 48px; align-items: center; padding: 28px 0; }
+    .feature + .feature { border-top: 1px solid var(--border); }
+    .feature.flip .f-text { order: 2; }
+    .feature h3 { font-size: 1.55rem; line-height: 1.2; font-weight: 800; letter-spacing: -0.02em; margin: 0 0 12px; }
+    .feature p { margin: 0 0 12px; color: var(--muted); }
+    .feature ul { margin: 0; padding-left: 1.2em; color: var(--muted); }
+    .feature li { margin: 4px 0; }
+    .f-img { border-radius: 18px; overflow: hidden; border: 1px solid var(--border); box-shadow: var(--shadow); background: var(--surface); }
+    .f-img img { width: 100%; height: auto; }
+    @media (max-width: 860px) { .feature { grid-template-columns: 1fr; gap: 22px; } .feature.flip .f-text { order: 0; } }
+    .more-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 28px; }
+    .more { background: var(--surface2); border-radius: 18px; padding: 20px 22px; }
+    .more h4 { margin: 0 0 6px; font-size: 1.02rem; font-weight: 800; }
+    .more p { margin: 0; color: var(--muted); font-size: .95rem; line-height: 1.5; }
+    @media (max-width: 860px) { .more-grid { grid-template-columns: 1fr; } }
+
+    /* grades */
+    .grades { background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .grade-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .grade { display: flex; flex-direction: column; border: 2px solid var(--border); border-radius: 22px; padding: 26px; background: var(--bg); }
+    .grade.mid { border-color: var(--accent); }
+    .grade .who { margin: 0; font-size: .85rem; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+    .grade h3 { margin: 6px 0 14px; font-size: 1.45rem; font-weight: 800; }
+    .grade ul { margin: 0 0 22px; padding: 0; list-style: none; flex: 1; }
+    .grade li { padding: 7px 0 7px 28px; position: relative; color: var(--muted); line-height: 1.45; }
+    .grade li::before { content: ""; position: absolute; left: 2px; top: 12px; width: 14px; height: 8px; border-left: 2.5px solid var(--accent); border-bottom: 2.5px solid var(--accent); transform: rotate(-45deg); }
+    .grade a { align-self: flex-start; font-weight: 800; text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 999px; border: 2px solid var(--border); color: var(--text); }
+    .grade a:hover { border-color: var(--accent); }
+    .grade.mid a { background: var(--accent); border-color: var(--accent); color: #fff; }
+    :root[data-theme="dark"] .grade.mid a { color: #0d1220; }
+    @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .grade.mid a { color: #0d1220; } }
+    @media (max-width: 860px) { .grade-grid { grid-template-columns: 1fr; } }
+
+    /* fields */
+    .field-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    .field-tile { text-decoration: none; min-height: 190px; justify-content: flex-start !important; gap: 18px !important; }
+    .field-tile .count { font-size: 2.2rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1; }
+    .field-tile .count small { display: inline; font-size: .95rem; font-weight: 700; margin-left: 4px; }
+    .field-foot { margin: 18px 0 0; color: var(--muted); }
+    @media (max-width: 960px) { .field-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 520px) { .field-grid { grid-template-columns: 1fr; } .field-tile { min-height: 0; } }
+
+    /* educators */
+    .edu { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; align-items: start; }
+    .edu-list { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+    .edu-list li { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 18px 20px; }
+    .edu-list b { display: block; font-size: 1.05rem; margin-bottom: 2px; }
+    .edu-list span { color: var(--muted); font-size: .97rem; line-height: 1.5; display: block; }
+    .contact { margin-top: 22px; padding: 20px 22px; border-radius: 18px; background: var(--accent-2); }
+    .contact p { margin: 0; }
+    @media (max-width: 860px) { .edu { grid-template-columns: 1fr; gap: 24px; } }
+
+    /* FAQ */
+    .faq { max-width: 820px; }
+    .faq details { border-bottom: 1px solid var(--border); }
+    .faq summary { cursor: pointer; list-style: none; padding: 20px 40px 20px 0; font-weight: 800; font-size: 1.12rem; position: relative; }
+    .faq summary::-webkit-details-marker { display: none; }
+    .faq summary::after { content: ""; position: absolute; right: 8px; top: 26px; width: 10px; height: 10px; border-right: 2.5px solid var(--muted); border-bottom: 2.5px solid var(--muted); transform: rotate(45deg); transition: transform .15s; }
+    .faq details[open] summary::after { transform: rotate(-135deg); top: 31px; }
+    .faq details p { margin: 0 0 20px; color: var(--muted); max-width: 700px; }
+
+    /* final CTA */
+    .final .box { background: var(--ink); color: #fff; border-radius: 28px; padding: 56px 48px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px; }
+    .final h2 { color: #fff; margin: 0 0 6px; }
+    .final p { margin: 0; color: #c3cbe0; }
+    .final a { text-decoration: none; display: inline-flex; align-items: center; }
+    @media (max-width: 860px) { .final .box { padding: 36px 24px; border-radius: 22px; } }
+
+    /* footer */
+    .lp-foot { padding: 28px 0 48px; color: var(--muted); font-size: .88rem; line-height: 1.55; }
+    .lp-foot p { margin: 0 0 10px; max-width: 900px; }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="lp-head" id="top">
+    <div class="wrap">
+      <a class="brand" href="about.html" aria-label="CrashCall, about page">
+        <svg viewBox="0 0 38 38" width="36" height="36" aria-hidden="true"><rect width="38" height="38" rx="12" fill="var(--accent)"/><path d="M8 20h6l3-7 4 13 3-6h6" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>CrashCall</span>
+      </a>
+      <nav class="lp-nav" aria-label="Page">
+        <a class="pill nav-link" href="#how">How it works</a>
+        <a class="pill nav-link" href="#grades">Grades</a>
+        <a class="pill nav-link" href="#educators">Educators</a>
+        <a class="pill nav-link" href="#faq">FAQ</a>
+        <button class="pill" id="themeBtn" type="button" aria-label="Switch between light and dark mode"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+        <a class="open-btn" href="./"><span class="lbl-long">Open the simulator</span><span class="lbl-short" aria-hidden="true">Open app</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- HERO -->
+    <section class="hero" aria-labelledby="heroHead">
+      <div class="wrap">
+        <div class="hero-box">
+          <div class="hero-top">
+            <h1 id="heroHead">Run the resus.<br><em>Learn from every call.</em></h1>
+            <div class="hero-copy">
+              <p>CrashCall puts you in front of a deteriorating patient in your browser. You read the monitor, give the drugs, fluids and airway care, and order the bloods, gases and imaging. Then you get a debrief that shows what you missed and which guideline says so.</p>
+              <div class="hero-btns">
+                <a class="cta" href="./#play/em-sepsis-uro">Start a free case</a>
+                <a class="cta-ghost" href="./#play/tutorial">Take the tutorial</a>
+              </div>
+              <p class="hero-note">Runs in any modern browser. No download, and no sign-in needed to try it.</p>
+            </div>
+          </div>
+          <div class="shot">
+            <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+            <img class="img-light" src="lp-case-light.webp" width="1600" height="800" alt="A CrashCall case in progress: a 72-year-old woman with septic shock on a trolley, a live monitor showing heart rate 138, blood pressure 92/46, SpO2 97% and temperature 39.1, and the drugs tab listing vasopressors." fetchpriority="high">
+            <img class="img-dark" src="lp-case-dark.webp" width="1600" height="800" alt="A CrashCall case in progress in dark mode: a septic patient, live monitor and the drugs tab." loading="lazy">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FACTS -->
+    <section class="facts" aria-label="CrashCall in numbers">
+      <div class="wrap">
+        <div class="fact-grid">
+          <div class="fact"><b>103</b><span>scenarios, plus two guided tutorials</span></div>
+          <div class="fact"><b>4</b><span>fields: EM, critical care, anaesthesia and paediatrics</span></div>
+          <div class="fact"><b>3</b><span>grades, from FY and ACCS to consultant</span></div>
+          <div class="fact"><b>1</b><span>debrief per case, referenced to the guideline it tests</span></div>
+        </div>
+        <p class="sources"><strong>Built on UK and Irish guidance:</strong> Resuscitation Council UK 2025, NICE, SIGN 158, DAS 2025, Surviving Sepsis Campaign 2026, BSPED, UK Kidney Association, HSE National Clinical Guidelines and the Association of Anaesthetists Quick Reference Handbook.</p>
+      </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section class="light" id="how" aria-labelledby="howHead">
+      <div class="wrap">
+        <div class="sec-head">
+          <p class="eyebrow">How a case runs</p>
+          <h2 id="howHead">A handover, a deteriorating patient and a clock.</h2>
+          <p class="lede">Each case is short and time-compressed, so you can run one on a break and still get the whole arc from handover to handover.</p>
+        </div>
+        <ol class="steps">
+          <li><h3>Take the handover</h3><p>A short pre-alert or ward call, then the patient is in front of you: obs, examination and what the paramedics or nurses have already done.</p></li>
+          <li><h3>Treat with the real kit</h3><p>Bolus or titrate vasopressors, run fluids and blood through the cannulas you've sited, manage the airway and ventilator, and order bloods, gases, ECGs, X-rays, CT and POCUS.</p></li>
+          <li><h3>Read the debrief</h3><p>See which critical actions you hit and missed, any harmful actions and what they did to the patient, the learning points and the guideline references.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section class="light" id="features" aria-labelledby="featHead" style="padding-top: 0">
+      <div class="wrap">
+        <div class="sec-head">
+          <p class="eyebrow">Under the hood</p>
+          <h2 id="featHead">The patient responds to what you do.</h2>
+        </div>
+
+        <div class="feature">
+          <div class="f-text">
+            <h3>A monitor driven by physiology, not a script</h3>
+            <p>Heart rate, pressure, saturations and CO₂ come from a simple circulation and gas-exchange model, so they move when you give a drug or fluid, or when you forget to.</p>
+            <ul>
+              <li>ECG built from a vector model of the heart: rhythm, electrolytes, drugs and ischaemia change the trace, and the 12-lead too.</li>
+              <li>Capnography patterns, including shark fin, curare cleft and CPR ripples, plus an arterial line with realistic damping.</li>
+              <li>Monitor and ventilator alarms with sound, modelled on the international alarm standard (IEC 60601-1-8).</li>
+            </ul>
+          </div>
+          <div class="f-img"><img src="lp-monitor.webp" width="900" height="452" alt="The CrashCall patient monitor showing ECG, pleth and capnography waveforms with heart rate 138, NIBP 92/46, SpO2 97%, EtCO2 3.7 kPa and temperature 39.1." loading="lazy"></div>
+        </div>
+
+        <div class="feature flip">
+          <div class="f-text">
+            <h3>Mistakes have consequences</h3>
+            <p>Wrong actions are logged as harms, and many of them change the patient. Propofol for RSI in shocked patients drops the pressure, an unsynchronised shock can cause VF, and 1 mg of IV adrenaline in a patient with a pulse can tip them into VT.</p>
+            <p>The patient on the trolley shows it too: mottling spreads as lactate rises, and cyanosis shows in the lips and nail beds.</p>
+          </div>
+          <div class="f-img">
+            <img class="img-light" src="lp-patient-light.webp" width="900" height="518" alt="Top-down drawing of the patient on a resus trolley with mottled limbs, ECG leads, a cannula and infusion pumps." loading="lazy">
+            <img class="img-dark" src="lp-patient-dark.webp" width="900" height="518" alt="Top-down drawing of the patient on a resus trolley, in dark mode." loading="lazy">
+          </div>
+        </div>
+
+        <div class="feature">
+          <div class="f-text">
+            <h3>A debrief you can learn from</h3>
+            <p>Every case ends with the critical actions, the physiological targets you held (or didn't), the learning points and the guidelines behind them. Stabilise the patient and you can download a certificate for that case.</p>
+          </div>
+          <div class="f-img"><img src="lp-debrief.webp" width="900" height="761" alt="A CrashCall debrief for septic shock from urosepsis, listing critical actions with ticks and crosses, physiological targets, learning points and references to NICE NG51 and the HSE sepsis guideline." loading="lazy"></div>
+        </div>
+
+        <div class="more-grid">
+          <div class="more"><h4>A real anaesthetic machine</h4><p>Fresh gas flow, sevoflurane and desflurane, TCI pumps with the Marsh, Schnider, Eleveld, Paedfusor, Kataria and Minto models, and a ventilator.</p></div>
+          <div class="more"><h4>A hint that teaches</h4><p>The hint button opens a live circulation model of your patient, a Frank–Starling plot and where each treatment acts.</p></div>
+          <div class="more"><h4>QRH and RCUK at hand</h4><p>The AoA Quick Reference Handbook and every RCUK 2025 algorithm are one tap away during a case.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GRADES -->
+    <section class="grades light" id="grades" aria-labelledby="gradesHead">
+      <div class="wrap">
+        <div class="sec-head">
+          <p class="eyebrow">Pick your grade</p>
+          <h2 id="gradesHead">The same patient, a different level of challenge.</h2>
+          <p class="lede">Every scenario runs at three grades, so a foundation doctor and a consultant can both be stretched by the same case.</p>
+        </div>
+        <div class="grade-grid">
+          <article class="grade">
+            <p class="who">FY / CT / ACCS / ST1–2</p>
+            <h3>Junior trainee</h3>
+            <ul><li>Slower deterioration and more time before arrest</li><li>A nurse prompts you if you stall</li><li>Targets shown on screen</li></ul>
+            <a href="./" data-level="junior">Play as a junior</a>
+          </article>
+          <article class="grade mid">
+            <p class="who">ST3+ / registrar</p>
+            <h3>Senior trainee</h3>
+            <ul><li>Standard physiology and timings</li><li>No prompts</li><li>Targets shown on screen</li></ul>
+            <a href="./" data-level="senior">Play as a senior</a>
+          </article>
+          <article class="grade">
+            <p class="who">Consultant / post-CCT</p>
+            <h3>Consultant</h3>
+            <ul><li>Faster deterioration and less margin</li><li>Targets hidden: you declare the patient stable</li><li>An unannounced second problem mid-case</li></ul>
+            <a href="./" data-level="consultant">Play as a consultant</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- FIELDS -->
+    <section class="light" id="fields" aria-labelledby="fieldsHead">
+      <div class="wrap">
+        <div class="sec-head">
+          <p class="eyebrow">Four fields</p>
+          <h2 id="fieldsHead">From the ED to theatre to the paediatric resus bay.</h2>
+        </div>
+        <div class="field-grid">
+          <a class="field-tile em" href="./#library" data-field="EM"><span class="count">47<small>cases</small></span><span><b>Emergency medicine</b><small>Every class of shock, trauma, toxicology, arrests and RCUK algorithms</small></span></a>
+          <a class="field-tile icu" href="./#library" data-field="ICU"><span class="count">7<small>cases</small></span><span><b>Critical care</b><small>Ventilators, pressors and the sickest patients</small></span></a>
+          <a class="field-tile an" href="./#library" data-field="Anaes"><span class="count">30<small>cases</small></span><span><b>Anaesthesia</b><small>Routine GAs, AoA QRH crisis drills, CICO and obstetric emergencies</small></span></a>
+          <a class="field-tile pd" href="./#library" data-field="Paeds"><span class="count">19<small>cases</small></span><span><b>Paediatrics</b><small>Weight-based doses, from newborn life support up</small></span></a>
+        </div>
+        <p class="field-foot">Not sure where to start? <a href="./#play/tutorial">Take the tutorial</a>, or try the <a href="./#play/tutorial-ga">anaesthetic tutorial</a> for the machine, TCI pumps and ventilator.</p>
+      </div>
+    </section>
+
+    <!-- EDUCATORS -->
+    <section class="light" id="educators" aria-labelledby="eduHead" style="padding-top: 24px">
+      <div class="wrap edu">
+        <div>
+          <p class="eyebrow">For educators and departments</p>
+          <h2 id="eduHead">Use it in teaching, on the shop floor or at home.</h2>
+          <p class="lede">CrashCall needs a screen and nothing else, so it works for a teaching slot, a quiet night shift or revision for exams.</p>
+          <div class="contact">
+            <p>Running simulation or teaching and want to try CrashCall with your trainees? Email <a href="mailto:contact@crashcall.co.uk">contact@crashcall.co.uk</a>.</p>
+          </div>
+        </div>
+        <ul class="edu-list">
+          <li><b>Blind mode</b><span>Hide the scenario name until the debrief, and share a case code so a group can run the same patient without knowing the diagnosis.</span></li>
+          <li><b>Run it on a big screen</b><span>One person drives while the room calls the actions, then you go through the debrief together.</span></li>
+          <li><b>Progress and certificates</b><span>Signed-in users can see their attempts and download a PDF certificate for each case they stabilise.</span></li>
+          <li><b>Leaderboards by grade</b><span>Separate tables for juniors, seniors and consultants. Time counts, and every hint or harm adds 30 seconds.</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="light" id="faq" aria-labelledby="faqHead" style="padding-top: 24px">
+      <div class="wrap">
+        <div class="sec-head"><p class="eyebrow">Questions</p><h2 id="faqHead">Before you start</h2></div>
+        <div class="faq">
+          <details><summary>Do I need an account?</summary><p>No. Without signing in you can play the tutorials and one case in each field: urosepsis, adrenal crisis, anaphylaxis after induction and paediatric asthma. Sign in with Google or email to open the full library and keep track of your progress.</p></details>
+          <details><summary>Does it work on my phone, and offline?</summary><p>Yes. CrashCall works on phones, tablets and computers, and you can add it to your home screen so it opens like an app. Once it has loaded, cases run without a connection. Signing in and the leaderboard still need the internet.</p></details>
+          <details><summary>Which guidelines is it based on?</summary><p>UK and Irish guidance first: RCUK, NICE, SIGN, DAS, BSPED, the UK Kidney Association, HSE National Clinical Guidelines and the AoA Quick Reference Handbook. European guidance is used only where it shapes UK practice. Each debrief names the guidelines it draws on, and the scenarios were last audited against current guidance in November 2026.</p></details>
+          <details><summary>Is it accredited for CPD?</summary><p>Not at the moment. You can download a certificate for each case you stabilise and keep it with your own learning records.</p></details>
+          <details><summary>Can I use it to treat real patients?</summary><p>No. CrashCall is for education only. The physiology is deliberately simplified and time is compressed. Always follow your local protocols and current national guidance.</p></details>
+          <details><summary>Who made it?</summary><p>CrashCall is built by Ben Moran, an emergency medicine trainee working in the NHS, to give trainees somewhere to practise the sickest patients before they meet them for real.</p></details>
+        </div>
+      </div>
+    </section>
+
+    <!-- FINAL CTA -->
+    <section class="final" aria-labelledby="finalHead" style="padding-top: 24px">
+      <div class="wrap">
+        <div class="box">
+          <div><h2 id="finalHead">Your patient is in resus.</h2><p>Septic, hypotensive and getting worse. You have the handover.</p></div>
+          <div class="hero-btns"><a class="cta" href="./#play/em-sepsis-uro">Start a free case</a><a class="cta-ghost" href="./">Browse all cases</a></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="lp-foot">
+    <div class="wrap">
+      <p><strong>Educational use only.</strong> The physiology model is deliberately simplified and time is compressed. Doses and pathways reflect UK guidance at the time of writing, but always follow your local protocols and current national guidelines.</p>
+      <p>Questions or feedback: <a href="mailto:contact@crashcall.co.uk">contact@crashcall.co.uk</a></p>
+      <p>© 2026 Ben Moran. All rights reserved. CrashCall™. Third-party material (AoA Quick Reference Handbook summaries, RCUK links, Wikimedia images) remains the property of its owners and is credited where used. <a href="terms.html">Terms of use</a> · <a href="./">Open the simulator</a></p>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var set = function (k, v) { try { localStorage.setItem('resussim.' + k, JSON.stringify(v)); } catch (e) {} };
+      // field tiles open that tab of the library; grade cards set the grade
+      document.querySelectorAll('[data-field]').forEach(function (a) { a.addEventListener('click', function () { set('libField', a.dataset.field); }); });
+      document.querySelectorAll('[data-level]').forEach(function (a) { a.addEventListener('click', function () { set('level', a.dataset.level); }); });
+      // dark mode toggle, shared with the app
+      var btn = document.getElementById('themeBtn');
+      btn.addEventListener('click', function () {
+        var root = document.documentElement, cur = root.dataset.theme;
+        var dark = cur ? cur === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+        var nx = dark ? 'light' : 'dark';
+        root.dataset.theme = nx; set('theme', nx);
+      });
+      // header border once scrolled
+      var head = document.querySelector('.lp-head');
+      var onScroll = function () { head.classList.toggle('scrolled', window.scrollY > 8); };
+      addEventListener('scroll', onScroll, { passive: true }); onScroll();
+    })();
+  </script>
+</body>
+</html>
