@@ -5,50 +5,42 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>CrashCall</title>
   <meta name="description" content="Free interactive simulator for emergency medicine, critical care and anaesthesia: shock, airway and anaesthetic emergencies with live monitoring, drugs, imaging and physiology hints.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b5cad'/%3E%3Cpath d='M8 34h12l5-12 8 24 6-16 4 4h13' stroke='%23fff' stroke-width='5' fill='none' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232047d4'/%3E%3Cpath d='M8 34h12l5-12 8 24 6-16 4 4h13' stroke='%23fff' stroke-width='5' fill='none' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css?v=20261111a">
+  <link rel="stylesheet" href="theme.css?v=20261216c">
 </head>
 <body>
   <!-- ================= HOME ================= -->
   <section id="home" class="screen active">
     <header class="home-head">
-      <div class="brand"><svg viewBox="0 0 64 64" width="36" height="36" aria-hidden="true"><rect width="64" height="64" rx="14" fill="var(--accent)"/><path d="M8 34h12l5-12 8 24 6-16 4 4h13" stroke="#fff" stroke-width="5" fill="none" stroke-linejoin="round" stroke-linecap="round"/></svg><span>CrashCall</span></div>
-      <div class="row-btns"><button class="btn" id="qrhHome">📕 QRH</button><button class="btn" id="rcukHome" title="Resuscitation Council UK 2025 algorithms">🫀 RCUK 2025</button><button class="btn" id="progBtn">📈 My progress</button><button class="btn" id="lbBtn">🏆 Leaderboard</button><button class="btn" id="acctBtn" hidden>👤 Sign in</button><button class="btn" id="adminBtn" hidden>🛠 Admin</button><button class="btn ghost" id="themeBtn" aria-label="Toggle dark mode">Light / dark</button></div>
+      <div class="brand"><svg viewBox="0 0 38 38" width="38" height="38" aria-hidden="true"><rect width="38" height="38" rx="12" fill="var(--accent)"/><path d="M8 20h6l3-7 4 13 3-6h6" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>CrashCall</span></div>
+      <nav class="home-nav" aria-label="Main"><button class="pill" id="qrhHome">QRH</button><button class="pill" id="rcukHome" title="Resuscitation Council UK 2025 algorithms">RCUK 2025</button><button class="pill" id="progBtn">My progress</button><button class="pill" id="lbBtn">Leaderboard</button><button class="pill" id="adminBtn" hidden>Admin</button><button class="pill" id="themeBtn" aria-label="Toggle dark mode"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button><button class="pill dark" id="acctBtn" hidden>Sign in</button></nav>
     </header>
-    <div class="hero">
-      <h1>CrashCall</h1>
-      <p>Manage deteriorating patients across emergency medicine, critical care, anaesthesia and paediatrics — guided by UK and Irish guidelines and the AoA Quick Reference Handbook. Live monitoring, titratable vasopressors, inotropes and fluids, bloods, gases, ECGs, CXR, CT and POCUS — and a physiology hint when you need it. The stopwatch is running.</p>
-    </div>
-    <div class="level-row"><span class="lv-lab">Your grade</span><div class="seg" id="levelSeg" role="radiogroup" aria-label="Difficulty by grade"></div><p class="muted small" id="levelBlurb"></p></div>
-    <div class="blind-row"><label class="switch"><input type="checkbox" id="blindToggle"> <span>Blind mode: hide scenario names and shock types until the debrief</span></label></div>
-    <div class="modes">
-      <div class="mode-card tut">
-        <h2>New here?</h2>
-        <p>A 4-minute guided ED case: the monitor, IV access, drugs, fluids, urine output, investigations and hints. Then try the anaesthetic tutorial: the anaesthetic machine, TCI pumps and the ventilator.</p>
-        <div class="row-btns"><button class="btn primary" id="tutBtn">Start the tutorial</button><button class="btn" id="tutGaBtn">Anaesthetic tutorial</button></div>
+    <div class="hero-card">
+      <div class="hero-main">
+        <h1>Run the resus.<br>Learn from every call.</h1>
+        <p>Manage deteriorating patients across emergency medicine, critical care, anaesthesia and paediatrics, with live monitoring, drugs, fluids, airway, bloods, gases and imaging. Every debrief is referenced to UK and Irish guidelines and the AoA Quick Reference Handbook.</p>
+        <div class="hero-btns"><button class="cta" id="randomAll">Play a random case</button><button class="cta-ghost" id="tutBtn">Tutorial</button><button class="cta-ghost" id="tutGaBtn">Anaesthetic tutorial</button></div>
+        <div class="rand-row"><span>Random from</span><div class="seg rand-seg" id="randMode" role="radiogroup" aria-label="Which scenarios"></div></div>
       </div>
-      <div class="mode-card">
-        <h2>Random scenario</h2>
-        <p>Any field, any shock state. Closest to a real shift.</p>
-        <div class="seg rand-seg" id="randMode" role="radiogroup" aria-label="Which scenarios"></div>
-        <button class="btn primary" id="randomAll">Start random</button>
-      </div>
-      <div class="mode-card">
-        <h2>Practise a field</h2>
-        <p>A random scenario from one specialty (uses the same All / New / Tried choice).</p>
-        <div class="row-btns">
-          <button class="btn" data-field="EM">Emergency medicine</button>
-          <button class="btn" data-field="ICU">Critical care</button>
-          <button class="btn" data-field="Anaes">Anaesthesia</button>
-          <button class="btn" data-field="Paeds">Paediatrics</button>
-        </div>
-      </div>
-      <div class="mode-card">
-        <h2>Pick a scenario</h2>
-        <p>Browse the library below and practise a specific case.</p>
-        <a class="btn" href="#library">Browse library ↓</a>
+      <div class="hero-side">
+        <p class="eyebrow">Your grade</p>
+        <div class="seg grade-seg" id="levelSeg" role="radiogroup" aria-label="Difficulty by grade"></div>
+        <p class="grade-blurb" id="levelBlurb"></p>
+        <label class="switch"><input type="checkbox" id="blindToggle"> <span>Blind mode: hide scenario names until the debrief</span></label>
       </div>
     </div>
+    <section class="fields" aria-label="Practise a field">
+      <h2>Practise a field</h2>
+      <div class="field-grid">
+        <button class="field-tile em" data-field="EM"><svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true"><path d="M3 12h4l2-5 4 10 2-5h6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Emergency medicine</b><small>Shock, trauma, toxicology, arrests</small></span></button>
+        <button class="field-tile icu" data-field="ICU"><svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true"><rect x="4" y="5" width="16" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 12h2l1.5-3 2 5 1.5-2h3M9 20h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Critical care</b><small>Ventilators, pressors, the sickest patients</small></span></button>
+        <button class="field-tile an" data-field="Anaes"><svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true"><path d="M12 3v6M9 6h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="15" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 12v3l2 1.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg><span><b>Anaesthesia</b><small>Routine GAs and AoA crisis drills</small></span></button>
+        <button class="field-tile pd" data-field="Paeds"><svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true"><circle cx="12" cy="7" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6 21c0-4 2.7-7 6-7s6 3 6 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span><b>Paediatrics</b><small>Weight-based doses, from neonates up</small></span></button>
+      </div>
+    </section>
     <div id="library" class="library">
       <div class="guest-banner" id="guestBanner" hidden></div>
       <div class="lib-head">
