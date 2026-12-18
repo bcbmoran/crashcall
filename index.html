@@ -17,13 +17,14 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css?v=20261111a">
   <link rel="stylesheet" href="theme.css?v=20261216f">
+  <link rel="stylesheet" href="procedures.css?v=20261218a">
 </head>
 <body>
   <!-- ================= HOME ================= -->
   <section id="home" class="screen active">
     <header class="home-head">
       <div class="brand"><svg viewBox="0 0 38 38" width="38" height="38" aria-hidden="true"><rect width="38" height="38" rx="12" fill="var(--accent)"/><path d="M8 20h6l3-7 4 13 3-6h6" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>CrashCall</span></div>
-      <nav class="home-nav" aria-label="Main"><a class="pill" href="about.html">About</a><button class="pill" id="qrhHome">QRH</button><button class="pill" id="rcukHome" title="Resuscitation Council UK 2025 algorithms">RCUK 2025</button><button class="pill" id="progBtn">My progress</button><a class="pill" href="#installApp">Get the app</a><button class="pill" id="lbBtn">Leaderboard</button><button class="pill" id="adminBtn" hidden>Admin</button><button class="pill" id="themeBtn" aria-label="Toggle dark mode"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button><button class="pill dark" id="acctBtn" hidden>Sign in</button></nav>
+      <nav class="home-nav" aria-label="Main"><a class="pill" href="about.html">About</a><a class="pill" href="#procedures">Procedures</a><button class="pill" id="qrhHome">QRH</button><button class="pill" id="rcukHome" title="Resuscitation Council UK 2025 algorithms">RCUK 2025</button><button class="pill" id="progBtn">My progress</button><a class="pill" href="#installApp">Get the app</a><button class="pill" id="lbBtn">Leaderboard</button><button class="pill" id="adminBtn" hidden>Admin</button><button class="pill" id="themeBtn" aria-label="Toggle dark mode"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button><button class="pill dark" id="acctBtn" hidden>Sign in</button></nav>
     </header>
     <div class="hero-card">
       <div class="hero-main">
@@ -48,6 +49,7 @@
         <button class="field-tile pd" data-field="Paeds"><svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true"><circle cx="12" cy="7" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6 21c0-4 2.7-7 6-7s6 3 6 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span><b>Paediatrics</b><small>Weight-based doses, from neonates up</small></span></button>
       </div>
     </section>
+    <section class="proc-teaser" id="procTeaser" aria-label="Practical procedures"></section>
     <div id="library" class="library">
       <div class="guest-banner" id="guestBanner" hidden></div>
       <div class="lib-head">
@@ -179,7 +181,9 @@
   <script src="leaderboard.js?v=20261111a"></script>
   <script src="progress.js?v=20261111a"></script>
   <script src="cert.js?v=20261111a"></script>
-  <script src="app.js?v=20261216e"></script>
+  <script src="procedures.js?v=20261218a"></script>
+  <script src="procedures-data.js?v=20261218a"></script>
+  <script src="app.js?v=20261218a"></script>
   <script src="install.js?v=20261216f"></script>
   <script src="admin.js?v=20261111a"></script>
   <script src="firebase-config.js?v=20261111a"></script>

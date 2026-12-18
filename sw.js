@@ -5,7 +5,7 @@
    - Google Fonts, the Firebase library and Wikimedia images: saved after first use.
    - Sign-in, progress saving (Firestore), the leaderboard and feedback are never cached: they need the internet.
    When you upload changes, bump VERSION below and update CORE to match the ?v= tags in index.html. */
-const VERSION = 'cc-20261217a';
+const VERSION = 'cc-20261218a';
 const CORE = [
   './',
   'index.html',
@@ -18,6 +18,7 @@ const CORE = [
   'apple-touch-icon.png',
   'style.css?v=20261111a',
   'theme.css?v=20261216f',
+  'procedures.css?v=20261218a',
   'drugs.js?v=20261111a',
   'engine.js?v=20261111a',
   'ecg.js?v=20261111a',
@@ -47,11 +48,13 @@ const CORE = [
   'leaderboard.js?v=20261111a',
   'progress.js?v=20261111a',
   'cert.js?v=20261111a',
-  'app.js?v=20261216e',
+  'procedures.js?v=20261218a',
+  'procedures-data.js?v=20261218a',
+  'app.js?v=20261218a',
   'install.js?v=20261216f',
   'admin.js?v=20261111a',
   'firebase-config.js?v=20261111a',
-  'account.js?v=20261111a'
+  'account.js?v=20261111a',
 ];
 const RUNTIME = 'cc-runtime';
 const IMAGES = 'cc-images';

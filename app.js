@@ -37,6 +37,7 @@
     $$('.chip', el).forEach((b) => (b.onclick = () => { filt[key] = b.dataset.v; renderHome(); }));
   }
   function renderHome() {
+    if (S.Proc && S.Proc.renderTeaser) S.Proc.renderTeaser();
     // Library tabs: one field at a time (search still looks across every field)
     const TABS = [['Tutorial', 'Tutorials'], ['EM', FIELD.EM], ['ICU', FIELD.ICU], ['Anaes', FIELD.Anaes], ['Paeds', FIELD.Paeds]];
     const inField = (s, f) => (f === 'Tutorial' ? !!s.tutorial : !s.tutorial && s.field === f);
@@ -832,6 +833,13 @@
   // ---------------- routing ----------------
   function route() {
     const h = location.hash.replace(/^#/, '');
+    const isProc = h === 'procedures' || h.startsWith('proc/');
+    if (S.Proc && !isProc) S.Proc.leave();
+    if (isProc && S.Proc) {
+      saveIncomplete(); closeModal(); state.paused = true; state.coachI = null; renderCoach();
+      $('#sim').classList.remove('active'); $('#home').classList.remove('active');
+      if (S.Proc.route(h)) return;
+    }
     if (h.startsWith('play/') || h.startsWith('case/')) saveIncomplete();
     if (h.startsWith('play/')) start(h.slice(5));
     else if (h.startsWith('case/')) start(fromCode(h.slice(5)));
