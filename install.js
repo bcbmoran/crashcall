@@ -12,6 +12,7 @@
   if (standalone) { box.classList.add('installed'); const s = box.querySelector('.inst-status'); if (s) s.textContent = 'You are using CrashCall as an app.'; }
   const card = box.querySelector(`[data-dev="${mine}"]`);
   if (card) { card.classList.add('this-device'); card.parentNode.prepend(card); const t = card.querySelector('.inst-this'); if (t) t.hidden = false; }
+  const oth = document.getElementById('instOther'); if (oth) oth.onclick = () => { const o = box.classList.toggle('all'); oth.setAttribute('aria-expanded', o); oth.textContent = o ? 'Show this device only' : 'Show steps for other devices'; };
   // Chrome, Edge and Android offer a direct install prompt
   let deferred = null; const btn = document.getElementById('installBtn');
   window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferred = e; if (btn) btn.hidden = false; });
@@ -26,7 +27,7 @@
     if (!el) { el = document.createElement('div'); el.id = id; el.className = 'net-bar ' + (kind || ''); el.setAttribute('role', 'status'); document.body.appendChild(el); }
     el.innerHTML = html; el.hidden = false; return el;
   };
-  const offline = () => bar('offlineBar', '<span>You’re offline. Cases still work; sign-in, saving progress and the leaderboard need the internet.</span><button type="button" class="net-x" aria-label="Dismiss">✕</button>', 'off');
+  const offline = () => { const el = bar('offlineBar', '<span>You’re offline. Cases still work; sign-in, saving progress and the leaderboard need the internet.</span><button type="button" class="net-x" aria-label="Dismiss">✕</button>', 'off'); clearTimeout(offline.t); offline.t = setTimeout(() => { el.hidden = true; }, 8000); };
   const online = () => { const el = document.getElementById('offlineBar'); if (el) el.hidden = true; };
   window.addEventListener('offline', offline); window.addEventListener('online', online);
   if (!navigator.onLine) offline();

@@ -177,7 +177,7 @@
       <header class="topbar pr-top">
         <button class="btn ghost" id="prBack" title="Back to procedures">← Procedures</button>
         <div class="tb-title"><span class="tag pr-mode ${R.mode}">${R.mode === 'trouble' ? 'Troubleshoot' : 'Practise the steps'}</span><span class="tag lvl ${R.lv}">${LV[R.lv]}</span><span>${esc(p.title)}</span></div>
-        <div class="tb-right"><div class="stopwatch" id="prClock">00:00</div><button class="btn hint" id="prHint">💡 Hint</button><button class="btn danger" id="prEnd">End</button></div>
+        <div class="tb-right"><div class="stopwatch" id="prClock">00:00</div><button class="btn hint" id="prHint"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M8.500 15A6 6 0 1 1 15.500 15c-.6.500-.9 1.200-.9 1.800H9.400c0-.600-.3-1.300-.9-1.800z"/></svg><span>Hint</span></button><button class="btn danger" id="prEnd">End</button></div>
       </header>
       <main class="pr-run">
         <section class="card pr-stage" id="prStage" aria-live="polite"></section>

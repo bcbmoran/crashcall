@@ -173,7 +173,7 @@
     return s;
   }
 
-  function build(eng, scn) {
+  function build(eng, scn, real) {
     const p = eng.p, L = p.look || {}, set = scn.setting || 'ed';
     const sk = skinColour(eng), ti = toneIndex(eng), dark = ti >= 3;
     const W = who(eng, scn), F = W.female, G = W.grp;
@@ -183,6 +183,7 @@
     const parts = [];
     const add = (s) => parts.push(s);
     const seed = hash(scn.id || '');
+    const vent = p.ventilated || p.sga;
     // ---------- palette ----------
     const skD = mix(sk, '#3a2016', 0.26), skDD = mix(sk, '#2a160e', 0.45), skL = mix(sk, '#fff6ee', dark ? 0.16 : 0.28);
     const lip = mucosa(eng, sk), nail = mix(mix(sk, '#f4d8d0', 0.55), '#7d86c2', clamp((92 - p.spo2) / 22, 0, 1) * 0.8);
@@ -224,7 +225,7 @@
     </defs>`);
     // ---------- floor, trolley, sheet ----------
     add(`<rect x="0" y="0" width="800" height="420" fill="url(#pvFloor)"/><rect x="0" y="0" width="800" height="420" fill="url(#pvTiles)"/>`);
-    const bs = p.paed ? clamp(ps * 1.02 + 0.04, 0.62, 1) : 1, bx0 = 140, bx1 = 140 + 532 * bs, by0 = 225 - 127 * Math.max(bs, 0.82), by1 = 225 + 127 * Math.max(bs, 0.82);
+    const bs = real ? 1 : p.paed ? clamp(ps * 1.02 + 0.04, 0.62, 1) : 1, bx0 = 140, bx1 = 140 + 532 * bs, by0 = 225 - 127 * Math.max(bs, 0.82), by1 = 225 + 127 * Math.max(bs, 0.82);
     add(`<ellipse cx="${(bx0 + bx1) / 2}" cy="${by1 + 4}" rx="${(bx1 - bx0) / 2}" ry="14" fill="#1b2430" opacity=".10" filter="url(#pvBlur6)"/>`);
     add(`<g filter="url(#pvSh)"><rect x="${bx0}" y="${by0}" width="${bx1 - bx0}" height="${by1 - by0}" rx="24" fill="url(#pvFrame)"/><rect x="${bx0 + 7}" y="${by0 + 7}" width="${bx1 - bx0 - 14}" height="${by1 - by0 - 14}" rx="19" fill="#5d7287"/></g>`);
     add(`<rect x="${bx0 + 12}" y="${by0 + 12}" width="${bx1 - bx0 - 24}" height="${by1 - by0 - 24}" rx="15" fill="url(#pvSheet)"/>`);
@@ -233,7 +234,9 @@
     // head-end control bar and side rails (lowered)
     add(`<rect x="${bx0 - 10}" y="${by0 + 30}" width="10" height="${by1 - by0 - 60}" rx="4" fill="#7d8996"/><rect x="${bx0 - 8}" y="${225 - 18}" width="6" height="36" rx="2" fill="#2f6fb0"/>`);
     [by0 - 6, by1 + 6].forEach((y) => add(`<rect x="${bx0 + 100 * bs}" y="${y - 4}" width="${300 * bs}" height="8" rx="4" fill="#d3d9df" stroke="#8d97a1" stroke-width=".8"/><rect x="${bx0 + 112 * bs}" y="${y - 6}" width="8" height="12" rx="2" fill="#8d97a1"/><rect x="${bx0 + 388 * bs}" y="${y - 6}" width="8" height="12" rx="2" fill="#8d97a1"/>`));
-    if (G === 'infant') add(`<rect x="${bx0 + 12}" y="${by0 + 12}" width="${bx1 - bx0 - 24}" height="${by1 - by0 - 24}" rx="15" fill="none" stroke="#bfe0f2" stroke-width="6" opacity=".55"/>`); // clear cot sides
+    if (G === 'infant' && !real) add(`<rect x="${bx0 + 12}" y="${by0 + 12}" width="${bx1 - bx0 - 24}" height="${by1 - by0 - 24}" rx="15" fill="none" stroke="#bfe0f2" stroke-width="6" opacity=".55"/>`); // clear cot sides
+    if (real) parts.push('<!--patient-->' + S.RealPatient.overlay(real, eng, scn, set)); // rendered patient: everything on the body comes from patient-real.js
+    else {
     // ---------- body (scaled down for children) ----------
     add(`<g id="body" transform="${bodyT}">`);
     // contact shadow under the whole body
@@ -351,7 +354,6 @@
     if (L.sweaty || (p.sym > 0.55 && !p.ventilated)) { add(`<ellipse cx="194" cy="214" rx="6" ry="12" fill="#ffffff" opacity=".3"/><ellipse cx="194" cy="236" rx="5" ry="9" fill="#ffffff" opacity=".22"/>`); [[190, 208], [192, 241], [221, 199]].forEach(([x, y]) => add(`<ellipse cx="${x}" cy="${y}" rx="1.1" ry="1.5" fill="#e9f5ff" opacity=".8" stroke="#a9c8de" stroke-width=".35"/><circle cx="${x - 0.4}" cy="${y - 0.6}" r=".45" fill="#fff"/>`)); }
     if (L.facialOedema) add(`<ellipse cx="212" cy="212.5" rx="7" ry="10" fill="${mix(sk, '#e8726a', 0.4)}" opacity=".5" filter="url(#pvSoft)"/><ellipse cx="212" cy="237.5" rx="7" ry="10" fill="${mix(sk, '#e8726a', 0.4)}" opacity=".5" filter="url(#pvSoft)"/><path d="M233 214 C240 220 240 230 233 236" stroke="#c0565a" stroke-width="2.2" fill="none" opacity=".55"/>`);
     // airway devices
-    const vent = p.ventilated || p.sga;
     if (p.ventilated) add(`<path d="M232 226 L 245 226" stroke="#e6f0ff" stroke-width="7"/><path d="M245 226 C 260 226, 250 100, 130 95" stroke="#7da7d9" stroke-width="9" fill="none" opacity=".9"/><text x="248" y="244" font-size="10" fill="#335">ETT</text>`);
     else if (p.sga) add(`<path d="M232 226 L 248 226" stroke="#7bc96f" stroke-width="9"/><path d="M248 226 C 260 226, 250 100, 130 95" stroke="#7da7d9" stroke-width="9" fill="none"/>`);
     else if (p.assisted) add(`<ellipse cx="224" cy="225" rx="18" ry="22" fill="#cfe8ff" opacity=".75" stroke="#79a"/><rect x="238" y="214" width="34" height="22" rx="8" fill="#ffc94d" opacity=".9"/><text x="255" y="212" font-size="10" fill="#335" text-anchor="middle">BVM</text>`);
@@ -378,6 +380,7 @@
     if (p.artLine) add(`<rect x="405" y="125" width="12" height="9" rx="2" fill="#e33"/><path d="M417 128 C 470 90, 600 60, 700 70" stroke="#ff8080" stroke-width="2" fill="none"/><text x="430" y="118" font-size="10" fill="#a22">art line</text>`);
     if (p.cvc) add(`<rect x="238" y="196" width="10" height="12" rx="2" fill="#4a7bd1"/><path d="M243 196 C 260 120, 600 40, 700 50" stroke="#93b4ef" stroke-width="2" fill="none"/>`);
     add(`</g>`); // end of body group — equipment below is drawn at full size
+    }
     // Ventilator / anaesthetic machine
     if (vent || set === 'theatre' || set === 'icu') {
       const lab = set === 'theatre' ? 'Anaesthetic machine' : 'Ventilator';
@@ -424,8 +427,8 @@
     if (eng.fluidIn.plt) bags.push(['#f3e6a8', 'Platelets']);
     bags.forEach(([c, t], i) => add(`<rect x="${560 - i * 62}" y="352" width="54" height="56" rx="8" fill="${c}" stroke="#889"/><text x="${587 - i * 62}" y="404" font-size="8" text-anchor="middle" fill="${c === '#a3182a' ? '#fff' : '#234'}">${t}</text>`));
     // defib / pacer
-    if (eng.flags.cpr) add(`<g transform="${bodyT}"><ellipse cx="330" cy="225" rx="34" ry="20" fill="#f1c27d" stroke="#a0764a"/><ellipse cx="330" cy="225" rx="22" ry="12" fill="#e0ac69"><animate attributeName="rx" values="22;16;22" dur="0.55s" repeatCount="indefinite"/></ellipse><text x="330" y="265" font-size="12" font-weight="700" text-anchor="middle" fill="#b00">CPR</text></g>`);
-    if (eng.did('pacing') || eng.did('sync_dc') || eng.did('defib')) { add(`<rect x="12" y="300" width="120" height="100" rx="10" fill="#f2c500"/><rect x="22" y="310" width="100" height="40" fill="#111"/><text x="72" y="335" fill="#4f4" font-size="11" text-anchor="middle">${p.rhythm === 'paced' ? 'PACING 70' : 'SYNC'}</text><text x="72" y="380" font-size="12" text-anchor="middle" fill="#222" font-weight="700">Defib</text>`); add(`<g transform="${bodyT}"><rect x="290" y="196" width="24" height="34" rx="5" fill="#2b2f36" opacity=".8"/><rect x="392" y="250" width="24" height="34" rx="5" fill="#2b2f36" opacity=".8"/></g>`); }
+    if (eng.flags.cpr && !real) add(`<g transform="${bodyT}"><ellipse cx="330" cy="225" rx="34" ry="20" fill="#f1c27d" stroke="#a0764a"/><ellipse cx="330" cy="225" rx="22" ry="12" fill="#e0ac69"><animate attributeName="rx" values="22;16;22" dur="0.55s" repeatCount="indefinite"/></ellipse><text x="330" y="265" font-size="12" font-weight="700" text-anchor="middle" fill="#b00">CPR</text></g>`);
+    if (eng.did('pacing') || eng.did('sync_dc') || eng.did('defib')) { add(`<rect x="12" y="300" width="120" height="100" rx="10" fill="#f2c500"/><rect x="22" y="310" width="100" height="40" fill="#111"/><text x="72" y="335" fill="#4f4" font-size="11" text-anchor="middle">${p.rhythm === 'paced' ? 'PACING 70' : 'SYNC'}</text><text x="72" y="380" font-size="12" text-anchor="middle" fill="#222" font-weight="700">Defib</text>`); if (!real) add(`<g transform="${bodyT}"><rect x="290" y="196" width="24" height="34" rx="5" fill="#2b2f36" opacity=".8"/><rect x="392" y="250" width="24" height="34" rx="5" fill="#2b2f36" opacity=".8"/></g>`); }
     // chest drain bottle
     if (eng.did('chest_drain')) add(`<rect x="335" y="360" width="50" height="52" rx="6" fill="#ddeeff" stroke="#69a"/><rect x="340" y="${395 - (scn.drainBlood || 6)}" width="40" height="${(scn.drainBlood || 6) + 12}" fill="#c33" opacity=".6"/><text x="360" y="356" font-size="9" text-anchor="middle" fill="#345">UWSD</text>`);
     if (eng.did('inv_pocus')) add(`<rect x="160" y="350" width="80" height="60" rx="6" fill="#d8dde3" stroke="#889"/><rect x="168" y="356" width="64" height="34" fill="#111"/><path d="M200 358 l-20 30 h40 z" fill="#555"/><text x="200" y="403" font-size="9" text-anchor="middle" fill="#333">Ultrasound</text>`);
@@ -435,19 +438,43 @@
   }
 
   class PatientView {
-    constructor(el, eng, scn) { this.el = el; this.eng = eng; this.scn = scn; this.sig = ''; this.lastRR = -1; }
+    constructor(el, eng, scn) {
+      this.el = el; this.eng = eng; this.scn = scn; this.sig = ''; this.lastRR = -1; this.real = null;
+      // Use the rendered patient once its pictures have loaded; until then (or if they can't load) show the drawing.
+      const R = S.RealPatient && S.RealPatient.prepare(scn, who(eng, scn), toneIndex(eng), scn.setting || 'ed', eng.p);
+      if (R) R.ready.then(() => { this.real = R; this.base = false; this.sig = ''; this.update(); }).catch(() => { /* keep the drawing */ });
+    }
+    // 'patient' fills the picture with the trolley (default on phones); 'bay' also shows the ventilator, pumps and drains
+    box() { return this.view === 'patient' ? '128 88 552 278' : '0 0 800 420'; }
+    setView(v) { this.view = v; const s = this.el.querySelector('svg'); if (s) s.setAttribute('viewBox', this.box()); }
+    // values for the live colour changes on the rendered patient
+    signs() {
+      const p = this.eng.p, L = p.look || {};
+      const mottled = p.lactate > 4 || p.map < 55, flush = typeof L.flush === 'function' ? L.flush(this.eng) : L.flush || 0;
+      return { pallor: clamp((68 - p.map) / 35, 0, 1) * 0.6 + clamp((90 - p.hb) / 60, 0, 1) * 0.4, flush, cyan: clamp((92 - p.spo2) / 25, 0, 1) * 0.8, lips: clamp((94 - p.spo2) / 20, 0, 1), cool: clamp((62 - p.map) / 25, 0, 1), mottle: mottled ? clamp((p.lactate - 2) / 6, 0.35, 1) : 0, skin: S.RealPatient.skinSigns(this.real, this.eng, this.scn) };
+    }
+    draw() {
+      const attrs = `viewBox="${this.box()}"` + ' class="patient-svg" role="img" aria-label="Patient on trolley with equipment"';
+      if (!this.real) { this.el.innerHTML = `<svg ${attrs}>${build(this.eng, this.scn)}</svg>`; return; }
+      const [under, over] = build(this.eng, this.scn, this.real).split('<!--patient-->');
+      if (!this.base) { this.el.innerHTML = `<svg ${attrs}><g data-l="under">${under}</g>${S.RealPatient.baseSVG(this.real)}<g data-l="over"></g></svg>`; this.base = true; this.lastRR = -1; }
+      const p = this.eng.p, q = (s) => this.el.querySelector(s);
+      q('[data-l="over"]').innerHTML = over;
+      const t = S.RealPatient.tint(this.real, this.signs()); if (t !== this.tintHTML || !q('#prTint').childNodes.length) { this.tintHTML = t; q('#prTint').innerHTML = t; }
+      const c = q('#prClosed'); if (c) c.style.display = p.ventilated || p.gcs < 9 || this.eng.flags.paralysed || p.arrested ? '' : 'none';
+    }
     signature() {
       const p = this.eng.p;
       const pumps = Object.keys(this.eng.pools).map((k) => k + this.eng.pools[k].rate).join();
       return [skinColour(this.eng), p.ventilated, p.sga, p.assisted, p.fio2, p.artLine, p.cvc, p.rhythm === 'paced', pumps, JSON.stringify(this.eng.fluidIn), Object.keys(this.eng.done).length,
-        JSON.stringify(this.eng.lines), this.eng.flags.ivDown, this.eng.flags.splinted, p.ventMode, p.vtDel, p.ventIE, this.eng.ga ? this.eng.ga.dial + '/' + this.eng.ga.fgf : '', p.spo2 < 88, p.lactate > 4 || p.map < 55, p.cvp > 14, p.sym > 0.55, p.ventRR, p.peep, Math.round(p.paw / 3), Math.round(p.autoPEEP), this.eng.flags.hfno, this.eng.flags.cpr, p.arrested].join('|');
+        JSON.stringify(this.eng.lines), this.eng.flags.ivDown, this.eng.flags.splinted, p.ventMode, p.vtDel, p.ventIE, this.eng.ga ? this.eng.ga.dial + '/' + this.eng.ga.fgf : '', p.gcs < 9, this.eng.flags.paralysed, Math.round(p.map / 4), Math.round(p.spo2 / 2), Math.round(p.lactate), p.spo2 < 88, p.lactate > 4 || p.map < 55, p.cvp > 14, p.sym > 0.55, p.ventRR, p.peep, Math.round(p.paw / 3), Math.round(p.autoPEEP), this.eng.flags.hfno, this.eng.flags.cpr, p.arrested].join('|');
     }
     update() {
       const sig = this.signature();
       if (sig !== this.sig) {
         this.sig = sig;
-        this.el.innerHTML = `<svg viewBox="0 0 800 420" class="patient-svg" role="img" aria-label="Patient on trolley with equipment">${build(this.eng, this.scn)}</svg>`;
-        this.lastRR = -1;
+        if (!this.real) this.lastRR = -1;
+        this.draw();
       }
       const rr = this.eng.p.rr;
       if (Math.abs(rr - this.lastRR) > 1) {

@@ -189,6 +189,7 @@
       { const tgt = [80, 120, 160, 200, 240].find((x) => x >= p.sbp * 1.12) || 240; // auto-scale the ABP channel (with hysteresis)
         if (!this.abpScale || tgt > this.abpScale || p.sbp * 1.3 < this.abpScale) this.abpScale = tgt; }
       if (p.noMonitor && this.kind !== 'gas') {
+        this.shown = [];
         ctx.fillStyle = '#000'; ctx.fillRect(0, 0, this.W, this.H);
         ctx.fillStyle = '#9aa'; ctx.font = '700 16px system-ui, sans-serif'; ctx.textAlign = 'center';
         ctx.fillText(p.noMonitor === true ? 'No monitor — you only have your eyes, ears and hands' : String(p.noMonitor), this.W / 2, this.H / 2 - 8);
@@ -197,6 +198,7 @@
         ctx.textAlign = 'left'; this.x = 0; this.last = {}; this.cx = {}; return;
       }
       if (p.monitorOff) {
+        this.shown = [];
         ctx.fillStyle = '#000'; ctx.fillRect(0, 0, this.W, this.H);
         ctx.fillStyle = '#ff5c5c'; ctx.font = '700 18px system-ui, sans-serif'; ctx.textAlign = 'center';
         ctx.fillText('NO POWER — monitor off', this.W / 2, this.H / 2 - 8);
@@ -241,9 +243,9 @@
       this.tm += dt;
       adv.forEach(({ c, nx }) => { this.cx[c.k] = nx >= this.waveW ? nx - this.waveW : nx; });
       // labels / grid lines
-      ctx.font = '600 11px system-ui, sans-serif';
+      ctx.font = '600 12px system-ui, sans-serif';
       chs.forEach((c, ci) => {
-        ctx.fillStyle = '#000'; ctx.fillRect(2, ci * rowH + 2, c.k === 'co2' || c.k === 'abp' ? 80 : 46, 14);
+        ctx.fillStyle = '#000'; ctx.fillRect(2, ci * rowH + 2, c.k === 'co2' || c.k === 'abp' ? 90 : 50, 15);
         ctx.fillStyle = c.col; ctx.fillText(c.label + (c.k === 'co2' || c.k === 'abp' ? '  ⓘ guide' : ''), 4, ci * rowH + 13);
         if (c.k === 'abp') { ctx.fillStyle = '#000'; ctx.fillRect(this.waveW - 30, ci * rowH + 2, 28, 12); ctx.fillStyle = '#ff4d4d88'; ctx.fillText(String(this.abpScale), this.waveW - 28, ci * rowH + 12); }
       });
@@ -285,19 +287,19 @@
       this.drawItems(items, x0, w, blink);
     }
     drawItems(items, x0, w, blink) {
-      const ctx = this.ctx;
+      const ctx = this.ctx; this.shown = items;
       const h = this.H / items.length;
       items.forEach((it, i) => {
         const y = i * h;
         if (it.alarm && blink) { ctx.fillStyle = 'rgba(220,30,30,.35)'; ctx.fillRect(x0, y + 2, w - 6, h - 4); }
         ctx.fillStyle = it.col;
-        ctx.font = '600 11px system-ui, sans-serif';
+        ctx.font = '600 12px system-ui, sans-serif';
         ctx.fillText(it.lab + (it.unit ? '  ' + it.unit : ''), x0 + 4, y + 13);
         const fs = Math.min(h * (it.small ? 0.42 : 0.55), w * (it.val.length > 5 ? 0.17 : 0.28));
         ctx.font = `700 ${fs}px "SF Mono", ui-monospace, Menlo, Consolas, monospace`;
         ctx.textAlign = 'right';
         ctx.fillText(it.val, this.W - 8, y + h * 0.42 + fs * 0.42);
-        if (it.sub && h > 36) { ctx.font = '600 11px system-ui, sans-serif'; ctx.fillText(it.sub, this.W - 8, y + h - 5); }
+        if (it.sub && h > 36) { ctx.font = '600 12px system-ui, sans-serif'; ctx.fillText(it.sub, this.W - 8, y + h - 5); }
         ctx.textAlign = 'left';
       });
     }

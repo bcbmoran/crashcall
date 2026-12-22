@@ -61,7 +61,7 @@
 
   P.refreshUI = function () {
     const b = document.getElementById('acctBtn');
-    if (b) { b.hidden = !P.enabled; b.textContent = P.user ? '👤 ' + (P.user.name || P.user.email || 'Account').split(' ')[0] : '👤 Sign in'; }
+    if (b) { b.hidden = !P.enabled; b.textContent = P.user ? (P.user.name || P.user.email || 'Account').split(' ')[0] : 'Sign in'; }
     if (P.isOpen && P.isOpen()) P.open();
     if (S.ui && S.ui.renderHome) S.ui.renderHome();
   };

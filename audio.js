@@ -213,13 +213,13 @@
   const css = `
   .cc-alarm { display:flex; align-items:center; gap:8px; min-height:30px; padding:3px 6px 3px 10px; margin-top:4px; border-radius:8px;
     background:#0b0f14; color:#9aa4b2; font:600 .8rem system-ui,sans-serif; border:1px solid #1d242d; }
-  .cc-alarm .cc-dev { font-size:.68rem; letter-spacing:.04em; text-transform:uppercase; opacity:.75; white-space:nowrap; }
+  .cc-alarm .cc-dev { font-size:.75rem; letter-spacing:.04em; text-transform:uppercase; opacity:.75; white-space:nowrap; }
   .cc-alarm .cc-msg { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; letter-spacing:.02em; }
   .cc-alarm.high { background:#5a0b0b; color:#fff; border-color:#ff3b3b; }
   .cc-alarm.high.on { background:#c41616; }
   .cc-alarm.med { background:#4a3c00; color:#fff3b0; border-color:#e6c200; }
   .cc-alarm.low { background:#06323a; color:#bff6ff; border-color:#3ee6ff; }
-  .cc-alarm button { font:600 .75rem system-ui,sans-serif; padding:4px 10px; border-radius:6px; border:1px solid #ffffff55;
+  .cc-alarm button { font:600 .8rem system-ui,sans-serif; padding:4px 10px; border-radius:6px; border:1px solid #ffffff55;
     background:#00000055; color:inherit; cursor:pointer; white-space:nowrap; }
   .cc-alarm button:disabled { opacity:.35; cursor:default; }
   .cc-alarm.paused .cc-msg::after { content:'  (audio paused)'; font-weight:400; opacity:.8; }`;
@@ -228,7 +228,7 @@
   function makeBar(key, after) {
     const el = document.createElement('div');
     el.className = 'cc-alarm'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite');
-    el.innerHTML = `<span class="cc-dev">${DEV[key].name}</span><span class="cc-msg">No alarms</span><button type="button" title="Pause alarm sound for 2 minutes">🔕 Alarm silence</button>`;
+    el.innerHTML = `<span class="cc-dev">${DEV[key].name}</span><span class="cc-msg">No alarms</span><button type="button" title="Pause alarm sound for 2 minutes">Silence alarm</button>`;
     el.querySelector('button').onclick = () => { ctx(); A.silence(key); };
     after.insertAdjacentElement('afterend', el);
     return el;
@@ -253,7 +253,7 @@
       const txt = top ? top.text + (d.active.length > 1 ? `   +${d.active.length - 1}: ${d.active.slice(1).map((a) => a.text).join(' · ')}` : '') : 'No alarms';
       if (msg.textContent !== txt) msg.textContent = txt;
       btn.disabled = !top;
-      const bt = paused ? `🔔 ${fmt(d.pausedUntil - e.t)}` : '🔕 Alarm silence';
+      const bt = paused ? `Silenced ${fmt(d.pausedUntil - e.t)}` : 'Silence alarm';
       if (btn.textContent !== bt) btn.textContent = bt;
       btn.title = paused ? 'Audio paused — press to restore the alarm sound now' : 'Pause alarm sound for 2 minutes (the alarm stays on screen)';
     });
@@ -269,7 +269,7 @@
       try {
         if (localStorage.getItem('resussim.sound') == null) {
           mon.sound = true; localStorage.setItem('resussim.sound', 'true');
-          const b = document.getElementById('soundBtn'); if (b) b.textContent = '🔊';
+          if (S.soundIcon) S.soundIcon(true);
         }
       } catch (err) { /* storage unavailable */ }
       const b = document.getElementById('soundBtn'); if (b) b.title = 'Sound: pulse tone and alarms';

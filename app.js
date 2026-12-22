@@ -12,6 +12,10 @@
     get(k, d) { try { const v = localStorage.getItem('resussim.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem('resussim.' + k, JSON.stringify(v)); } catch (e) { /* storage unavailable */ } },
   };
+  // Line icons for the case toolbar
+  const svg = (d) => `<svg class="ic" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+  S.soundIcon = (on) => { const b = $('#soundBtn'); if (!b) return; b.innerHTML = svg('<path d="M4 9.500v5h3.500L12 19V5L7.500 9.500z"/>' + (on ? '<path d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/>' : '<path d="M16 9.500l5 5M21 9.500l-5 5"/>')) + `<span class="only-phone">Sound ${on ? 'on' : 'off'}</span>`; b.setAttribute('aria-label', on ? 'Sound on. Press to mute' : 'Sound off. Press to turn on'); };
+  const pauseIcon = (paused) => { const b = $('#pauseBtn'); b.innerHTML = svg(paused ? '<path d="M7 5l12 7-12 7z" fill="currentColor"/>' : '<path d="M8 5v14M16 5v14" stroke-width="3.500"/>'); b.setAttribute('aria-label', paused ? 'Resume' : 'Pause'); };
   const fmt = (ms) => { const s = ms / 1000, m = Math.floor(s / 60); return `${String(m).padStart(2, '0')}:${(s - m * 60).toFixed(1).padStart(4, '0')}`; };
   const shockKey = (s) => (s.shock ? s.shock.split(' ')[0] : 'Other');
   // { sid: { n, wins } } from this user's attempts (account history when signed in, otherwise this device)
@@ -36,6 +40,7 @@
     el.innerHTML = ['All', ...list].map((x) => `<button class="chip ${filt[key] === x ? 'on' : ''}" data-v="${x}">${x === 'All' ? (key === 'field' ? 'All fields' : 'All types') : FIELD[x] || x}</button>`).join('');
     $$('.chip', el).forEach((b) => (b.onclick = () => { filt[key] = b.dataset.v; renderHome(); }));
   }
+  const lib = { key: null, n: 12 };
   function renderHome() {
     if (S.Proc && S.Proc.renderTeaser) S.Proc.renderTeaser();
     // Library tabs: one field at a time (search still looks across every field)
@@ -63,8 +68,13 @@
     const cnt = $('#libCount'); if (cnt) cnt.textContent = q ? `${list.length} match${list.length === 1 ? '' : 'es'} across all fields` : `${(TABS.find((t) => t[0] === filt.field) || TABS[0])[1]} · ${list.length} scenario${list.length === 1 ? '' : 's'}`;
     const gb = $('#guestBanner'); if (gb) { gb.hidden = !guest; gb.innerHTML = guest ? `<span>👋 <b>Guest mode:</b> try the tutorial and one scenario from each field. <a href="#" data-gsign>Sign in or create a free account</a> to unlock all ${S.SCENARIOS.filter((s) => !s.tutorial).length} scenarios and save your progress.</span>` : ''; const a = gb.querySelector('[data-gsign]'); if (a) a.onclick = (ev) => { ev.preventDefault(); if (P) P.pending = null; S.Account && S.Account.open(); }; }
     let lastField = null;
-    const head = (s) => { const f = s.tutorial ? 'Tutorial' : s.field; if (f === lastField || !q) return ''; lastField = f; return `<h3 class="lib-sec">${f === 'Tutorial' ? 'Tutorials' : FIELD[f]} <span class="muted small">${list.filter((x) => (x.tutorial ? 'Tutorial' : x.field) === f).length}</span></h3>`; };
+    const head = (s) => { const f = s.tutorial ? 'Tutorial' : s.field; if (f === lastField || !q) return ''; lastField = f; return `<h3 class="lib-sec">${f === 'Tutorial' ? 'Tutorials' : FIELD[f]} <span class="muted small">${full.filter((x) => (x.tutorial ? 'Tutorial' : x.field) === f).length}</span></h3>`; };
     const badge = (s) => { const h = hist[s.id]; if (!h || s.tutorial) return ''; return h.wins ? `<span class="done-badge win" title="Stabilised ${h.wins} of ${h.n} attempt${h.n === 1 ? '' : 's'}">✓</span>` : `<span class="done-badge tried" title="Attempted ${h.n} time${h.n === 1 ? '' : 's'} — not yet stabilised">✓</span>`; };
+    // Show a short first page of cards; "Show more" reveals the rest. A new tab or search starts from the top again.
+    const page = matchMedia('(max-width: 640px)').matches ? 6 : 12, key = filt.field + '|' + q;
+    if (lib.key !== key) { lib.key = key; lib.n = page; }
+    const total = list.length, full = list; list = list.slice(0, lib.n);
+    const more = $('#libMore'); if (more) { more.hidden = total <= lib.n; more.textContent = `Show ${Math.min(page * 2, total - lib.n)} more (${total - lib.n} left)`; more.onclick = () => { const i = lib.n; lib.n += page * 2; renderHome(); const c = $$('.scn')[i]; if (c) c.focus({ preventScroll: true }); }; }
     $('#scnGrid').innerHTML = list.map((s) => `${head(s)}<button class="scn${isLocked(s) ? ' locked' : ''}" data-id="${s.id}">${badge(s)}
         <div class="meta"><span class="tag ${s.field}">${FIELD[s.field]}</span><span>${blindOn() && !s.tutorial ? '' : esc(s.shock || s.category || '')}</span></div>
         <h3>${blindOn() && !s.tutorial ? 'Hidden case ' + caseCode(s.id).toUpperCase() : esc(s.title)}</h3><p>${esc(s.stem)}</p>
@@ -141,6 +151,7 @@
     $('#scnTitle').textContent = state.blind ? 'Unknown case (blind mode)' : scn.title;
     $('#scnField').textContent = FIELD[scn.field]; $('#scnField').className = 'tag ' + scn.field;
     $('#stem').textContent = (scn.stemFor && scn.stemFor(eng.level)) || scn.stem;
+    $('#stemTitle').textContent = state.blind ? 'Unknown case' : scn.title; setStem(false); setMore(false);
     $('#briefField').textContent = FIELD[scn.field] + (state.blind ? '' : scn.shock ? ' · ' + scn.shock : scn.category ? ' · ' + scn.category : '');
     $('#briefField').className = 'tag ' + scn.field;
     $('#briefTitle').textContent = state.blind ? 'Unknown case' : scn.title; $('#briefStem').textContent = ((scn.stemFor && scn.stemFor(eng.level)) || scn.stem) + (scn.tutorial ? '' : `\n\nGrade: ${eng.L.name} — ${eng.L.blurb}`);
@@ -161,8 +172,8 @@
     state.mon = new S.Monitor($('#monitor'), eng, { noCo2: gasMon });
     state.gmon = gasMon ? new S.Monitor($('#gasMonitor'), eng, { kind: 'gas' }) : null;
     state.mon.sound = store.get('sound', false);
-    $('#soundBtn').textContent = state.mon.sound ? '🔊' : '🔇';
-    state.pv = new S.PatientView($('#patientView'), eng, scn);
+    S.soundIcon(state.mon.sound);
+    state.pv = new S.PatientView($('#patientView'), eng, scn); ptView();
     eng.on(onEvent);
     const gaTab = $('#ctlTabs [data-tab="ga"]'); if (gaTab) gaTab.hidden = !scn.ga;
     const machTab = $('#ctlTabs [data-tab="mach"]'); if (machTab) machTab.hidden = !eng.mach;
@@ -170,7 +181,7 @@
     state.coachI = null; renderCoach();
     renderPumps();
     updateUI(true);
-    $('#pauseBtn').textContent = '❚❚';
+    pauseIcon(false);
   }
   $('#startBtn').onclick = () => { $('#briefing').hidden = true; if (state.scn && state.scn.coach) { state.coachI = 0; renderCoach(); } state.paused = false; state.last = performance.now(); logLine(0, 'Scenario started — patient handed over.', 'info'); };
 
@@ -234,6 +245,7 @@
     $('#stopwatch').textContent = fmt(state.elapsed);
     $('#stopwatch').classList.toggle('paused', state.paused);
     state.pv.update();
+    renderVitals();
     const p = e.p;
     const fl = [];
     if (e.fluidIn.crystalloid) fl.push(`${e.fluidIn.crystalloid} mL crystalloid`);
@@ -687,14 +699,57 @@
     });
   };
 
+  // ---------------- patient picture: close on the patient, or the whole bay ----------------
+  function ptView(next) {
+    const cur = next || store.get('ptView', $('.patient-card').clientWidth < 600 ? 'patient' : 'bay');
+    if (next) store.set('ptView', next);
+    if (state.pv) state.pv.setView(cur);
+    const b = $('#ptZoom'); b.textContent = cur === 'patient' ? 'Show equipment' : 'Zoom to patient'; b.onclick = () => ptView(cur === 'patient' ? 'bay' : 'patient');
+  }
   // ---------------- top bar ----------------
+  // Phones: the handover folds away once read, and the less-used buttons sit in a "more" menu.
+  function setStem(open) { $('#stemCard').classList.toggle('open', open); $('#stemToggle').setAttribute('aria-expanded', open); }
+  $('#stemToggle').onclick = () => setStem(!$('#stemCard').classList.contains('open'));
+  function setMore(open) { $('#tbMore').classList.toggle('open', open); $('#moreBtn').setAttribute('aria-expanded', open); }
+  $('#moreBtn').onclick = () => setMore(!$('#tbMore').classList.contains('open'));
+  function setNav(open) { $('#homeNav').classList.toggle('open', open); const b = $('#navBtn'); b.setAttribute('aria-expanded', open); b.textContent = open ? 'Close' : 'Menu'; }
+  $('#navBtn').onclick = () => setNav(!$('#homeNav').classList.contains('open'));
+  document.addEventListener('click', (ev) => {
+    if (!ev.target.isConnected) return; // the icon just pressed has been redrawn (sound on/off): keep the menu open
+    if (!ev.target.closest('#moreBtn, #soundBtn, #coach')) setMore(false);
+    if (!ev.target.closest('#navBtn')) setNav(false);
+  });
+  document.addEventListener('keydown', (ev) => {
+    if (ev.key !== 'Escape') return;
+    if ($('#tbMore').classList.contains('open')) { setMore(false); $('#moreBtn').focus(); }
+    if ($('#homeNav').classList.contains('open')) { setNav(false); $('#navBtn').focus(); }
+  });
+  // Vital signs strip: appears under the top bar when the monitor has scrolled out of view.
+  // It repeats exactly what the monitor is showing (including the last cuff pressure, '?' or no monitor), never the hidden true values.
+  function renderVitals() {
+    const el = $('#vitals'), m = state.mon; if (!el || !m) return;
+    const off = m.c.getBoundingClientRect().bottom < $('#simBar').getBoundingClientRect().bottom + 40;
+    const show = off && $('#briefing').hidden;
+    if (el.hidden === show) el.hidden = !show;
+    if (!show) return;
+    const it = m.shown || [], by = (l) => it.find((x) => x.lab === l);
+    const co2 = by('EtCO₂') || ((state.gmon && state.gmon.shown) || []).find((x) => x.lab === 'EtCO₂');
+    // The monitor flags EtCO₂ and respiratory rate as one tile; here the rate gets its own cell so the right number turns red.
+    const rm = co2 && /RR (\d+)/.exec(co2.sub || ''), rrBad = rm && (+rm[1] < 6 || +rm[1] > 30), fico2 = co2 && /FiCO₂ ([\d.]+)/.exec(co2.sub || '');
+    const c2 = co2 && rm ? { ...co2, alarm: co2.alarm && (!rrBad || !!(fico2 && +fico2[1] > 0.5)) } : co2;
+    const cells = [['HR', by('HR')], ['BP', by('ABP') || by('NIBP')], ['SpO₂', by('SpO₂')], ['RR', rm ? { val: rm[1], col: co2.col, alarm: rrBad } : null], ['EtCO₂', c2]].filter((x) => x[1]);
+    const html = cells.length ? cells.map(([l, x]) => `<span class="vt${x.alarm ? ' al' : ''}" style="color:${x.col}"><small>${l}</small><b>${x.val}</b></span>`).join('') : '<span class="vt-none">No monitor reading</span>';
+    if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; }
+  }
+  $('#vitals').onclick = () => window.scrollTo({ top: Math.max(0, $('.monitor-wrap').getBoundingClientRect().top + scrollY - $('#simBar').offsetHeight - 8), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  window.addEventListener('scroll', () => { if (state.mon && $('#sim').classList.contains('active')) renderVitals(); }, { passive: true });
   $('#pauseBtn').onclick = () => {
     if (!state.eng || state.eng.outcome || !$('#briefing').hidden) return;
     state.paused = !state.paused; state.last = performance.now();
-    $('#pauseBtn').textContent = state.paused ? '▶' : '❚❚';
+    pauseIcon(state.paused);
     toast(state.paused ? 'Paused — stopwatch stopped.' : 'Resumed.', 'warn');
   };
-  $('#soundBtn').onclick = () => { if (!state.mon) return; state.mon.sound = !state.mon.sound; store.set('sound', state.mon.sound); $('#soundBtn').textContent = state.mon.sound ? '🔊' : '🔇'; };
+  $('#soundBtn').onclick = () => { if (!state.mon) return; state.mon.sound = !state.mon.sound; store.set('sound', state.mon.sound); S.soundIcon(state.mon.sound); };
   $('#endBtn').onclick = () => { if (!state.eng) return; if (state.eng.outcome) { finish(state.eng.outcome); return; } state.eng.outcome = 'ended'; finish('ended'); };
   $('#backBtn').onclick = () => {
     const e = state.eng;
@@ -715,7 +770,7 @@
     const done = st.check ? !!st.check(state.eng) : true;
     const last = state.coachI === steps.length - 1;
     box.innerHTML = `<div class="coach-top"><b>Tutorial ${state.coachI + 1}/${steps.length}: ${esc(st.title)}</b><button class="btn ghost sm" id="coachHide">Hide</button></div><p>${esc(st.text)}</p><div class="coach-btns"><button class="btn sm" id="coachBack" ${state.coachI ? '' : 'disabled'}>Back</button>${st.check ? `<span class="muted small">${done ? '✓ Done' : 'Waiting for you…'}</span>` : ''}<button class="btn sm primary" id="coachNext">${last ? 'Close' : st.check && !done ? 'Skip step' : 'Next'}</button></div>`;
-    const tgt = st.sel && $(st.sel); if (tgt) tgt.classList.add('coach-hl');
+    const tgt = st.sel && $(st.sel); if (tgt) { tgt.classList.add('coach-hl'); setMore(!!tgt.closest('#tbMore')); }
     $('#coachHide').onclick = () => { state.coachI = null; renderCoach(); };
     $('#coachBack').onclick = () => { state.coachI = Math.max(0, state.coachI - 1); renderCoach(); };
     $('#coachNext').onclick = () => { state.coachI++; renderCoach(); };
@@ -765,7 +820,7 @@
   function finish(outcome) {
     const e = state.eng, s = state.scn; if (!e) return;
     state.coachI = null; renderCoach();
-    state.paused = true; $('#pauseBtn').textContent = '▶';
+    state.paused = true; pauseIcon(true);
     const ms = state.elapsed;
     let newBest = false;
     if (outcome === 'win') { const best = store.get('best', {}); if (!best[s.id] || ms < best[s.id]) { best[s.id] = ms; store.set('best', best); newBest = true; } }
@@ -856,10 +911,10 @@
   window.addEventListener('hashchange', route);
   route();
   if (S.LB) S.LB.init({ openModal, fmt, esc, store });
-  const qrhOpen = (ids) => openModal('📕 AoA Quick Reference Handbook', S.QRH.html(ids));
+  const qrhOpen = (ids) => openModal('AoA Quick Reference Handbook', S.QRH.html(ids));
   const qh = $('#qrhHome'); if (qh) qh.onclick = () => qrhOpen([]);
-  const rcukOpen = () => openModal('🫀 Resuscitation Council UK 2025 algorithms', S.RCUK.html(state.scn && state.scn.field));
-  const rh = $('#rcukHome'); if (rh) rh.onclick = () => { openModal('🫀 Resuscitation Council UK 2025 algorithms', S.RCUK.html(null, { practise: true, blind: blindOn() })); $$('[data-practise]').forEach((b) => (b.onclick = () => { closeModal(); go(b.dataset.practise); })); };
+  const rcukOpen = () => openModal('Resuscitation Council UK 2025 algorithms', S.RCUK.html(state.scn && state.scn.field));
+  const rh = $('#rcukHome'); if (rh) rh.onclick = () => { openModal('Resuscitation Council UK 2025 algorithms', S.RCUK.html(null, { practise: true, blind: blindOn() })); $$('[data-practise]').forEach((b) => (b.onclick = () => { closeModal(); go(b.dataset.practise); })); };
   const rb = $('#rcukBtn'); if (rb) rb.onclick = () => { if (state.eng) state.eng.mark('rcuk'); rcukOpen(); };
   const qs = $('#qrhBtn'); if (qs) qs.onclick = () => { if (state.eng) state.eng.mark('qrh'); qrhOpen(state.scn && state.scn.qrh); };
   const lbb = $('#lbBtn'); if (lbb) { if (!(S.LB && S.LB.enabled())) lbb.hidden = true; lbb.onclick = () => S.LB && S.LB.show(); }

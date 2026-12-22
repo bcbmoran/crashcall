@@ -15,8 +15,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261111a">
-  <link rel="stylesheet" href="theme.css?v=20261216f">
+  <link rel="stylesheet" href="style.css?v=20261222a">
+  <link rel="stylesheet" href="theme.css?v=20261222a">
   <link rel="stylesheet" href="procedures.css?v=20261218a">
 </head>
 <body>
@@ -24,7 +24,7 @@
   <section id="home" class="screen active">
     <header class="home-head">
       <div class="brand"><svg viewBox="0 0 38 38" width="38" height="38" aria-hidden="true"><rect width="38" height="38" rx="12" fill="var(--accent)"/><path d="M8 20h6l3-7 4 13 3-6h6" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>CrashCall</span></div>
-      <nav class="home-nav" aria-label="Main"><a class="pill" href="about.html">About</a><a class="pill" href="#procedures">Procedures</a><button class="pill" id="qrhHome">QRH</button><button class="pill" id="rcukHome" title="Resuscitation Council UK 2025 algorithms">RCUK 2025</button><button class="pill" id="progBtn">My progress</button><a class="pill" href="#installApp">Get the app</a><button class="pill" id="lbBtn">Leaderboard</button><button class="pill" id="adminBtn" hidden>Admin</button><button class="pill" id="themeBtn" aria-label="Toggle dark mode"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button><button class="pill dark" id="acctBtn" hidden>Sign in</button></nav>
+      <nav class="home-nav" id="homeNav" aria-label="Main"><a class="pill" href="about.html">About</a><a class="pill" href="#procedures">Procedures</a><button class="pill" id="qrhHome">QRH</button><button class="pill" id="rcukHome" title="Resuscitation Council UK 2025 algorithms">RCUK 2025</button><button class="pill" id="progBtn">My progress</button><a class="pill" href="#installApp">Get the app</a><button class="pill" id="lbBtn">Leaderboard</button><button class="pill" id="adminBtn" hidden>Admin</button></nav><div class="home-acts"><button class="pill" id="themeBtn" aria-label="Toggle dark mode"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button><button class="pill dark" id="acctBtn" hidden>Sign in</button><button class="pill nav-btn" id="navBtn" aria-expanded="false" aria-controls="homeNav">Menu</button></div>
     </header>
     <div class="hero-card">
       <div class="hero-main">
@@ -59,12 +59,14 @@
       <div class="field-tabs" id="fieldChips" role="tablist" aria-label="Field"></div>
       <p class="lib-count" id="libCount"></p>
       <div class="grid" id="scnGrid"></div>
+      <div class="lib-more"><button class="cta-dark" id="libMore" hidden></button></div>
     </div>
     <section class="install" id="installApp" aria-labelledby="installHead">
       <div class="inst-top">
         <div><h2 id="installHead">Use CrashCall as an app</h2><p class="inst-status">Add it to your home screen or computer: it opens full screen with its own icon. Nothing to download from an app store.</p></div>
         <button class="cta-dark" id="installBtn" hidden>Install CrashCall</button>
       </div>
+      <button class="btn inst-other" id="instOther" aria-expanded="false">Show steps for other devices</button>
       <div class="inst-grid">
         <div class="inst-card" data-dev="ios"><h3>iPhone and iPad <span class="inst-this" hidden>This device</span></h3><ol><li>Open crashcall.co.uk in <b>Safari</b>.</li><li>Tap the <b>Share</b> button (the square with an arrow).</li><li>Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol></div>
         <div class="inst-card" data-dev="android"><h3>Android <span class="inst-this" hidden>This device</span></h3><ol><li>Open crashcall.co.uk in <b>Chrome</b>.</li><li>Tap the <b>⋮</b> menu at the top right.</li><li>Tap <b>Add to Home screen</b> (or <b>Install app</b>), then <b>Install</b>.</li></ol></div>
@@ -80,26 +82,31 @@
 
   <!-- ================= SIM ================= -->
   <section id="sim" class="screen">
-    <header class="topbar">
+    <header class="topbar" id="simBar">
       <button class="btn ghost" id="backBtn" title="Back to menu">← Menu</button>
       <div class="tb-title"><span id="scnField" class="tag"></span><span id="scnLevel" class="tag lvl"></span><span id="scnTitle"></span></div>
       <div class="tb-right">
         <div class="stopwatch" id="stopwatch" aria-live="off">00:00.0</div>
-        <button class="btn ghost" id="pauseBtn" title="Pause / resume">❚❚</button>
-        <button class="btn ghost" id="soundBtn" title="Pulse-oximeter tone">🔇</button>
-        <button class="btn" id="qrhBtn" title="AoA Quick Reference Handbook">📕 QRH</button>
-        <button class="btn" id="rcukBtn" title="Resuscitation Council UK 2025 algorithms">🫀 RCUK</button>
-        <button class="btn hint" id="hintBtn">💡 Hint</button>
-        <button class="btn danger" id="endBtn">End</button>
+        <button class="btn ghost ic-btn" id="pauseBtn" title="Pause / resume"></button>
+        <button class="btn hint" id="hintBtn"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M8.500 15A6 6 0 1 1 15.500 15c-.6.500-.9 1.200-.9 1.800H9.400c0-.600-.3-1.300-.9-1.800z"/></svg><span>Hint</span></button>
+        <button class="btn ghost ic-btn" id="moreBtn" aria-label="More options" aria-expanded="false" aria-controls="tbMore"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
+        <div class="tb-more" id="tbMore">
+          <button class="btn ghost" id="soundBtn" title="Sound: pulse tone and alarms"></button>
+          <button class="btn" id="qrhBtn" title="AoA Quick Reference Handbook"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg><span>QRH</span></button>
+          <button class="btn" id="rcukBtn" title="Resuscitation Council UK 2025 algorithms"><svg class="ic" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.2 4.3 4.3 0 0 1 19.500 10c0 5.400-7.500 10-7.500 10z"/><path d="M7 12h2.500l1.500-2.500 2 4.500 1.200-2H17"/></svg><span>RCUK</span></button>
+          <button class="btn danger" id="endBtn"><span>End<span class="only-phone"> case</span></span></button>
+        </div>
       </div>
+      <button class="vitals" id="vitals" hidden title="Back to the monitor"></button>
     </header>
     <main class="sim-grid">
       <div class="col-left">
         <div class="card patient-card">
           <div id="patientView" class="patient-view"></div>
+          <button class="pt-zoom" id="ptZoom"></button>
           <div class="pt-meta" id="ptMeta"></div>
         </div>
-        <div class="card stem-card"><h3>Handover</h3><p id="stem"></p></div>
+        <div class="card stem-card" id="stemCard"><h3 class="stem-h">Handover</h3><button class="stem-toggle" id="stemToggle" aria-expanded="false" aria-controls="stem"><b id="stemTitle"></b><span class="stem-act">Handover</span></button><p id="stem"></p></div>
         <div class="card status-card">
           <div class="status-row"><h3>Stabilisation</h3><span class="muted" id="stabTxt"></span></div>
           <button class="btn sm declare-btn" id="declareBtn" hidden title="Consultant grade: end the case when you judge the patient stable. A premature declaration adds a 30 s penalty.">✋ Declare stable &amp; hand over</button>
@@ -107,9 +114,6 @@
           <div class="targets" id="targets"></div>
           <div class="crit-count" id="critCount"></div>
         </div>
-        <div class="card out-card" id="outCard"><div class="status-row"><h3>Ongoing output</h3><span class="muted small">live</span></div><div id="outBody"></div></div>
-        <div class="card log-card"><h3>Event log</h3><ol id="log" class="log"></ol></div>
-        <div class="card ga-check-card" id="gaCheck" hidden><div class="status-row"><h3>Anaesthetic checklist</h3><span class="muted small" id="gaCheckNote"></span></div><div id="gaCheckBody"></div></div>
       </div>
       <div class="col-right">
         <div class="monitor-wrap"><canvas id="monitor" aria-label="Patient monitor"></canvas></div>
@@ -128,6 +132,11 @@
           <div class="tab-search"><input type="search" id="tabSearch" placeholder="Search all tabs — drugs, procedures, fluids, investigations…" aria-label="Search drugs, procedures, fluids and investigations" autocomplete="off"></div>
           <div class="tab-body" id="tabBody"></div>
         </div>
+      </div>
+      <div class="col-side">
+        <div class="card ga-check-card" id="gaCheck" hidden><div class="status-row"><h3>Anaesthetic checklist</h3><span class="muted small" id="gaCheckNote"></span></div><div id="gaCheckBody"></div></div>
+        <div class="card out-card" id="outCard"><div class="status-row"><h3>Ongoing output</h3><span class="muted small">live</span></div><div id="outBody"></div></div>
+        <div class="card log-card"><h3>Event log</h3><ol id="log" class="log"></ol></div>
       </div>
     </main>
     <div id="toasts" class="toasts" aria-live="polite"></div>
@@ -157,9 +166,11 @@
   <script src="ecg.js?v=20261111a"></script>
   <script src="capno.js?v=20261111a"></script>
   <script src="abp.js?v=20261111a"></script>
-  <script src="monitor.js?v=20261111a"></script>
-  <script src="audio.js?v=20261216a"></script>
-  <script src="patient.js?v=20261216b"></script>
+  <script src="monitor.js?v=20261222a"></script>
+  <script src="audio.js?v=20261222a"></script>
+  <script src="patient-data.js?v=20261222a"></script>
+  <script src="patient-real.js?v=20261222a"></script>
+  <script src="patient.js?v=20261222a"></script>
   <script src="media.js?v=20261111a"></script>
   <script src="imaging.js?v=20261111a"></script>
   <script src="schematics.js?v=20261111a"></script>
@@ -178,14 +189,14 @@
   <script src="scenarios9.js?v=20261111a"></script>
   <script src="scenarios10.js?v=20261217a"></script>
   <script src="scenarios11.js?v=20261218b"></script>
-  <script src="tutorial.js?v=20261111a"></script>
+  <script src="tutorial.js?v=20261222a"></script>
   <script src="leaderboard.js?v=20261111a"></script>
-  <script src="progress.js?v=20261111a"></script>
+  <script src="progress.js?v=20261222a"></script>
   <script src="cert.js?v=20261111a"></script>
-  <script src="procedures.js?v=20261218a"></script>
+  <script src="procedures.js?v=20261222a"></script>
   <script src="procedures-data.js?v=20261218a"></script>
-  <script src="app.js?v=20261218a"></script>
-  <script src="install.js?v=20261216f"></script>
+  <script src="app.js?v=20261222a"></script>
+  <script src="install.js?v=20261222a"></script>
   <script src="admin.js?v=20261111a"></script>
   <script src="firebase-config.js?v=20261111a"></script>
   <script type="module" src="account.js?v=20261111a"></script>
