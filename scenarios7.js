@@ -31,7 +31,7 @@
   // R1. Adult traumatic cardiac arrest (HOTT)
   // =====================================================================
   add({
-    id: 'em-tca', title: 'Traumatic cardiac arrest', field: 'EM', shock: 'Obstructive + hypovolaemic (arrest)', difficulty: 3, setting: 'ed', als: true, arrestLimit: 360,
+    id: 'em-tca', title: 'Traumatic cardiac arrest', drainSide: 'R', field: 'EM', shock: 'Obstructive + hypovolaemic (arrest)', difficulty: 3, setting: 'ed', als: true, arrestLimit: 360,
     eblExpected: 'Femoral arterial bleeding can exsanguinate in minutes; with pelvic injury, total loss in traumatic arrest often exceeds 40% of blood volume.',
     bloodLoss: 'visible', bloodLossNote: 'external haemorrhage — pelvic bleeding is concealed',
     stem: 'Pre-alert: 26-year-old motorcyclist versus car at 50 mph. Lost output in the ambulance 4 minutes ago — CPR in progress. On arrival: PEA ~130/min, arterial bleeding from an open left thigh wound, absent breath sounds on the right, unstable pelvis.',
