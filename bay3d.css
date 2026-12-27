@@ -19,4 +19,91 @@
 .b3-note { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); max-width: 90%; padding: 8px 12px; border-radius: 8px; background: #121a2e; color: #fff; font-size: .82rem; }
 .b3-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 @media (max-width: 700px) { .b3-host { aspect-ratio: 6 / 5; } .b3-bar button, .b3-opt button { min-height: 40px; padding: 0 9px; } .b3-opt label { display: none; } .b3-tags li:nth-child(n+5) { display: none; } }
-@container (max-width: 520px) { .b3-opt label { display: none; } }
+
+/* ===== The bay as the screen: patient in the middle, readings on the kit, menus that slide in ===== */
+html.bay-on, html.bay-on body { overflow: hidden; }
+.bay-on .foot, .bay-on .net-bar:not(.off) { z-index: 60; }
+#sim.bay { --gl: rgba(13, 19, 28, .80); --gt: #eef3f8; --gm: #aebccb; --gb: rgba(255, 255, 255, .13); }
+#sim.bay .topbar { position: fixed; left: 0; right: 0; background: #0f1620; border-color: rgba(255, 255, 255, .10); color: #eef3f8; }
+#sim.bay .topbar .btn { background: rgba(255, 255, 255, .08); color: #eef3f8; border-color: rgba(255, 255, 255, .14); box-shadow: none; } #sim.bay .topbar .btn:hover { background: rgba(255, 255, 255, .16); }
+#sim.bay .topbar .btn.danger { color: #ffb0a8; } #sim.bay .topbar .btn.hint { color: #d9c8ff; } #sim.bay .tb-more { background: #0f1620; } #sim.bay .topbar .tag.lvl { background: transparent; color: #cfe0f0; border-color: rgba(255, 255, 255, .28); }
+#sim.bay .sim-grid { display: block; padding: 0; max-width: none; }
+#sim.bay .col-left, #sim.bay .col-side { display: contents; }
+#sim.bay .patient-card { position: fixed; inset: var(--tb, 57px) 0 0 0; border: 0; border-radius: 0; box-shadow: none; background: #11171d; z-index: 1; }
+#sim.bay .patient-view, #sim.bay .b3, #sim.bay .b3-host { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; }
+#sim.bay .b3-flat, #sim.bay .pt-zoom, #sim.bay .b3-to3d { display: none; }
+#sim.bay .b3.b3-wait { opacity: 0; }
+#sim.bay .patient-card:has(.b3-wait)::after, #sim.bay .patient-card:has(.b3[hidden])::after { content: "Preparing the bay…"; position: absolute; inset: 0; display: grid; place-items: center; color: #aebccb; font-weight: 600; }
+/* the real monitor canvases keep running out of sight; the bay shows them on the kit */
+#sim.bay .monitor-wrap { position: fixed; left: -3000px; top: -2000px; width: 500px; border: 0; outline: 0 !important; }
+#sim.bay #monitor, #sim.bay #gasMonitor { height: 284px !important; }
+#sim.bay .gas-title { display: none; }
+/* alarms: only while something is alarming */
+#sim.bay .col-right { position: fixed; z-index: 4; right: 14px; top: calc(var(--tb, 57px) + 12px); width: min(400px, calc(100vw - 28px)); display: flex; flex-direction: column; gap: 6px; transition: right .3s; pointer-events: none; }
+#sim.bay .cc-alarm { pointer-events: auto; margin: 0; min-height: 40px; }
+#sim.bay .cc-alarm:not(.high):not(.med):not(.low) { display: none; }
+/* stabilisation stays in view, top left */
+#sim.bay .status-card { position: fixed; z-index: 4; left: 42.5%; top: calc(var(--tb, 57px) + 12px); width: min(320px, 32vw); translate: -50% 0; padding: 10px 14px; background: var(--gl); color: var(--gt); border-color: var(--gb); box-shadow: none; transition: left .3s; }
+#sim.bay .status-card h3 { color: var(--gt); } #sim.bay .status-card .muted, #sim.bay .crit-count { color: var(--gm); }
+#sim.bay .status-card .bar { background: rgba(255, 255, 255, .16); } #sim.bay .status-card .tgt { border-color: rgba(255, 255, 255, .28); color: var(--gt); }
+#sim.bay .status-card .tgt.ok { color: #8ff0b0; border-color: #4fae74; } #sim.bay .status-card .tgt.no { color: #ffb0a8; border-color: #c8625a; }
+/* bottom bar */
+.bl-dock { display: none; }
+#sim.bay .bl-dock { position: fixed; z-index: 6; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; gap: 6px; max-width: calc(100vw - 28px); padding: 6px; border-radius: 18px; background: var(--gl); border: 1px solid var(--gb); }
+#sim.bay .bl-dock .tabs { display: flex; gap: 2px; margin: 0; border: 0; overflow: visible; }
+#sim.bay .bl-dock button { appearance: none; display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 14px; border: 0; border-radius: 13px; background: transparent; color: var(--gt); font: 700 14.5px/1.1 "Plus Jakarta Sans", system-ui, sans-serif; cursor: pointer; white-space: nowrap; }
+#sim.bay .bl-dock button[hidden] { display: none; }
+#sim.bay .bl-dock button:hover { background: rgba(255, 255, 255, .13); }
+#sim.bay .bl-dock button[aria-expanded="true"] { background: #ffcf3f; color: #121a2e; }
+#sim.bay .bl-dock .bl-notes { border-right: 0; }
+#sim.bay .bl-dock .s { display: none; } #sim.bay .bl-dock svg { flex: none; }
+/* sliding panels */
+#sim.bay .controls, #sim.bay .bl-case { position: fixed; z-index: 5; top: calc(var(--tb, 57px) + 12px); bottom: 90px; width: min(460px, 42vw); margin: 0; padding: 0; display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--border); border-radius: 20px; box-shadow: 0 18px 50px rgba(0, 0, 0, .38); overflow: hidden; pointer-events: auto; transition: transform .3s cubic-bezier(.2, .8, .3, 1), visibility 0s .3s; visibility: hidden; }
+#sim.bay .controls { right: 14px; transform: translateX(calc(100% + 30px)); } #sim.bay .bl-case { left: 14px; transform: translateX(calc(-100% - 30px)); }
+#sim.bl-open-act.bay .controls, #sim.bl-open-case.bay .bl-case { transform: none; visibility: visible; transition: transform .3s cubic-bezier(.2, .8, .3, 1), visibility 0s; }
+#sim.bay.bl-open-act .col-right { right: calc(min(460px, 42vw) + 28px); } #sim.bay.bl-open-act .status-card { left: calc((100vw - min(460px, 42vw)) * .42); } #sim.bay.bl-open-case .status-card { left: calc(min(460px, 42vw) + (100vw - min(460px, 42vw)) * .45); }
+.bl-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 10px 10px 20px; flex: none; }
+.bl-head h2 { margin: 0; font-size: 1.2rem; }
+.bl-x { appearance: none; border: 0; background: transparent; color: var(--text); width: 44px; height: 44px; border-radius: 12px; font-size: 18px; cursor: pointer; } .bl-x:hover { background: var(--surface2); }
+#sim.bay .controls .tab-search { margin: 0 20px 10px; flex: none; } #sim.bay .controls .tab-body { flex: 1; max-height: none; min-height: 0; overflow-y: auto; padding: 0 20px 20px; }
+.bl-case-body { flex: 1; min-height: 0; overflow-y: auto; padding: 0 20px 20px; }
+.bl-case-body > .card { border: 0; border-top: 1px solid var(--border); border-radius: 0; box-shadow: none; background: none; padding: 14px 0; margin: 0; }
+.bl-case-body > .stem-card { border-top: 0; padding-top: 0; } #sim.bay .bl-case .stem-toggle { display: none; } #sim.bay .bl-case .stem-h, #sim.bay .bl-case #stem { display: block; padding: 0; }
+#sim.bay .bl-case .pt-meta { border: 0; padding: 0 0 14px; min-height: 0; color: var(--muted); } #sim.bay .bl-case .out-row { grid-template-columns: 1fr; }
+#sim.bay .bl-case .log { max-height: none; }
+.bl-tags ul { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; } .bl-tags li { font-size: .85rem; padding: 5px 10px; border-radius: 8px; background: var(--surface2); } .bl-tags li.hot { background: var(--bad); color: #fff; font-weight: 700; }
+/* camera and picture options */
+#sim.bay .b3-bar, #sim.bay .b3-opt { top: auto; bottom: 90px; background: var(--gl); border: 1px solid var(--gb); transition: transform .3s; } #sim.bay .b3-bar button, #sim.bay .b3-opt button, #sim.bay .b3-opt select { min-height: 38px; } #sim.bay .b3-bar button[hidden] { display: none; }
+#sim.bay .b3-bar { left: 14px; } #sim.bay .b3-opt { right: 14px; }
+#sim.bay.bl-open-act .b3-opt, #sim.bay.bl-open-case .b3-bar { visibility: hidden; }
+.bl-tip { position: fixed; z-index: 7; padding: 7px 11px; border-radius: 9px; background: #121a2e; color: #fff; font-size: .85rem; font-weight: 600; pointer-events: none; } .bl-tip[hidden] { display: none; }
+/* readings strip: only when the monitor itself is out of the picture, or too small to read (phones) */
+#sim.bay #vitals { display: none; } #sim.bay.bl-far #vitals:not([hidden]) { display: flex; }
+#sim.bay.bl-far .status-card, #sim.bay.bl-far .col-right { top: calc(var(--tb, 57px) + 54px); }
+#sim.bay.bl-kit .status-card { visibility: hidden; }
+#sim.bay .announce { top: calc(var(--tb, 57px) + 76px); transform: translateX(-50%); width: min(480px, calc(100vw - 32px)); z-index: 41; }
+.bay-on .coach { right: auto; left: 16px; bottom: 146px; z-index: 45; }
+#sim.bay button:focus-visible, #sim.bay select:focus-visible { outline: 3px solid #ffcf3f; outline-offset: 2px; }
+@media (max-width: 1240px) { #sim.bay .bl-dock .l { display: none; } #sim.bay .bl-dock .s { display: inline; } }
+@media (max-width: 760px) {
+  #sim.bay .bl-dock { left: 0; right: 0; bottom: 0; transform: none; max-width: none; border-radius: 0; border-width: 1px 0 0; padding: 4px 4px max(4px, env(safe-area-inset-bottom)); gap: 0; background: #0f1620; }
+  #sim.bay .bl-dock .tabs { flex: 1; } #sim.bay .bl-dock .tabs button, #sim.bay .bl-dock .bl-notes { flex: 1 1 0; min-width: 0; flex-direction: column; justify-content: center; gap: 3px; min-height: 54px; padding: 4px 1px; font-size: 12px; } #sim.bay .bl-dock .bl-notes { flex: 0 0 15.5%; }
+  #sim.bay .controls, #sim.bay .bl-case { left: 0; right: 0; width: auto; top: auto; bottom: 0; height: 60vh; border-radius: 20px 20px 0 0; border-width: 1px 0 0; padding-bottom: 66px; transform: translateY(105%); }
+  #sim.bay.bl-open-act .col-right { right: 8px; }
+  #sim.bay #vitals:not([hidden]) { display: flex; }
+  #sim.bay .status-card, #sim.bay.bl-far .status-card, #sim.bay.bl-open-act .status-card, #sim.bay.bl-open-case .status-card { left: 0; right: 0; width: auto; translate: none; top: calc(var(--tb, 57px) + 50px); padding: 6px 10px; border-radius: 0; border-width: 0 0 1px; display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; align-items: center; }
+  #sim.bay .status-card h3, #sim.bay .crit-count { display: none; } #sim.bay .status-card .bar { margin: 0; order: 2; } #sim.bay .status-card .status-row { order: 1; font-size: 13px; } #sim.bay .status-card .targets { order: 3; grid-column: 1 / -1; flex-wrap: nowrap; overflow-x: auto; } #sim.bay .status-card .tgt { flex: none; } #sim.bay .status-card .declare-btn { order: 4; grid-column: 1 / -1; }
+  #sim.bay .col-right, #sim.bay.bl-far .col-right { right: 8px; left: 8px; width: auto; top: calc(var(--tb, 57px) + 122px); } #sim.bay .cc-dev { display: none; }
+  #sim.bay .b3-bar { left: 0; right: 0; bottom: 66px; margin: 0 auto; width: max-content; max-width: calc(100vw - 16px); overflow-x: auto; } #sim.bay .b3-bar button { padding: 0 9px; min-height: 42px; }
+  #sim.bay .b3-opt { bottom: 122px; right: 8px; } #sim.bay .b3-opt label { display: none; }
+  #sim.bay.bl-open-act .b3-bar, #sim.bay.bl-open-case .b3-bar { visibility: hidden; } #sim.bay.bl-open-case .b3-opt { visibility: hidden; }
+  .bay-on .coach { left: 10px; bottom: 124px; width: calc(100vw - 20px); }
+}
+@media (prefers-reduced-motion: reduce) { #sim.bay .controls, #sim.bay .bl-case, #sim.bay .col-right, #sim.bay .status-card { transition: none; } }
+html:has(#sim.bay.bl-open-case) .coach { left: auto; right: 16px; }
+@media (max-width: 1000px) { #sim.bay .tb-title .lvl { display: none; } }
+@media (max-height: 520px) and (min-width: 761px) { /* phone on its side */
+  #sim.bay .status-card { width: 210px; padding: 7px 10px; } #sim.bay .status-card h3, #sim.bay .crit-count { display: none; } #sim.bay .status-card .status-row { font-size: 13px; } #sim.bay .status-card .bar { margin: 3px 0 6px; height: 7px; } #sim.bay .status-card .targets { flex-wrap: nowrap; overflow: hidden; }
+  #sim.bay .bl-dock { bottom: 6px; padding: 4px; } #sim.bay .bl-dock button { min-height: 44px; padding: 0 11px; } #sim.bay .controls, #sim.bay .bl-case { bottom: 66px; top: calc(var(--tb, 57px) + 6px); } #sim.bay .bl-head { padding: 4px 6px 4px 16px; }
+  #sim.bay .b3-bar, #sim.bay .b3-opt { bottom: 66px; } #sim.bay .b3-bar { flex-direction: column; } #sim.bay .b3-bar button { min-height: 32px; } #sim.bay .b3-opt label { display: none; }
+}
