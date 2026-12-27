@@ -3,7 +3,7 @@
    Wraps whichever S.PatientView was defined before this file, so the flat drawing stays as the fallback. */
 (function () {
   'use strict';
-  const S = window.Sim, Flat = S.PatientView, V = '?v=20261227a', K = 'resussim.bay3d', KQ = 'resussim.bay3dQ';
+  const S = window.Sim, Flat = S.PatientView, V = '?v=20261227b', K = 'resussim.bay3d', KQ = 'resussim.bay3dQ';
   const get = (k, d) => { try { return localStorage.getItem(k) || d; } catch (e) { return d; } }, set = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* private browsing */ } };
   let ok = null, lib = null, live = null;
   function supported() {
@@ -43,7 +43,8 @@
       this.sharp();
     },
     sharp() { // redraw the monitor canvases at their fixed size, with extra pixels so they stay crisp when you look closer
-      try { Object.defineProperty(window, 'devicePixelRatio', { configurable: true, get: () => 2.4 }); window.dispatchEvent(new Event('resize')); } finally { delete window.devicePixelRatio; }
+      const d = Object.getOwnPropertyDescriptor(window, 'devicePixelRatio'); // it is the window's own property, so it must be put back, not deleted
+      try { Object.defineProperty(window, 'devicePixelRatio', { configurable: true, get: () => 2 }); window.dispatchEvent(new Event('resize')); } finally { if (d) Object.defineProperty(window, 'devicePixelRatio', d); else delete window.devicePixelRatio; }
     },
     exit() {
       if (!this.on) return; this.show(null); $('#blAct').inert = false; $('#blAct').removeAttribute('id'); this.seen.disconnect(); this.on = false; const nav = $('#ctlTabs'), sim = $('#sim'); nav.removeEventListener('click', this.navClick); document.removeEventListener('keydown', this.key); window.removeEventListener('resize', this.rs2); $('#vitals').removeEventListener('click', this.vit, true);
