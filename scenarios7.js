@@ -557,8 +557,8 @@
   add({
     id: 'paed-brady', title: 'Toddler bradycardic during suctioning', field: 'Paeds', shock: 'Cardiogenic (bradyarrhythmia)', difficulty: 2, setting: 'ward', als: true, arrestLimit: 420,
     stem: 'Children’s ward: an 18-month-old (11 kg) with a viral chest infection is having vigorous nasopharyngeal suctioning. He becomes pale and limp; the monitor shows HR 52 and SpO₂ 84%. The nurse is still suctioning.',
-    ill: { hr: -22, on: (e) => (e.flags.suction ? 1 : 0) },
-    patient: paed(11, 1.5, { hrBase: 50, baro: 0.3, effort: 0.5, shunt: 0.03, temp: 37.9, look: {} }),
+    ill: { hr: -14, on: (e) => (e.flags.suction ? 1 : 0) },
+    patient: paed(11, 1.5, { hrBase: 50, baro: 0.3, effort: 0.5, shunt: 0.03, vasoplegia: 1.62, temp: 37.9, look: {} }),
     extraActions: [{ id: 'pbr_stop', name: 'Stop suctioning (remove the vagal stimulus)' }],
     init(e) { e.flags.suction = true; },
     tick(e, dt) {
