@@ -98,6 +98,9 @@
 .pr-item.on { border-color: var(--accent); background: var(--accent-2); box-shadow: inset 0 0 0 1px var(--accent); }
 .pr-item.on::before { content: '✓ '; color: var(--accent); font-weight: 800; }
 .pr-item.missed { border-style: dashed; border-color: #2e9d5a; }
+.pr-item.wrong { border-color: #dc2626; background: color-mix(in srgb, #dc2626 10%, var(--surface)); opacity: 1; }
+.pr-tag { align-self: flex-start; padding: 2px 8px; border-radius: 6px; font-size: .8rem; font-weight: 700; color: #fff; }
+.pr-tag.ok { background: #1f7a45; } .pr-tag.bad { background: #b91c1c; } .pr-tag.miss { background: transparent; color: var(--text); border: 1px dashed #2e9d5a; } .pr-tag.mid { background: #55606e; }
 .pr-item.neutral-on { border-color: var(--muted); }
 .pr-item.skipped { opacity: .55; }
 .pr-item .why, .pr-seq small { font-size: .8rem; color: var(--muted); font-weight: 500; }

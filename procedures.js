@@ -332,7 +332,9 @@
       const missed = [], wrong = [], harm = [];
       opts.forEach((o, k) => {
         const b = $(`.pr-item[data-k="${k}"]`, body); b.disabled = true;
-        const on = picked.has(k);
+        const on = picked.has(k), tag = (c, t) => { const x = document.createElement('span'); x.className = 'pr-tag ' + c; x.textContent = t; b.prepend(x); };
+        b.classList.remove('on', 'pulse'); // the "ticked" look would hide the result
+        if (o.v === 'best') tag(on ? 'ok' : 'miss', on ? '✓ Correct' : '○ Needed, not ticked'); else if (o.v === 'ok') { if (on) tag('mid', '✓ Fine, but not essential'); } else if (on) tag('bad', o.v === 'harm' ? '⚠ Harmful, shouldn’t be ticked' : '✗ Shouldn’t be ticked');
         if (o.v === 'best') { b.classList.add(on ? 'right' : 'missed'); if (!on) missed.push(o); }
         else if (o.v === 'ok') { b.classList.add(on ? 'neutral-on' : 'neutral'); }
         else if (on) { b.classList.add(o.v === 'harm' ? 'harmful' : 'wrong'); (o.v === 'harm' ? harm : wrong).push(o); }
@@ -345,7 +347,7 @@
       wrong.forEach((o) => { api.rec.errors++; api.rec.notes.push({ k: 'err', t: 'Not needed / wrong: ' + stripTags(o.t), why: o.why }); });
       harm.forEach((o) => { api.rec.harms++; api.rec.notes.push({ k: 'harm', t: stripTags(o.t), why: o.why }); });
       if (!missed.length && !wrong.length && !harm.length) api.good('All correct', s.allRight || '');
-      else api.say(harm.length ? 'harm' : 'bad', `<b>${missed.length ? `${missed.length} essential${missed.length > 1 ? 's' : ''} missed` : ''}${missed.length && (wrong.length + harm.length) ? ' · ' : ''}${wrong.length + harm.length ? `${wrong.length + harm.length} wrong pick${wrong.length + harm.length > 1 ? 's' : ''}` : ''}</b><span>Green = needed, red = shouldn't be there, dashed = needed but missed. Explanations are shown under each item.</span>`);
+      else api.say(harm.length ? 'harm' : 'bad', `<b>${missed.length ? `${missed.length} essential${missed.length > 1 ? 's' : ''} missed` : ''}${missed.length && (wrong.length + harm.length) ? ' · ' : ''}${wrong.length + harm.length ? `${wrong.length + harm.length} wrong pick${wrong.length + harm.length > 1 ? 's' : ''}` : ''}</b><span>${wrong.length + harm.length ? `Shouldn’t be ticked: ${[...harm, ...wrong].map((o) => stripTags(o.t)).join('; ')}. ` : ''}${missed.length ? `Missed: ${missed.map((o) => stripTags(o.t)).join('; ')}. ` : ''}Each item is marked, with the reason underneath.</span>`);
       renderSteps();
       api.complete();
     };

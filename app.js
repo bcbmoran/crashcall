@@ -255,6 +255,7 @@
     if (e.fluidIn.rbc) fl.push(`${Math.round(e.fluidIn.rbc / 280)} RBC`);
     if (e.fluidIn.ffp) fl.push(`${Math.round(e.fluidIn.ffp / 270)} FFP`);
     $('#ptMeta').innerHTML = `${p.age < 0.05 ? 'Newborn' : p.age < 1 ? Math.round(p.age * 12) + ' months' : p.age < 2 && p.paed ? p.age + ' yr' : p.age} ${p.sex} · ${p.weight} kg · ${SETTING[state.scn.setting] || ''} · ${p.ventilated ? `Ventilated FiO₂ ${p.fio2.toFixed(2)}` : p.fio2 > 0.21 ? `O₂ FiO₂ ~${p.fio2.toFixed(2)}` : 'Room air'}${fl.length ? ' · In: ' + fl.join(', ') : ''}`;
+    { const kr = p.paed && p.age >= 0.03 ? S.EWS.ranges(p.age) : null, el = $('#ageRng'), t = kr ? `<b>Normal, ${kr.name}:</b> HR ${kr.hr} · RR ${kr.rr} · systolic ${kr.sbp}` : ''; if (el.dataset.t !== t) { el.dataset.t = t; el.innerHTML = t; el.hidden = !t; } const n = p.paed ? 'PEWS' : 'NEWS2'; if ($('#ewsBtn').textContent !== n) { $('#ewsBtn').textContent = n; $('#ewsBtn').title = `Work out the ${n} score now`; } }
     const tg = e.targetStatus();
     $('#targets').innerHTML = e.L.showTargets || state.scn.tutorial ? tg.map((t) => `<span class="tgt ${t.ok ? 'ok' : 'no'}">${t.k}</span>`).join('') : '<span class="tgt">Consultant grade: targets hidden — stabilise to the standard you’d expect, then press ✋ Declare stable</span>';
     nudge(e);
@@ -685,6 +686,17 @@
   $('#modal').onclick = (ev) => { if (ev.target.id === 'modal') closeModal(); };
   document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && !$('#modal').hidden) closeModal(); });
 
+  // ---------------- early warning score ----------------
+  function ewsNow() {
+    const e = state.eng, p = e.p, it = (state.mon && state.mon.shown) || [], by = (l) => it.find((x) => x.lab === l), num = (x) => { const n = x ? parseInt(x.val, 10) : NaN; return isFinite(n) ? n : null; };
+    const ex = adjustExam(state.scn.exam ? Object.assign({}, state.scn.exam(e)) : {}, e);
+    return S.EWS.assess({ p, scn: state.scn, exam: ex, consc: conscOf(ex.D), spo2: num(by('SpO₂')), sbp: num(by('ABP') || by('NIBP')) });
+  }
+  $('#ewsBtn').onclick = () => {
+    if (!state.eng) return; const r = ewsNow();
+    openModal(r.kid ? 'PEWS and normal ranges' : 'NEWS2 score', `<div id="ewsHost" class="ews">${S.EWS.html(r)}</div>`, () => { let last = ''; const t = setInterval(() => { const h = $('#ewsHost'); if (!h || !state.eng || state.eng.outcome) return; const x = S.EWS.html(ewsNow()); if (x !== last) { last = x; h.innerHTML = x; } }, 1000); return () => clearInterval(t); });
+  };
+
   // ---------------- hint ----------------
   $('#hintBtn').onclick = () => {
     if (!state.eng) return;
@@ -749,8 +761,9 @@
     // second line: temperature, the oxygen being given, and consciousness as last examined (a bedside finding, so it is only as fresh as your last look)
     const g = state.consc, ago = g ? Math.max(0, Math.round((state.elapsed - g.at) / 1000)) : 0;
     const more = [['Temp', by('Temp')], ['FiO₂', { val: p.fio2 <= 0.215 ? 'Air' : p.fio2.toFixed(2), col: '#ffffff' }], [g ? g.lab : 'GCS', { val: g ? g.val : '–', col: '#ffffff', note: g && g.none ? 'not recorded' : g ? (ago < 10 ? 'now' : ago < 60 ? Math.floor(ago / 10) * 10 + ' s ago' : Math.floor(ago / 60) + ' min ago') : 'not examined' }]].filter((x) => x[1]);
+    const kr = p.paed && p.age >= 0.03 ? S.EWS.ranges(p.age) : null, rg = kr ? { HR: kr.hr, BP: kr.sbp + ' sys', 'SpO₂': '≥ 95', RR: kr.rr } : {};
     const arrow = (l) => (T[l] ? `<i class="vt-t">${T[l] > 0 ? '▲' : '▼'}<span class="vt-sr"> ${T[l] > 0 ? 'rising' : 'falling'}</span></i>` : '');
-    const cell = ([l, x]) => `<span class="vt${x.alarm ? ' al' : ''}${l === 'State' ? ' vt-w' : ''}" style="color:${x.col}"><small>${l}${arrow(l)}</small><b>${x.val}</b>${x.note ? `<em>${x.note}</em>` : ''}</span>`;
+    const cell = ([l, x]) => `<span class="vt${x.alarm ? ' al' : ''}${l === 'State' ? ' vt-w' : ''}" style="color:${x.col}"><small>${l}${arrow(l)}</small><b>${x.val}</b>${x.note ? `<em>${x.note}</em>` : ''}${rg[l] ? `<em class="vt-rg"><span class="vt-sr">normal </span>${rg[l]}</em>` : ''}</span>`;
     const html = `<span class="vt-row">${cells.length ? cells.map(cell).join('') : '<span class="vt-none">No monitor reading</span>'}</span><span class="vt-row vt-more">${more.map(cell).join('')}</span>`;
     if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; }
     if (inCase) document.documentElement.style.setProperty('--mt', Math.round(el.getBoundingClientRect().bottom) + 'px');
