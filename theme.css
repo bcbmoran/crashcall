@@ -269,3 +269,4 @@ h1, h2 { letter-spacing: -0.02em; }
   .vt-more .vt-w small { display: none; }
   .vt-more .vt { padding: 1px 3px; }
 }
+@media (max-width: 340px) { .vt-more .vt b { font-size: 13px; } .vt-more .vt-w b { font-size: 12px; } .vt-more .vt { gap: 3px; padding: 1px 2px; } .vt em, .vt-more .vt small { font-size: 11px; } }
