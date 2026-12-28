@@ -534,6 +534,12 @@
     }
     return ex;
   }
+  // Consciousness for the readings strip, in the examination's own terms: a GCS where one was scored, otherwise the state described.
+  function conscOf(text) {
+    const d = String(text || ''), q = /GCS\s*(?:of\s*|~\s*)?(\d{1,2}T?)/i.exec(d); if (q) return { lab: 'GCS', val: q[1] };
+    const W = [[/seizure|convuls|jerking/i, 'Seizing'], [/responds to pain|AVPU:? P\b/i, 'Pain only'], [/responds to voice|AVPU:? V\b/i, 'Voice'], [/unresponsive|unconscious/i, 'Unresponsive'], [/semi-conscious/i, 'Semi-conscious'], [/anaesthetised|under sevoflurane/i, 'Anaesthetised'], [/sedated/i, 'Sedated'], [/paralysed/i, 'Paralysed'], [/drowsy/i, 'Drowsy'], [/lethargic/i, 'Lethargic'], [/floppy/i, 'Floppy'], [/confused/i, 'Confused'], [/agitated/i, 'Agitated'], [/irritable/i, 'Irritable'], [/\bawake\b/i, 'Awake'], [/\balert\b/i, 'Alert']];
+    const w = W.find((x) => x[0].test(d)); return w ? { lab: 'State', val: w[1] } : { lab: 'GCS', val: '–', none: true };
+  }
   function examHTML() {
     if (state.examPrompt) return `<div class="exam"><p class="muted small">Start with an ABCDE assessment.</p><div class="row-end"><button class="btn primary" data-reexam>Examine patient (ABCDE)</button></div></div>`;
     const ex = adjustExam(state.scn.exam ? Object.assign({}, state.scn.exam(state.eng)) : {}, state.eng);
@@ -542,6 +548,7 @@
       ex.C = String(ex.C).trim() + ' IV access: ' + state.eng.lineText() + (extra.length ? '; also ' + extra.join(' and ') + ' in situ' : '') + '.';
     }
     state.eng.mark('exam');
+    state.consc = Object.assign(conscOf(ex.D), { at: state.elapsed });
     return `<div class="exam"><p class="muted small">Examination findings now (${fmt(state.elapsed).slice(0, 5)}). Re-open this tab to re-examine.</p><dl>${['A', 'B', 'C', 'D', 'E'].map((k) => `<dt>${k}</dt><dd>${esc(ex[k] || '—')}</dd>`).join('')}</dl><div class="row-end"><button class="btn sm" data-reexam>Re-examine</button></div></div>`;
   }
   function wireTab(body) {
@@ -665,13 +672,14 @@
   function openModal(title, html, mount) {
     if (state.stopAnim) { state.stopAnim(); state.stopAnim = null; }
     $('#modalTitle').textContent = title; $('#modalBody').innerHTML = html; $('#modal').hidden = false;
+    document.documentElement.classList.toggle('modal-case', caseModal()); if (caseModal()) renderVitals();
     if (mount) { const s = mount(); if (typeof s === 'function') state.stopAnim = s; }
     $('#modalClose').focus();
   }
   function closeModal() {
     if (state.stopAnim) { state.stopAnim(); state.stopAnim = null; }
     if (state.hintTimer) { clearInterval(state.hintTimer); state.hintTimer = null; }
-    $('#modal').hidden = true;
+    $('#modal').hidden = true; document.documentElement.classList.remove('modal-case'); if (state.mon) renderVitals();
   }
   $('#modalClose').onclick = closeModal;
   $('#modal').onclick = (ev) => { if (ev.target.id === 'modal') closeModal(); };
@@ -729,17 +737,34 @@
   function renderVitals() {
     const el = $('#vitals'), m = state.mon; if (!el || !m) return;
     const off = m.c.getBoundingClientRect().bottom < $('#simBar').getBoundingClientRect().bottom + 40;
-    const show = off && $('#briefing').hidden;
+    const inCase = caseModal(), show = (off || inCase) && $('#briefing').hidden;
     if (el.hidden === show) el.hidden = !show;
-    if (!show) return;
-    const it = m.shown || [], by = (l) => it.find((x) => x.lab === l);
+    trend(); if (!show) return;
+    const it = m.shown || [], by = (l) => it.find((x) => x.lab === l), T = state.trend.dir, p = state.eng.p;
     const co2 = by('EtCO₂') || ((state.gmon && state.gmon.shown) || []).find((x) => x.lab === 'EtCO₂');
     // The monitor flags EtCO₂ and respiratory rate as one tile; here the rate gets its own cell so the right number turns red.
     const rm = co2 && /RR (\d+)/.exec(co2.sub || ''), rrBad = rm && (+rm[1] < 6 || +rm[1] > 30), fico2 = co2 && /FiCO₂ ([\d.]+)/.exec(co2.sub || '');
     const c2 = co2 && rm ? { ...co2, alarm: co2.alarm && (!rrBad || !!(fico2 && +fico2[1] > 0.5)) } : co2;
     const cells = [['HR', by('HR')], ['BP', by('ABP') || by('NIBP')], ['SpO₂', by('SpO₂')], ['RR', rm ? { val: rm[1], col: co2.col, alarm: rrBad } : null], ['EtCO₂', c2]].filter((x) => x[1]);
-    const html = cells.length ? cells.map(([l, x]) => `<span class="vt${x.alarm ? ' al' : ''}" style="color:${x.col}"><small>${l}</small><b>${x.val}</b></span>`).join('') : '<span class="vt-none">No monitor reading</span>';
+    // second line: temperature, the oxygen being given, and consciousness as last examined (a bedside finding, so it is only as fresh as your last look)
+    const g = state.consc, ago = g ? Math.max(0, Math.round((state.elapsed - g.at) / 1000)) : 0;
+    const more = [['Temp', by('Temp')], ['FiO₂', { val: p.fio2 <= 0.215 ? 'Air' : p.fio2.toFixed(2), col: '#ffffff' }], [g ? g.lab : 'GCS', { val: g ? g.val : '–', col: '#ffffff', note: g && g.none ? 'not recorded' : g ? (ago < 10 ? 'now' : ago < 60 ? Math.floor(ago / 10) * 10 + ' s ago' : Math.floor(ago / 60) + ' min ago') : 'not examined' }]].filter((x) => x[1]);
+    const arrow = (l) => (T[l] ? `<i class="vt-t">${T[l] > 0 ? '▲' : '▼'}<span class="vt-sr"> ${T[l] > 0 ? 'rising' : 'falling'}</span></i>` : '');
+    const cell = ([l, x]) => `<span class="vt${x.alarm ? ' al' : ''}${l === 'State' ? ' vt-w' : ''}" style="color:${x.col}"><small>${l}${arrow(l)}</small><b>${x.val}</b>${x.note ? `<em>${x.note}</em>` : ''}</span>`;
+    const html = `<span class="vt-row">${cells.length ? cells.map(cell).join('') : '<span class="vt-none">No monitor reading</span>'}</span><span class="vt-row vt-more">${more.map(cell).join('')}</span>`;
     if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; }
+    if (inCase) document.documentElement.style.setProperty('--mt', Math.round(el.getBoundingClientRect().bottom) + 'px');
+  }
+  // a window opened during a live case: the readings stay on screen above it, because the clock is still running
+  const caseModal = () => !$('#modal').hidden && !!state.eng && !state.eng.outcome && $('#sim').classList.contains('active');
+  // direction of travel: the displayed value now against about 20 s ago; small wobbles are ignored
+  const TREND = { HR: 6, BP: 6, 'SpO₂': 2, RR: 3, 'EtCO₂': 0.4, Temp: 0.3 };
+  function trend() {
+    const m = state.mon; if (!state.trend || state.trend.eng !== state.eng) { state.trend = { eng: state.eng, log: [], dir: {} }; state.consc = null; }
+    const t = state.trend, now = state.elapsed / 1000; if (t.log.length && now - t.log[t.log.length - 1].at < 1) return;
+    const it = [...((state.gmon && state.gmon.shown) || []), ...(m.shown || [])], v = { at: now }; it.forEach((x) => { const n = parseFloat(x.val); if (!isFinite(n)) return; if (x.lab === 'ABP') v.BP = n; else if (x.lab === 'NIBP') { if (v.BP == null) v.BP = n; } else if (x.lab in TREND) v[x.lab] = n; if (x.lab === 'EtCO₂') { const r = /RR (\d+)/.exec(x.sub || ''); if (r) v.RR = +r[1]; } });
+    t.log.push(v); while (t.log.length > 1 && now - t.log[1].at >= 20) t.log.shift(); const a = t.log[0]; t.dir = {}; if (now - a.at < 8) return;
+    for (const k in TREND) if (v[k] != null && a[k] != null && Math.abs(v[k] - a[k]) >= TREND[k]) t.dir[k] = v[k] > a[k] ? 1 : -1;
   }
   $('#vitals').onclick = () => window.scrollTo({ top: Math.max(0, $('.monitor-wrap').getBoundingClientRect().top + scrollY - $('#simBar').offsetHeight - 8), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   window.addEventListener('scroll', () => { if (state.mon && $('#sim').classList.contains('active')) renderVitals(); }, { passive: true });

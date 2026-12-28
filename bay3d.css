@@ -78,10 +78,11 @@ html.bay-on, html.bay-on body { overflow: hidden; }
 #sim.bay.bl-open-act .b3-opt, #sim.bay.bl-open-case .b3-bar { visibility: hidden; }
 .bl-tip { position: fixed; z-index: 7; padding: 7px 11px; border-radius: 9px; background: #121a2e; color: #fff; font-size: .85rem; font-weight: 600; pointer-events: none; } .bl-tip[hidden] { display: none; }
 /* readings strip: only when the monitor itself is out of the picture, or too small to read (phones) */
-#sim.bay #vitals { display: none; } #sim.bay.bl-far #vitals:not([hidden]) { display: flex; }
-#sim.bay.bl-far .status-card, #sim.bay.bl-far .col-right { top: calc(var(--tb, 57px) + 54px); }
+#sim.bay #vitals { display: none; } #sim.bay.bl-far #vitals:not([hidden]), .modal-case #sim.bay #vitals:not([hidden]) { display: flex; }
+#sim.bay.bl-far .status-card, #sim.bay.bl-far .col-right { top: calc(var(--tb, 57px) + var(--vh, 42px) + 12px); }
 #sim.bay.bl-kit .status-card { visibility: hidden; }
-#sim.bay .announce { top: calc(var(--tb, 57px) + 76px); transform: translateX(-50%); width: min(480px, calc(100vw - 32px)); z-index: 41; }
+.bay-on .announce { top: var(--at, 150px); transform: translateX(-50%); width: min(440px, calc(100vw - 20px)); z-index: 41; }
+.bay-on .ann { padding: 9px 14px 11px; } .bay-on .ann-t { font-size: 1rem; line-height: 1.35; } .bay-on .ann-k { margin-bottom: 1px; }
 .bay-on .coach { right: auto; left: 16px; bottom: 146px; z-index: 45; }
 #sim.bay button:focus-visible, #sim.bay select:focus-visible { outline: 3px solid #ffcf3f; outline-offset: 2px; }
 @media (max-width: 1240px) { #sim.bay .bl-dock .l { display: none; } #sim.bay .bl-dock .s { display: inline; } }
@@ -90,10 +91,10 @@ html.bay-on, html.bay-on body { overflow: hidden; }
   #sim.bay .bl-dock .tabs { flex: 1; } #sim.bay .bl-dock .tabs button, #sim.bay .bl-dock .bl-notes { flex: 1 1 0; min-width: 0; flex-direction: column; justify-content: center; gap: 3px; min-height: 54px; padding: 4px 1px; font-size: 12px; } #sim.bay .bl-dock .bl-notes { flex: 0 0 15.5%; }
   #sim.bay .controls, #sim.bay .bl-case { left: 0; right: 0; width: auto; top: auto; bottom: 0; height: 60vh; border-radius: 20px 20px 0 0; border-width: 1px 0 0; padding-bottom: 66px; transform: translateY(105%); }
   #sim.bay.bl-open-act .col-right { right: 8px; }
-  #sim.bay #vitals:not([hidden]) { display: flex; }
-  #sim.bay .status-card, #sim.bay.bl-far .status-card, #sim.bay.bl-open-act .status-card, #sim.bay.bl-open-case .status-card { left: 0; right: 0; width: auto; translate: none; top: calc(var(--tb, 57px) + 50px); padding: 6px 10px; border-radius: 0; border-width: 0 0 1px; display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; align-items: center; }
+  #sim.bay #vitals:not([hidden]), #sim.bay.bl-far #vitals:not([hidden]), .modal-case #sim.bay #vitals:not([hidden]) { display: block; }
+  #sim.bay .status-card, #sim.bay.bl-far .status-card, #sim.bay.bl-open-act .status-card, #sim.bay.bl-open-case .status-card { left: 0; right: 0; width: auto; translate: none; top: calc(var(--tb, 57px) + var(--vh, 78px)); padding: 6px 10px; border-radius: 0; border-width: 0 0 1px; display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; align-items: center; }
   #sim.bay .status-card h3, #sim.bay .crit-count { display: none; } #sim.bay .status-card .bar { margin: 0; order: 2; } #sim.bay .status-card .status-row { order: 1; font-size: 13px; } #sim.bay .status-card .targets { order: 3; grid-column: 1 / -1; flex-wrap: nowrap; overflow-x: auto; } #sim.bay .status-card .tgt { flex: none; } #sim.bay .status-card .declare-btn { order: 4; grid-column: 1 / -1; }
-  #sim.bay .col-right, #sim.bay.bl-far .col-right { right: 8px; left: 8px; width: auto; top: calc(var(--tb, 57px) + 122px); } #sim.bay .cc-dev { display: none; }
+  #sim.bay .col-right, #sim.bay.bl-far .col-right { right: 8px; left: 8px; width: auto; top: calc(var(--tb, 57px) + var(--vh, 78px) + var(--sc, 60px) + 6px); } #sim.bay .cc-dev { display: none; }
   #sim.bay .b3-bar { left: 0; right: 0; bottom: 66px; margin: 0 auto; width: max-content; max-width: calc(100vw - 16px); overflow-x: auto; } #sim.bay .b3-bar button { padding: 0 9px; min-height: 42px; }
   #sim.bay .b3-opt { bottom: 122px; right: 8px; } #sim.bay .b3-opt label { display: none; }
   #sim.bay.bl-open-act .b3-bar, #sim.bay.bl-open-case .b3-bar { visibility: hidden; } #sim.bay.bl-open-case .b3-opt { visibility: hidden; }
@@ -107,3 +108,4 @@ html:has(#sim.bay.bl-open-case) .coach { left: auto; right: 16px; }
   #sim.bay .bl-dock { bottom: 6px; padding: 4px; } #sim.bay .bl-dock button { min-height: 44px; padding: 0 11px; } #sim.bay .controls, #sim.bay .bl-case { bottom: 66px; top: calc(var(--tb, 57px) + 6px); } #sim.bay .bl-head { padding: 4px 6px 4px 16px; }
   #sim.bay .b3-bar, #sim.bay .b3-opt { bottom: 66px; } #sim.bay .b3-bar { flex-direction: column; } #sim.bay .b3-bar button { min-height: 32px; } #sim.bay .b3-opt label { display: none; }
 }
+@media (max-width: 760px) { .bay-on .ann:nth-child(n+2) { display: none; } }

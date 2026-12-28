@@ -3,7 +3,7 @@
    Wraps whichever S.PatientView was defined before this file, so the flat drawing stays as the fallback. */
 (function () {
   'use strict';
-  const S = window.Sim, Flat = S.PatientView, V = '?v=20261227b', K = 'resussim.bay3d', KQ = 'resussim.bay3dQ';
+  const S = window.Sim, Flat = S.PatientView, V = '?v=20261228a', K = 'resussim.bay3d', KQ = 'resussim.bay3dQ';
   const get = (k, d) => { try { return localStorage.getItem(k) || d; } catch (e) { return d; } }, set = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* private browsing */ } };
   let ok = null, lib = null, live = null;
   function supported() {
@@ -61,7 +61,9 @@
     },
     openTab(t) { const b = $(`#ctlTabs [data-tab="${t}"]`); if (b && !b.hidden && !(this.open === 'act' && this.tab === t)) b.click(); },
     inset() { if (!this.bay) return; const w = innerWidth, phone = w <= 760; const el = this.open === 'act' ? $('#blAct') : this.open === 'case' ? this.case : null; const D = this.dock.offsetHeight; if (phone) this.bay.setInset({ b: el ? el.offsetHeight : D }); else this.bay.setInset({ b: D * 0.6, r: this.open === 'act' ? el.offsetWidth + 12 : 0, l: this.open === 'case' ? el.offsetWidth + 12 : 0 }); },
-    coach() { const h = $('.coach-hl'); if (h === this.lastHl) return; this.lastHl = h; if (h && this.case.contains(h)) this.show('case'); else if (h && h.matches('.monitor-wrap') && this.bay) this.bay.look('monitor'); else if (h && this.bay && this.bay.vn === 'monitor') this.bay.look('bed'); },
+    // measured, so nothing sits on top of the readings, the targets or an alarm
+    stack() { const st = $('#sim').style, V = $('#vitals'), vh = V.offsetHeight || 0, top = $('#simBar').offsetHeight; if (this.vh !== vh) { this.vh = vh; st.setProperty('--vh', vh + 'px'); } let b = top + vh; [$('.status-card'), ...document.querySelectorAll('.col-right > .cc-alarm')].forEach((e) => { const r = e.getBoundingClientRect(); if (r.width && r.height && r.left > -100 && getComputedStyle(e).visibility !== 'hidden') b = Math.max(b, r.bottom); }); b = Math.round(b) + 8; if (this.at !== b) { this.at = b; document.documentElement.style.setProperty('--at', b + 'px'); } const sc = $('.status-card').offsetHeight; if (this.sc !== sc) { this.sc = sc; st.setProperty('--sc', sc + 'px'); } },
+    coach() { this.stack(); const h = $('.coach-hl'); if (h === this.lastHl) return; this.lastHl = h; if (h && this.case.contains(h)) this.show('case'); else if (h && h.matches('.monitor-wrap') && this.bay) this.bay.look('monitor'); else if (h && this.bay && this.bay.vn === 'monitor') this.bay.look('bed'); },
     // up close, a click on a trace reaches the real monitor canvas, so the CO₂ and arterial waveform guides still open
     trace(id, h) { const c = $(id === 'monitor' ? '#monitor' : '#gasMonitor'); if (!h || !c || !c.offsetParent && !c.getClientRects().length || h.v > 1 || h.v < 0) return false; const r = c.getBoundingClientRect(); c.dispatchEvent(new MouseEvent('click', { clientX: r.left + h.u * r.width, clientY: r.top + h.v * r.height })); return !$('#modal').hidden; },
     pick(id, h) {

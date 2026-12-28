@@ -249,3 +249,23 @@ h1, h2 { letter-spacing: -0.02em; }
 .pt-zoom::after { content: ""; position: absolute; inset: -6px; }
 .pt-zoom:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .patient-card .pt-meta { padding-right: 154px; min-height: 40px; box-sizing: border-box; display: flex; align-items: center; }
+
+/* readings strip: two lines, trend arrows, and it stays above any window opened during a case */
+.vitals { flex-wrap: wrap; row-gap: 2px; }
+.vt-row { display: contents; }
+.vt em { font: 500 12px/1 inherit; font-family: inherit; font-style: normal; color: #b9c3d3; }
+.vt-t { font-style: normal; font-size: 10px; margin-left: 3px; color: #ffffff; } .vt-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.modal-case .modal { top: var(--mt, 0px); padding-top: 10px; }
+.modal-case .modal-box { max-height: calc(100vh - var(--mt, 0px) - 20px); max-height: calc(100dvh - var(--mt, 0px) - 20px); }
+.modal-case #simBar { z-index: 51; }
+.modal-case .announce { z-index: 55; top: auto !important; bottom: 14px; transform: translateX(-50%); }
+@media (max-width: 760px) {
+  .vitals { display: block; padding: 4px 6px 5px; }
+  .vt-row { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; justify-items: center; }
+  .vt-row .vt { flex-direction: column; align-items: center; gap: 0; padding: 1px 5px; } .vt-row .vt b { font-size: 18px; }
+  .vt-more { grid-auto-columns: auto; justify-content: space-around; margin-top: 3px; padding-top: 3px; border-top: 1px solid rgba(255, 255, 255, .16); }
+  .vt-more .vt { flex-direction: row; align-items: baseline; gap: 5px; } .vt-more .vt b { font-size: 15px; }
+  .vt-more .vt-w b { font: 700 13px/1.2 inherit; font-family: inherit; }
+  .vt-more .vt-w small { display: none; }
+  .vt-more .vt { padding: 1px 3px; }
+}
