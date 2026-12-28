@@ -537,18 +537,23 @@
       else hr = sinusHR;
       if (['sinus', 'pea', 'junctional'].includes(p.rhythm) || p.rhythm === 'chb') hr *= p.chrono == null ? 1 : p.chrono; // SA/AV-node depression (e.g. LA toxicity)
       hr = clamp(hr, 0, p.paed ? 300 : 220);
+      // Signs of illness that settle with treatment (scn.ill = { hr, rr, on(e) → 0..1 }): they change the rates the monitor shows, not cardiac output or gas exchange.
+      const il = this.scn.ill;
+      if (il) { const g = clamp(il.on(this) || 0, 0, 1); p.ill = settling || p.ill == null ? g : p.ill + (g - p.ill) * Math.min(1, dt / 10); }
+      const hrC = hr;
+      if (il && il.hr && p.rhythm === 'sinus' && hr > 0) hr = clamp(hr + il.hr * p.ill * (1 - 0.6 * clamp(this.anaesSuppress, 0, 1)), 20, 300);
       p.hrTrue = hr;
       p.memStab = clamp(this.E('calcium') * 1.6, 0, 0.85); // IV calcium stabilises the myocardial membrane (ECG)
 
       const hf0 = p.paed ? p.hrBase + 70 : 110, hfL = p.paed ? hf0 * 0.55 : 60;
-      const hrFill = hr > hf0 ? clamp(1 - (hr - hf0) / (hf0 * 1.3), 0.35, 1) : hr < hfL ? 1 + Math.min(0.3, (hfL - hr) / 80) : 1;
+      const hrFill = hrC > hf0 ? clamp(1 - (hrC - hf0) / (hf0 * 1.3), 0.35, 1) : hrC < hfL ? 1 + Math.min(0.3, (hfL - hrC) / 80) : 1;
       const svrRel = p.vasoplegia * (1 + 0.4 * p.sym) * Math.max(0.25, 1 + fx.svr) * (1 + 0.45 * p.stress);
       const afterload = 1 / (1 + (Math.max(0, svrRel - 1) * 0.35) / Math.min(1, contractEff));
       let sv = 78 * s * Math.pow(contractEff, 0.75) * hrFill * afterload * p.svScale;
       if (p.rhythm === 'af') sv *= 0.85;
       if (p.rhythm === 'vt') sv *= 0.6;
       if (ARREST_RHYTHMS.includes(p.rhythm)) sv = 0;
-      const co = (hr * sv) / 1000;
+      const co = (hrC * sv) / 1000;
       const cvp = clamp(1 + 6 * preload + p.obstruct * 16 + Math.max(0, 1 - contractEff) * 6 + (p.ventilated ? p.peep * 0.4 : 0) + p.autoPEEP * 0.6 + (p.cvpExtra || 0), 0, 30);
       let map = (co * svrRel * 1100 * p.svrScale) / 80 + 0.3 * cvp;
       let pp = clamp((sv / p.svScale) * 0.6 * Math.pow(1 / svrRel, 0.25), 5, 90);
@@ -561,7 +566,7 @@
       }
       // smooth MAP slightly for stability
       p.map = settling ? map : p.map + (map - p.map) * Math.min(1, dt / 1.5);
-      p.sv = sv; p.co = coOut; p.svr = svrRel * 1100 * p.svrScale; p.cvp = cvp; p.pp = pp; p.hr = Math.round(hr);
+      p.sv = hr > 0 ? (sv * hrC) / hr : sv; p.co = coOut; p.svr = svrRel * 1100 * p.svrScale; p.cvp = cvp; p.pp = pp; p.hr = Math.round(hr);
       p.sbp = p.map + (2 * pp) / 3; p.dbp = p.map - pp / 3;
       if (p.map < 8) { p.sbp = p.map; p.dbp = p.map; }
 
@@ -611,9 +616,10 @@
       const coN = p.co * kCO;
       const ds = clamp(p.deadspace + (coN < 4 ? (4 - coN) * 0.12 : 0) + bronchEff * 0.2, 0, 0.98);
       p.etco2 = V < 0.05 || coN < 0.3 ? (coN < 0.3 && V >= 0.05 ? 1 : 0) : p.paco2 * (1 - ds);
+      const rrMax = !p.paed ? 45 : p.age < 1 ? 75 : p.age < 5 ? 55 : 45; // small children can breathe faster than adults
       if (p.ventilated) p.rr = p.ventRR;
       else if (p.assisted) p.rr = 12;
-      else p.rr = Math.round(p.effort > 0 ? clamp(p.rrBase * (1 + 0.9 * acidDrive) + (p.sa < 0.9 ? (0.9 - p.sa) * 60 : 0) + bronchEff * 10 + p.sym * 6, 4, 45) * Math.min(1, p.effort * 1.5) : 0);
+      else p.rr = Math.round(p.effort > 0 ? clamp(p.rrBase * (1 + 0.9 * acidDrive) + (p.sa < 0.9 ? (0.9 - p.sa) * 60 : 0) + bronchEff * 10 + p.sym * 6, 4, rrMax) * Math.min(1, p.effort * 1.5) + (this.scn.ill && this.scn.ill.rr ? this.scn.ill.rr * (p.ill || 0) * Math.min(1, p.effort * 2) : 0) : 0);
       if (p.ventilated) {
         const vRef = this.vtRef(), sc = (p.vtDel || vRef) / vRef;
         p.paw = (p.ventMode === 'PCV' ? (p.pinsp || 16) + bronchEff * 6 : (16 + bronchEff * 28) * sc) + p.autoPEEP + p.peep + (p.pawExtra || 0) + 30 * (p.ventObstruct || 0) * (p.ventStopped ? 0 : 1);

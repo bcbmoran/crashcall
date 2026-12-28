@@ -274,7 +274,7 @@
       const lowPerf = p.map < 40 || ['vf', 'asystole', 'pea'].includes(p.rhythm);
       items.push({ lab: 'SpO₂', val: lowPerf ? '?' : String(p.spo2), col: '#3ee6ff', alarm: p.spo2 < 90 || lowPerf, unit: '%' });
       const fico2 = S.Capno ? S.Capno.params(this.eng).base : 0;
-      if (!this.noCo2) items.push({ lab: 'EtCO₂', val: (p.etco2 / 7.5).toFixed(1), sub: fico2 > 0.2 ? `FiCO₂ ${fico2.toFixed(1)} · RR ${p.rr}` : `RR ${p.rr}`, col: '#ffe14d', alarm: p.rr < 6 || p.rr > 30 || fico2 > 0.5, unit: 'kPa' });
+      if (!this.noCo2) items.push({ lab: 'EtCO₂', val: (p.etco2 / 7.5).toFixed(1), sub: fico2 > 0.2 ? `FiCO₂ ${fico2.toFixed(1)} · RR ${p.rr}` : `RR ${p.rr}`, col: '#ffe14d', alarm: (S.EWS ? S.EWS.rrBad(p, p.rr) : p.rr < 6 || p.rr > 30) || fico2 > 0.5, unit: 'kPa' });
       items.push({ lab: 'Temp', val: p.temp.toFixed(1), col: '#e0a3ff', alarm: p.temp > 38.5 || p.temp < 35, unit: '°C', small: true });
       const g = this.eng.ga;
       if (g && S.GA) {

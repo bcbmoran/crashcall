@@ -15,6 +15,10 @@
   const rng = (b) => `${b.lo[b.lo.length - 1][0] + 1}–${b.hi[b.hi.length - 1][0] - 1}`;
   const ranges = (age) => { const a = band(age); return { name: a.name, hr: rng(a.hr), rr: rng(a.rr), sbp: rng(a.sbp) }; };
 
+  // breathing-rate limits for turning the monitor's number red: adult 6–30, children by age (the PEWS band scoring 2 or more)
+  const rrLim = (p) => { if (!p.paed || p.age < 0.03) return [6, 30]; const b = band(p.age).rr, lo = b.lo.filter((x) => x[1] >= 2).pop(), hi = b.hi.filter((x) => x[1] >= 2).pop(); return [lo[0], hi[0]]; };
+  const rrBad = (p, rr) => { const [a, b] = rrLim(p); return p.paed && p.age >= 0.03 ? rr <= a || rr >= b : rr < a || rr > b; };
+
   // Respiratory distress, graded by the signs printed on the chart, from the examination as it stands now.
   function distress(text) {
     const t = String(text || '').replace(/\bno (?!air)[^.,;—]*/gi, '');
@@ -77,5 +81,5 @@
     const ages = r.kid ? `<h3 class="ews-h">Normal observations by age</h3><table class="ews-t"><thead><tr><th>Age</th><th>Heart rate</th><th>Breathing rate</th><th>Systolic BP</th></tr></thead><tbody>${AGE.map((a) => `<tr class="${r.ranges && r.ranges.name === a.name ? 'me' : ''}"><th scope="row">${a.name}${r.ranges && r.ranges.name === a.name ? ' <small>this patient</small>' : ''}</th><td>${rng(a.hr)}</td><td>${rng(a.rr)}</td><td>${rng(a.sbp)}</td></tr>`).join('')}</tbody></table><p class="ews-note">All ages: SpO₂ 95% or more, capillary refill 2 seconds or less. The charts flag a temperature of 38 °C or more, or 36 °C or less.</p>` : '';
     return table + ages + `<p class="ews-src">${src} For training only.</p>`;
   }
-  S.EWS = { AGE, band, ranges, score, distress, crt, assess, html };
+  S.EWS = { AGE, rrBad, band, ranges, score, distress, crt, assess, html };
 })();

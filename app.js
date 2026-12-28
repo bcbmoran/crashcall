@@ -755,7 +755,7 @@
     const it = m.shown || [], by = (l) => it.find((x) => x.lab === l), T = state.trend.dir, p = state.eng.p;
     const co2 = by('EtCO₂') || ((state.gmon && state.gmon.shown) || []).find((x) => x.lab === 'EtCO₂');
     // The monitor flags EtCO₂ and respiratory rate as one tile; here the rate gets its own cell so the right number turns red.
-    const rm = co2 && /RR (\d+)/.exec(co2.sub || ''), rrBad = rm && (+rm[1] < 6 || +rm[1] > 30), fico2 = co2 && /FiCO₂ ([\d.]+)/.exec(co2.sub || '');
+    const rm = co2 && /RR (\d+)/.exec(co2.sub || ''), rrBad = rm && S.EWS.rrBad(p, +rm[1]), fico2 = co2 && /FiCO₂ ([\d.]+)/.exec(co2.sub || '');
     const c2 = co2 && rm ? { ...co2, alarm: co2.alarm && (!rrBad || !!(fico2 && +fico2[1] > 0.5)) } : co2;
     const cells = [['HR', by('HR')], ['BP', by('ABP') || by('NIBP')], ['SpO₂', by('SpO₂')], ['RR', rm ? { val: rm[1], col: co2.col, alarm: rrBad } : null], ['EtCO₂', c2]].filter((x) => x[1]);
     // second line: temperature, the oxygen being given, and consciousness as last examined (a bedside finding, so it is only as fresh as your last look)

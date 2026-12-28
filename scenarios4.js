@@ -30,6 +30,7 @@
     id: 'paed-septic-shock', title: 'Septic shock in an infant', field: 'Paeds', shock: 'Distributive (septic)', difficulty: 2, setting: 'ed',
     stem: '9-month-old boy (8.5 kg), 12 hours of fever, now floppy and mottled with a few non-blanching spots on the legs. Parents say he has not had a wet nappy since this morning.',
     qrh: [],
+    ill: { hr: 23, rr: 7, on: (e) => { const t = e.firstTime('antibiotics'); return 0.6 * clamp((0.95 - e.p.vol) / 0.2, 0, 1) + (t != null && e.t - t > 40 ? 0 : 0.4); } },
     patient: paed(8.5, 0.75, { vol: 0.74, leak: 0.0009, contract: 0.78, vasoplegia: 1.05, lactate: 5.4, lacGen: 0.0015, temp: 39.4, glucose: 2.6, shunt: 0.05, gcs: 11, sex: 'M', look: { urticaria: false, legs: { purpura: true } } }),
     tick(e, dt) {
       const p = e.p, t0 = e.firstTime('antibiotics');
@@ -85,6 +86,7 @@
   add({
     id: 'paed-asthma', title: 'Life-threatening asthma in a child', field: 'Paeds', shock: null, category: 'Respiratory', difficulty: 2, setting: 'ed',
     stem: '6-year-old girl (20 kg) with known asthma. 2 days of coryza, now too breathless to talk, using accessory muscles. Ten puffs of salbutamol via spacer at home have not helped.',
+    ill: { hr: 50, rr: 12, on: (e) => (e.p.ventilated ? 0.4 : Math.max(0.15, (e.p.bronchEff ?? 0.7) / 0.65)) },
     patient: paed(20, 6, { sex: 'F', bronchospasm: 0.7, shunt: 0.07, lactate: 2.0, stress: 0.3, look: { sweaty: true } }),
     init(e) { e.p.load = 1; },
     // Consultant grade: refractory asthma — despite full medical therapy she tires and needs intubating.
@@ -155,6 +157,7 @@
   add({
     id: 'paed-anaphylaxis', title: 'Anaphylaxis in a child', field: 'Paeds', shock: 'Distributive (anaphylactic)', difficulty: 1, setting: 'ed',
     stem: '4-year-old boy (16 kg) at a birthday party ate cake containing nuts. Now lip swelling, hoarse cry, wheeze and very pale and floppy. No auto-injector available.',
+    ill: { hr: 27, on: (e) => e.p.med / 0.85 },
     patient: paed(16, 4, { med: 0.85, shunt: 0.07, bronchBase: 0.55, look: { urticaria: true, flush: 0.7, facialOedema: true } }),
     init(e) { S.anaphylaxisTick(e, 0, 0); },
     tick(e, dt) { S.anaphylaxisTick(e, dt, 0.0013); },
@@ -247,6 +250,7 @@
   add({
     id: 'paed-status', title: 'Prolonged convulsion', field: 'Paeds', shock: null, category: 'Neurological', difficulty: 2, setting: 'ed',
     stem: '3-year-old boy (14 kg), generalised tonic–clonic seizure for 15 minutes. Paramedics gave buccal midazolam 5 mg 10 minutes ago. IV access has just been obtained.',
+    ill: { hr: 24, on: (e) => e.p.stress / 0.7 },
     patient: paed(14, 3, { stress: 0.7, temp: 38.6, shunt: 0.1, effort: 0.7, lactate: 3.2, glucose: 6.4, gcs: 3, look: { sweaty: true } }),
     init(e) { e.flags.seizing = true; e.flags.benzo = 1; },
     tick(e, dt) {
@@ -304,6 +308,7 @@
     id: 'paed-trauma', title: 'Child hit by a car', field: 'Paeds', shock: 'Hypovolaemic (haemorrhagic)', difficulty: 2, setting: 'ed',
     eblExpected: 'Grade IV splenic laceration: a child can lose 25–40% of circulating volume (blood volume ~80 mL/kg ≈ 2 L at 26 kg, so ~500–800 mL) before the BP falls.',
     stem: '8-year-old boy (26 kg), struck by a car at 30 mph. Complaining of left shoulder-tip and abdominal pain. Pale, cool, tachycardic. Pre-alert: “HR 150, BP not obtained”.',
+    ill: { hr: 50, on: (e) => Math.max(e.flags.controlled ? 0 : 0.35, (0.95 - e.p.vol) / 0.21) },
     patient: paed(26, 8, { vol: 0.74, bleed: 0.0011, lactate: 4.2, coag: 0.15, hb: 98, look: { wound: true } }),
     tick(e, dt) { const p = e.p; if (e.flags.controlled) p.bleed = toward(p.bleed, 0, 0.05, dt); if (mlkg(e) > 20) p.coag = Math.min(1, p.coag + 0.0004 * dt); if (e.fluidIn.ffp > 0) p.coag = Math.max(0, p.coag - 0.0005 * dt); },
     onEvent(e, ev) {
@@ -391,8 +396,10 @@
   add({
     id: 'paed-croup', title: 'Severe croup', field: 'Paeds', shock: null, category: 'Airway', difficulty: 1, setting: 'ed',
     stem: '2-year-old boy (12 kg), barking cough for 2 days, worse tonight. Stridor at rest, marked sternal recession, agitated. SpO₂ 92% in air.',
-    patient: paed(12, 2, { stress: 0.5, shunt: 0.08, look: {} }),
+    ill: { hr: 22, rr: 18, on: (e) => (e.p.ventilated ? 0 : (1 - e.p.effort) / 0.51) },
+    patient: paed(12, 2, { stress: 0.5, shunt: 0.08, temp: 38.0, look: {} }),
     init(e) { e.p.narrow = 0.6; },
+    start(e) { Object.assign(e.p, { effort: 0.49, stress: 0.6, ill: 1, PAO2: 70, sa: 0.92, spo2: 92 }); },
     tick(e, dt) {
       const p = e.p;
       const neb = clamp(e.E('adrenaline_neb') * 6, 0, 0.45);
@@ -409,7 +416,7 @@
       if (ev.type === 'drug' && ev.id === 'adrenaline_neb') return { msg: 'Nebulised adrenaline 400 micrograms/kg — improvement within minutes, lasts ~2 h. Observe for rebound; involve anaesthesia/ENT.', kind: 'good' };
       if (ev.type === 'drug' && ev.id === 'salbutamol_neb') return { msg: 'Salbutamol does not help croup (no bronchospasm).', kind: 'warn' };
     },
-    exam: (e) => ({ A: `${e.p.effort < 0.6 ? 'Loud stridor at rest, tracheal tug.' : e.p.effort < 0.85 ? 'Stridor at rest.' : 'Stridor only when upset.'} Barking cough. Not drooling.`, B: resp(e) + ` ${e.p.effort < 0.6 ? 'Severe sternal and subcostal recession.' : 'Mild recession.'}`, C: circ(e), D: e.p.paco2 > 55 ? 'Drowsy — concerning.' : 'Agitated.', E: 'T 38.0 °C.' }),
+    exam: (e) => ({ A: `${e.p.effort < 0.6 ? 'Loud stridor at rest, tracheal tug.' : e.p.effort < 0.85 ? 'Stridor at rest.' : 'Stridor only when upset.'} Barking cough. Not drooling.`, B: resp(e) + ` ${e.p.effort < 0.6 ? 'Severe sternal and subcostal recession.' : 'Mild recession.'}`, C: circ(e), D: e.p.paco2 > 55 ? 'Drowsy — concerning.' : 'Agitated.', E: `T ${e.p.temp.toFixed(1)} °C.` }),
     inv: { bloods: (e) => pLabs(e, {}), gas: true, ecg: {}, cxr: { media: 'cxr_normal', report: 'Not indicated in croup.' }, ...noCT, pocus: [] },
     critical: [
       { text: 'Dexamethasone 0.15 mg/kg (0.6 mg/kg if severe)', check: (e) => any(e, 'dexamethasone', 'hydrocortisone') },
@@ -441,13 +448,15 @@
   add({
     id: 'paed-dka', title: 'Diabetic ketoacidosis', field: 'Paeds', shock: 'Hypovolaemic (osmotic diuresis)', difficulty: 3, setting: 'ed',
     stem: '12-year-old girl (40 kg), 1 week of thirst and weight loss, now vomiting with abdominal pain and deep sighing breathing. Capillary glucose “HI”, ketones 6.2 mmol/L.',
-    patient: paed(40, 12, { sex: 'F', vol: 0.86, extraAcid: 18, glucose: 32, k: 5.4, na: 133, lactate: 1.8, gcs: 14, look: {} }),
+    ill: { hr: 52, on: (e) => (e.flags.ce ? 0 : Math.max((0.99 - e.p.vol) / 0.05, ((e.p.extraAcid - 4) / 14) * 0.7)) },
+    patient: paed(40, 12, { sex: 'F', vol: 0.94, vasoplegia: 1.25, contract: 1.4, extraAcid: 18, glucose: 32, k: 5.4, na: 133, lactate: 1.8, gcs: 14, look: {} }),
     tick(e, dt) {
       const p = e.p, f = e.flags;
       const ins = e.rate('insulin_inf') > 0 && !e.flags.ivDown ? clamp(e.rate('insulin_inf') / 0.1, 0, 1) : 0;
       if (ins > 0) { p.extraAcid = Math.max(2, p.extraAcid - 0.03 * ins * dt); p.glucose = Math.max(4, p.glucose - 0.04 * ins * dt); p.k = Math.max(2.4, p.k - (f.kFluid ? 0.0015 : 0.006) * ins * dt); }
       if (f.kFluid) p.k = Math.min(5, p.k + 0.002 * dt);
       if (!e.did('fluid') && ins === 0) { p.extraAcid = Math.min(24, p.extraAcid + 0.008 * dt); p.vol = Math.max(0.7, p.vol - 0.0002 * dt); }
+      { const a = clamp((p.extraAcid - 2) / 16, 0, 1); p.vasoplegia = 1 + 0.25 * a; p.contract = 1 + 0.4 * a * a; if (p.vol > 0.98) p.vol -= 0.004 * dt; } // stress response to the ketoacidosis holds the BP up, and settles as it clears
       p.gcs = p.ph < 7.0 ? 13 : 15;
       if (p.k < 3) { p.ecg = Object.assign({}, p.ecg, { tPeak: 0.4 }); if (!f.kMsg) { f.kMsg = true; e.say('ECG: flattened T waves, U waves — hypokalaemia.', 'bad'); } }
       if (p.k < 2.6 && !f.vf) { f.vf = true; p.rhythm = 'vt'; p.fixedRate = 200; }
@@ -500,11 +509,12 @@
   add({
     id: 'paed-bronchiolitis', title: 'Bronchiolitis with apnoeas', field: 'Paeds', shock: null, category: 'Respiratory', difficulty: 2, setting: 'ed',
     stem: '6-week-old boy (4 kg), born at 34 weeks. 3 days of cough and coryza, poor feeding. Mother noticed he “stopped breathing and went blue” twice today. SpO₂ 86% in air, RR 70.',
-    patient: paed(4, 0.12, { shunt: 0.22, rrBase: 64, stress: 0.2, look: {} }),
+    ill: { rr: 5, on: (e) => (e.flags.apnoea ? 0 : e.flags.cpap ? 0 : 1) },
+    patient: paed(4, 0.12, { shunt: 0.62, rrBase: 64, hrBase: 150, stress: 0.2, temp: 37.8, look: {} }),
     tick(e, dt) {
       const p = e.p, f = e.flags;
       const support = f.cpap ? 0.15 : e.flags.hfno ? 0.5 : 1;
-      p.shunt = clamp((f.cpap ? 0.1 : e.flags.hfno ? 0.14 : 0.22) + (f.suctioned ? -0.03 : 0), 0.05, 0.3);
+      p.shunt = clamp((f.cpap ? 0.1 : e.flags.hfno ? 0.14 : p.fio2 > 0.28 ? 0.22 : 0.62) + (f.suctioned ? -0.03 : 0), 0.05, 0.62);
       f.apT = (f.apT || 0) + dt;
       if (!f.apnoea && f.apT > 30 / support && !p.ventilated) { f.apnoea = true; f.apT = 0; p.effort = 0; e.say('APNOEA — no breathing, HR dropping, going blue.', 'bad'); }
       if (f.apnoea) { p.hrBase = Math.max(55, p.hrBase - 1.2 * dt); if (f.apT > 14 || p.assisted) { f.apnoea = false; f.apT = 0; p.effort = 1; p.assisted = false; e.say(p.assisted ? 'Breathing again after stimulation/breaths.' : 'He starts breathing again spontaneously.', 'warn'); } }
@@ -520,7 +530,7 @@
       if (ev.type === 'drug' && ['salbutamol_neb', 'adrenaline_neb', 'ipratropium', 'hydrocortisone', 'dexamethasone'].includes(ev.id)) return { msg: 'NICE NG9: do not use bronchodilators, adrenaline or steroids in bronchiolitis.', kind: 'warn' };
       if (ev.type === 'drug' && ev.id === 'antibiotics') return { msg: 'Antibiotics are not routinely indicated in bronchiolitis.', kind: 'warn' };
     },
-    exam: (e) => ({ A: 'Copious nasal secretions.', B: resp(e) + (e.flags.apnoea ? ' NOT BREATHING.' : ' Head bobbing, subcostal recession, widespread fine crackles and wheeze.'), C: circ(e), D: 'Lethargic, fontanelle normal.', E: 'T 37.8 °C.' }),
+    exam: (e) => ({ A: 'Copious nasal secretions.', B: resp(e) + (e.flags.apnoea ? ' NOT BREATHING.' : ' Head bobbing, subcostal recession, widespread fine crackles and wheeze.'), C: circ(e), D: 'Lethargic, fontanelle normal.', E: `T ${e.p.temp.toFixed(1)} °C.` }),
     inv: { bloods: (e) => pLabs(e, {}), gas: true, ecg: {}, cxr: { media: 'cxr_normal', report: 'Hyperinflation, peribronchial cuffing, patchy atelectasis.' }, ...noCT, pocus: [{ label: 'Lung ultrasound', media: 'us_blines', report: 'Bilateral B-lines and subpleural consolidations.' }] },
     critical: [
       { text: 'Oxygen / high-flow', check: (e) => e.p.fio2 > 0.3 },
