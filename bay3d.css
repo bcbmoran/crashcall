@@ -38,8 +38,8 @@ html.bay-on, html.bay-on body { overflow: hidden; }
 #sim.bay .monitor-wrap { position: fixed; left: -3000px; top: -2000px; width: 500px; border: 0; outline: 0 !important; }
 #sim.bay #monitor, #sim.bay #gasMonitor { height: 284px !important; }
 #sim.bay .gas-title { display: none; }
-/* alarms: only while something is alarming */
-#sim.bay .col-right { position: fixed; z-index: 4; right: 14px; top: calc(var(--tb, 57px) + 12px); width: min(400px, calc(100vw - 28px)); display: flex; flex-direction: column; gap: 6px; transition: right .3s; pointer-events: none; }
+/* alarms: only while something is alarming. In the bay they sit under the stabilisation card, clear of the monitor readings. No transform or translate on .col-right: the menu panel is fixed inside it */
+#sim.bay .col-right { position: fixed; z-index: 4; --aw: min(400px, 36vw); left: calc(42.5vw - var(--aw) / 2); top: calc(var(--tb, 57px) + var(--sc, 152px) + 20px); width: var(--aw); display: flex; flex-direction: column; gap: 6px; pointer-events: none; }
 #sim.bay .cc-alarm { pointer-events: auto; margin: 0; min-height: 40px; }
 #sim.bay .cc-alarm:not(.high):not(.med):not(.low) { display: none; }
 /* stabilisation stays in view, top left */
@@ -61,7 +61,7 @@ html.bay-on, html.bay-on body { overflow: hidden; }
 #sim.bay .controls, #sim.bay .bl-case { position: fixed; z-index: 5; top: calc(var(--tb, 57px) + 12px); bottom: 90px; width: min(460px, 42vw); margin: 0; padding: 0; display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--border); border-radius: 20px; box-shadow: 0 18px 50px rgba(0, 0, 0, .38); overflow: hidden; pointer-events: auto; transition: transform .3s cubic-bezier(.2, .8, .3, 1), visibility 0s .3s; visibility: hidden; }
 #sim.bay .controls { right: 14px; transform: translateX(calc(100% + 30px)); } #sim.bay .bl-case { left: 14px; transform: translateX(calc(-100% - 30px)); }
 #sim.bl-open-act.bay .controls, #sim.bl-open-case.bay .bl-case { transform: none; visibility: visible; transition: transform .3s cubic-bezier(.2, .8, .3, 1), visibility 0s; }
-#sim.bay.bl-open-act .col-right { right: calc(min(460px, 42vw) + 28px); } #sim.bay.bl-open-act .status-card { left: calc((100vw - min(460px, 42vw)) * .42); } #sim.bay.bl-open-case .status-card { left: calc(min(460px, 42vw) + (100vw - min(460px, 42vw)) * .45); }
+#sim.bay.bl-open-act .col-right { left: calc((100vw - min(460px, 42vw)) * .42 - var(--aw) / 2); } #sim.bay.bl-open-case .col-right { left: calc(min(460px, 42vw) + (100vw - min(460px, 42vw)) * .45 - var(--aw) / 2); } #sim.bay.bl-open-act .status-card { left: calc((100vw - min(460px, 42vw)) * .42); } #sim.bay.bl-open-case .status-card { left: calc(min(460px, 42vw) + (100vw - min(460px, 42vw)) * .45); }
 .bl-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 10px 10px 20px; flex: none; }
 .bl-head h2 { margin: 0; font-size: 1.2rem; }
 .bl-x { appearance: none; border: 0; background: transparent; color: var(--text); width: 44px; height: 44px; border-radius: 12px; font-size: 18px; cursor: pointer; } .bl-x:hover { background: var(--surface2); }
@@ -80,6 +80,14 @@ html.bay-on, html.bay-on body { overflow: hidden; }
 /* readings strip: only when the monitor itself is out of the picture, or too small to read (phones) */
 #sim.bay #vitals { display: none; } #sim.bay.bl-far #vitals:not([hidden]), .modal-case #sim.bay #vitals:not([hidden]) { display: flex; }
 #sim.bay.bl-far .status-card, #sim.bay.bl-far .col-right { top: calc(var(--tb, 57px) + var(--vh, 42px) + 12px); }
+/* a menu is open: same width as the card, so the bars stay off the ECG */
+#sim.bay.bl-open-act:not(.bl-far, .bl-kit) .col-right, #sim.bay.bl-open-case:not(.bl-far, .bl-kit) .col-right { --aw: min(320px, 32vw); } #sim.bay.bl-open-act:not(.bl-far, .bl-kit) .cc-dev, #sim.bay.bl-open-case:not(.bl-far, .bl-kit) .cc-dev { display: none; }
+/* close to the patient: top right, off the face and chest (the readings strip is showing) */
+#sim.bay.bl-far .col-right { left: auto; right: 14px; } #sim.bay.bl-far.bl-open-act .col-right { right: calc(min(460px, 42vw) + 28px); }
+#sim.bay.bl-far.bl-open-act .col-right, #sim.bay.bl-far.bl-open-case .col-right { top: calc(var(--tb, 57px) + var(--vh, 42px) + var(--sc, 152px) + 20px); }
+/* close to the monitor or ventilator: one row along the top */
+#sim.bay.bl-kit .col-right { left: 14px; right: 14px; width: auto; top: calc(var(--tb, 57px) + 8px); flex-direction: row; justify-content: center; } #sim.bay.bl-kit .cc-alarm { flex: 0 1 440px; min-width: 0; }
+#sim.bay.bl-kit.bl-open-act .col-right { right: calc(min(460px, 42vw) + 28px); } #sim.bay.bl-kit.bl-open-case .col-right { left: calc(min(460px, 42vw) + 28px); }
 #sim.bay.bl-kit .status-card { visibility: hidden; }
 .bay-on .announce { top: var(--at, 150px); transform: translateX(-50%); width: min(440px, calc(100vw - 20px)); z-index: 41; }
 .bay-on .ann { padding: 9px 14px 11px; } .bay-on .ann-t { font-size: 1rem; line-height: 1.35; } .bay-on .ann-k { margin-bottom: 1px; }
@@ -90,11 +98,10 @@ html.bay-on, html.bay-on body { overflow: hidden; }
   #sim.bay .bl-dock { left: 0; right: 0; bottom: 0; transform: none; max-width: none; border-radius: 0; border-width: 1px 0 0; padding: 4px 4px max(4px, env(safe-area-inset-bottom)); gap: 0; background: #0f1620; }
   #sim.bay .bl-dock .tabs { flex: 1; } #sim.bay .bl-dock .tabs button, #sim.bay .bl-dock .bl-notes { flex: 1 1 0; min-width: 0; flex-direction: column; justify-content: center; gap: 3px; min-height: 54px; padding: 4px 1px; font-size: 12px; } #sim.bay .bl-dock .bl-notes { flex: 0 0 15.5%; }
   #sim.bay .controls, #sim.bay .bl-case { left: 0; right: 0; width: auto; top: auto; bottom: 0; height: 60vh; border-radius: 20px 20px 0 0; border-width: 1px 0 0; padding-bottom: calc(var(--dk, 60px) + 6px); transform: translateY(105%); }
-  #sim.bay.bl-open-act .col-right { right: 8px; }
   #sim.bay #vitals:not([hidden]), #sim.bay.bl-far #vitals:not([hidden]), .modal-case #sim.bay #vitals:not([hidden]) { display: block; }
   #sim.bay .status-card, #sim.bay.bl-far .status-card, #sim.bay.bl-open-act .status-card, #sim.bay.bl-open-case .status-card { left: 0; right: 0; width: auto; translate: none; top: calc(var(--tb, 57px) + var(--vh, 78px)); padding: 6px 10px; border-radius: 0; border-width: 0 0 1px; display: grid; grid-template-columns: auto 1fr auto; gap: 6px 12px; align-items: center; } #sim.bay .status-card .status-row { padding-right: 0; } #sim.bay .ews-btn { position: static; order: 3; min-height: 40px; min-width: 66px; justify-content: center; } #sim.bay .age-rng { display: none; }
   #sim.bay .status-card h3, #sim.bay .crit-count { display: none; } #sim.bay .status-card .bar { margin: 0; order: 2; min-width: 40px; } #sim.bay .status-card .status-row { order: 1; font-size: 13px; } #sim.bay .status-card .targets { order: 3; grid-column: 1 / -1; flex-wrap: nowrap; overflow-x: auto; } #sim.bay .status-card .tgt { flex: none; } #sim.bay .status-card .declare-btn { order: 4; grid-column: 1 / -1; }
-  #sim.bay .col-right, #sim.bay.bl-far .col-right { right: 8px; left: 8px; width: auto; top: calc(var(--tb, 57px) + var(--vh, 78px) + var(--sc, 60px) + 6px); } #sim.bay .cc-dev { display: none; }
+  #sim.bay .col-right, #sim.bay.bl-far .col-right, #sim.bay.bl-kit .col-right, #sim.bay.bl-open-act .col-right, #sim.bay.bl-open-case .col-right, #sim.bay.bl-far.bl-open-case .col-right, #sim.bay.bl-far.bl-open-act .col-right, #sim.bay.bl-kit.bl-open-act .col-right, #sim.bay.bl-kit.bl-open-case .col-right { flex-direction: column; right: 8px; left: 8px; width: auto; top: calc(var(--tb, 57px) + var(--vh, 78px) + var(--sc, 60px) + 6px); } #sim.bay .cc-dev { display: none; } #sim.bay.bl-kit .cc-alarm { flex: none; }
   #sim.bay .b3-bar { left: 0; right: 0; bottom: calc(var(--dk, 60px) + 6px); margin: 0 auto; width: max-content; max-width: calc(100vw - 16px); overflow-x: auto; } #sim.bay .b3-bar button { padding: 0 9px; min-height: 42px; }
   #sim.bay .b3-opt { bottom: calc(var(--dk, 60px) + 62px); right: 8px; } #sim.bay .b3-opt label { display: none; }
   #sim.bay.bl-open-act .b3-bar, #sim.bay.bl-open-case .b3-bar { visibility: hidden; } #sim.bay.bl-open-case .b3-opt { visibility: hidden; }
@@ -104,6 +111,7 @@ html.bay-on, html.bay-on body { overflow: hidden; }
 html:has(#sim.bay.bl-open-case) .coach { left: auto; right: 16px; }
 @media (max-width: 1000px) { #sim.bay .tb-title .lvl { display: none; } }
 @media (max-height: 520px) and (min-width: 521px) { /* phone on its side */
+  #sim.bay .cc-dev { display: none; } #sim.bay .cc-alarm { min-height: 34px; }
   #sim.bay .status-card { width: 210px; padding: 7px 10px; } #sim.bay .status-card h3, #sim.bay .crit-count { display: none; } #sim.bay .status-card .status-row { font-size: 13px; } #sim.bay .status-card .bar { margin: 3px 0 6px; height: 7px; } #sim.bay .status-card .targets { flex-wrap: nowrap; overflow: hidden; }
   #sim.bay .bl-dock { bottom: max(6px, env(safe-area-inset-bottom)); padding: 4px; } #sim.bay .bl-dock button { min-height: 44px; padding: 0 11px; } #sim.bay .controls, #sim.bay .bl-case { bottom: calc(var(--dk, 60px) + 6px); top: calc(var(--tb, 57px) + 6px); } #sim.bay .bl-head { padding: 4px 6px 4px 16px; }
   #sim.bay .b3-bar, #sim.bay .b3-opt { bottom: calc(var(--dk, 60px) + 6px); } #sim.bay .b3-bar { left: max(14px, env(safe-area-inset-left)); } #sim.bay .b3-opt { right: max(14px, env(safe-area-inset-right)); } #sim.bay .b3-bar { flex-direction: column; } #sim.bay .b3-bar button { min-height: 32px; } #sim.bay .b3-opt label { display: none; }
