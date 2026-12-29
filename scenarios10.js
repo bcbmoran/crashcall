@@ -224,7 +224,7 @@
         'Avoid nasal airways and nasogastric tubes with midface fractures or signs of a skull-base fracture.',
         'Control bleeding once the airway is safe: nasal balloon tamponade, bite blocks, TXA; IR embolisation or theatre for refractory bleeding. Expect a cervical spine and brain injury in the same patient.',
       ],
-      refs: [TRAUMA, 'Difficult Airway Society 2025: unanticipated difficult tracheal intubation in adults / CICO', 'Association of Anaesthetists: Safer pre-hospital emergency anaesthesia (2017)', ATLS],
+      refs: [TRAUMA, 'Difficult Airway Society 2025: unanticipated difficult tracheal intubation in adults / CICO', 'Association of Anaesthetists: Safer prehospital anaesthesia (2026)', ATLS],
     },
   });
 

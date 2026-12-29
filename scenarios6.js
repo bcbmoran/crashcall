@@ -100,10 +100,10 @@
     debrief: {
       points: [
         'NICE NG232: anticoagulated patients with any head injury need CT within 8 h; within 1 h if GCS < 15, deterioration or other risk features.',
-        'Reverse anticoagulation for intracranial haemorrhage: for apixaban/rivaroxaban give PCC 50 units/kg (andexanet alfa only where locally approved — NICE TA697 covers life-threatening GI bleeding, not ICH); idarucizumab for dabigatran; PCC + IV vitamin K for warfarin.',
+        'Reverse anticoagulation for intracranial haemorrhage: for apixaban/rivaroxaban give PCC 50 units/kg (andexanet alfa only where locally approved — NICE TA697 covers life-threatening GI bleeding only, and NICE could make no recommendation for ICH: TA1029, 2025); idarucizumab for dabigatran; PCC + IV vitamin K for warfarin.',
         'Early neurosurgical discussion; watch for deterioration and airway compromise.',
       ],
-      refs: ['NICE NG232: Head injury (2023)', 'British Society for Haematology: Guideline on the reversal of antithrombotic drugs in major bleeding', 'NICE TA697: Andexanet alfa (2021) — recommended for life-threatening GI bleeding only'],
+      refs: ['NICE NG232: Head injury (2023)', 'British Society for Haematology: Guideline on the reversal of antithrombotic drugs in major bleeding', 'British Society for Haematology: Position statement on the use of andexanet alfa (2026)', 'NICE TA697 (2021) and TA1029 (2025): Andexanet alfa — recommended for life-threatening GI bleeding only; no recommendation for intracranial haemorrhage'],
     },
   });
 
@@ -194,7 +194,7 @@
         'A closed femoral shaft fracture can bleed 1–1.5 L: two large-bore cannulas, crossmatch, and blood if still shocked after splinting.',
         'Watch for compartment syndrome (pain out of proportion, pain on passive stretch) and fat embolism over the next 24–72 h.',
       ],
-      refs: ['NICE NG37: Fractures (complex): assessment and management (2016)', 'NICE NG39: Major trauma — assessment and initial management (2016)', 'RCEM: Management of pain in adults (2021)'],
+      refs: ['NICE NG37: Fractures (complex): assessment and management (2016)', 'NICE NG39: Major trauma — assessment and initial management (2016)', 'RCEM: Management of acute pain in adults in the emergency department (2024)'],
     },
   });
 
@@ -312,9 +312,9 @@
       points: [
         'Any woman of reproductive age with abdominal pain or collapse needs a pregnancy test.',
         'Haemodynamically unstable ectopic: resuscitate with blood and go straight to theatre — do not wait for formal imaging.',
-        'Give anti-D immunoglobulin to RhD-negative women having surgical management (NICE NG126).',
+        'Anti-D has changed (NICE NG126, June 2026): do not offer it for an ectopic pregnancy up to and including 11+6 weeks, even with surgery. At 12+0 to 12+6 weeks, offer RhD-negative women at least 250 IU.',
       ],
-      refs: ['NICE NG126: Ectopic pregnancy and miscarriage (2019, updated 2023)', 'RCOG Green-top Guideline 21: Diagnosis and management of ectopic pregnancy (2016)', 'HSE / RCPI Institute of Obstetricians & Gynaecologists: Ectopic pregnancy guideline (Ireland)'],
+      refs: ['NICE NG126: Ectopic pregnancy and miscarriage (2019, updated June 2026)', 'RCOG Green-top Guideline 21: Diagnosis and management of ectopic pregnancy (2016)', 'HSE / RCPI Institute of Obstetricians & Gynaecologists: Ectopic pregnancy guideline (Ireland)'],
     },
   });
 

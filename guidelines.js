@@ -6,14 +6,14 @@
   const MAIN = {
     'icu-vent-tension': ['BTS Pleural'],
     'em-toxic-shock': ['NICE NG253'],
-    'em-crohns-sepsis': ['Society for Endocrinology', 'NICE NG253'],
+    'em-crohns-sepsis': ['NICE NG243', 'NICE NG253'],
     'em-dissection': ['ESC 2024'],
     'em-htn-emergency': ['ESC/ESH 2023'],
     'em-major-burns': ['British Burn Association'],
     'em-facial-trauma': ['Difficult Airway Society 2025', 'NICE NG39'],
     'em-open-ptx': ['NICE NG39', 'American College of Surgeons'],
     'em-trauma-pregnancy': ['Faculty of Pre-Hospital Care', 'NICE NG39'],
-    'em-blunt-aortic': ['ESC 2014'],
+    'em-blunt-aortic': ['ESC 2024'],
     'em-cord-injury': ['NICE NG41'],
     'an-ga-tiva': ['Association of Anaesthetists & SIVA', 'Royal College of Anaesthetists'],
   };

@@ -112,7 +112,7 @@
       { text: 'Impulse control: β-blocker first, then a vasodilator if needed', check: (e) => !!e.flags.impulse },
       { text: 'Urgent referral for endovascular repair', check: (e) => !!e.flags.surgAt },
     ],
-    targets: { mapMax: 100, hrMax: 100, map: 65 },
+    targets: { mapMax: (e) => (e.flags.tbi ? 100 : 80), hrMax: 100, map: 65 },
     hint: { steps: [
       { t: 'Rapid deceleration shears the aorta where the mobile arch meets the fixed descending aorta (isthmus)', kind: 'cause' },
       { t: 'The adventitia contains the tear — for now', rx: 'Everything you do protects that thin layer' },
@@ -124,12 +124,12 @@
       points: [
         'Suspect blunt thoracic aortic injury from the mechanism (rapid deceleration) and from interscapular or chest pain out of proportion to the visible injuries. Most patients who reach hospital have a contained tear at the isthmus.',
         'The chest X-ray signs (widened mediastinum, loss of the aortic knuckle, apical cap) are suggestive but neither sensitive nor specific — CT angiography is the test.',
-        'Impulse control is the holding treatment: a short-acting β-blocker (esmolol) first to bring the heart rate below about 90 and reduce dP/dt, then a vasodilator if the systolic is still above roughly 100–120 mmHg. Giving a vasodilator first causes reflex tachycardia and raises wall stress.',
+        'ESC 2024: to reduce the risk of rupture, keep the mean BP at or below 80 mmHg, unless a brain or spinal cord injury needs it higher. Impulse control is the holding treatment: a short-acting β-blocker (esmolol) first to bring the heart rate below about 90 and reduce dP/dt, then a vasodilator if the systolic is still above roughly 100–120 mmHg. Giving a vasodilator first causes reflex tachycardia and raises wall stress.',
         'Use an arterial line, treat pain and agitation (they drive the pressure), and avoid large-volume fluid in a patient who is not bleeding elsewhere.',
         'Definitive management is usually endovascular repair (TEVAR), which is often deliberately delayed until other life-threatening injuries are managed — but only with the pressure controlled.',
         'Competing targets are common: a co-existing brain injury needs a higher MAP than the aorta would like. Set the target explicitly with the neurosurgeons and vascular team rather than drifting between the two.',
       ],
-      refs: [TRAUMA, ATLS, 'ESC 2014 Guidelines on the diagnosis and treatment of aortic diseases', 'BJA Education: Blunt thoracic aortic injury (2019)'],
+      refs: [TRAUMA, ATLS, 'ESC 2024 Guidelines for peripheral arterial and aortic diseases', 'BJA Education: Blunt thoracic aortic injury (2019)'],
     },
   });
 
@@ -610,16 +610,16 @@
     ],
     actionStage: (e) => {
       const p = e.p, f = e.flags;
-      if (p.temp < 30) return `Core ${p.temp.toFixed(1)} °C: below 30 °C the heart will not restart. Limit shocks to three and withhold drugs — rewarm.`;
-      if (p.temp < 35) return `Core ${p.temp.toFixed(1)} °C: above 30 °C, so resume drugs at double the usual interval and shock again.`;
+      if (p.temp < 30) return `Core ${p.temp.toFixed(1)} °C: below 30 °C the heart will not restart. Limit shocks to three, withhold adrenaline, give one amiodarone 300 mg dose at most — rewarm.`;
+      if (p.temp < 35) return `Core ${p.temp.toFixed(1)} °C: above 30 °C, so give adrenaline every 6–10 minutes and shock again.`;
       return '';
     },
     tick(e, dt) {
       const p = e.p, f = e.flags;
       const rate = f.ecpr ? 0.034 : f.internal ? 0.0055 : f.insulated ? 0.0016 : 0.0004;
       p.temp = Math.min(37, p.temp + rate * dt);
-      if (p.temp >= 30 && !f.said30) { f.said30 = true; e.say('Core temperature is now above 30 °C — resume adrenaline (at double the usual interval) and attempt defibrillation again.', 'good'); }
-      if (p.temp >= 32 && !f.said32) { f.said32 = true; e.say('Core temperature above 32 °C — drug intervals and defibrillation can return to standard ALS.', 'info'); }
+      if (p.temp >= 30 && !f.said30) { f.said30 = true; e.say('Core temperature is now above 30 °C — give adrenaline 1 mg (then every 6–10 minutes) and attempt defibrillation again.', 'good'); }
+      if (p.temp >= 35 && !f.said35) { f.said35 = true; e.say('Core temperature above 35 °C — drug intervals and defibrillation can return to standard ALS.', 'info'); }
       if (f.ecprAt && e.t >= f.ecprAt && !f.ecpr) { f.ecpr = true; e.say('Cannulated for veno-arterial ECMO — rewarming at about 2 °C per hour with full circulatory support.', 'good'); }
     },
     rosc(e) {
@@ -646,9 +646,13 @@
         }
       }
       if (ev.type === 'drug' && ['adrenaline', 'amiodarone'].includes(ev.id)) {
-        if (p.temp < 30) { e.flags.coldErr = (e.flags.coldErr || 0) + 1; return { harm: 'Resuscitation drugs given below 30 °C (they accumulate without effect in the cold)', msg: 'Below 30 °C drugs are ineffective and accumulate to toxic levels as she rewarms — withhold them until above 30 °C, then give at double the usual interval.' }; }
-        if (p.temp < 32) return { msg: `${ev.id === 'adrenaline' ? 'Adrenaline' : 'Amiodarone'} given — between 30 and 32 °C, use double the usual dosing interval.`, kind: 'good', noHarm: true };
-        return { msg: 'Standard ALS dosing intervals now that she is above 32 °C.', kind: 'good', noHarm: true };
+        // RCUK 2025: below 30 °C withhold adrenaline; one 300 mg loading dose of amiodarone is allowed for a shockable rhythm
+        if (p.temp < 30 && ev.id === 'amiodarone' && !f.amioCold) { f.amioCold = true; return { msg: 'Amiodarone 300 mg given as a single loading dose for VF. Give no more until the core temperature is above 30 °C.', kind: 'info', noHarm: true }; }
+        if (p.temp < 30) { f.coldErr = (f.coldErr || 0) + 1; return ev.id === 'adrenaline'
+          ? { harm: 'Adrenaline given below 30 °C (it accumulates in the cold)', msg: 'Below 30 °C adrenaline accumulates and may do more harm than good. Give 1 mg once the core temperature reaches 30 °C, then every 6–10 minutes until 35 °C.' }
+          : { harm: 'Further amiodarone given below 30 °C (only one loading dose is advised)', msg: 'One 300 mg loading dose is the limit below 30 °C. Delay any more until the core temperature is above 30 °C.' }; }
+        if (p.temp < 35) return { msg: ev.id === 'adrenaline' ? 'Adrenaline given — between 30 and 35 °C, repeat every 6–10 minutes, not every 3–5.' : 'Amiodarone given now that the core temperature is above 30 °C.', kind: 'good', noHarm: true };
+        return { msg: 'Standard ALS dosing intervals now that she is above 35 °C.', kind: 'good', noHarm: true };
       }
       if (ev.type === 'action' && ev.id === 'warming') { e.flags.internal = true; return { handled: true, msg: 'Forced-air warming and a fluid warmer in use — add warmed humidified oxygen; consider extracorporeal rewarming in an arrest.', kind: 'good' }; }
     },
@@ -671,7 +675,7 @@
       { text: 'Measure core temperature with a low-reading probe', check: (e) => e.did('hy_temp') },
       { text: 'Gentle handling, kept horizontal', check: (e) => e.did('hy_handling') },
       { text: 'Remove wet clothing, dry and insulate', check: (e) => !!e.flags.insulated },
-      { text: 'Limit shocks to three and withhold drugs below 30 °C', check: (e) => (e.flags.coldErr || 0) === 0 },
+      { text: 'Below 30 °C: no more than three shocks, no adrenaline and at most one amiodarone dose', check: (e) => (e.flags.coldErr || 0) === 0 },
       { text: 'Active rewarming (warmed fluids and gases)', check: (e) => !!e.flags.internal || !!e.flags.ecpr },
       { text: 'Refer for extracorporeal rewarming (ECMO/bypass)', check: (e) => !!e.flags.ecprAt },
       { text: 'Secure the airway and ventilate', check: (e) => e.p.ventilated || !!e.flags.airway },
@@ -679,22 +683,22 @@
     targets: { map: 60, spo2: 92 },
     hint: { steps: [
       { t: 'Severe hypothermia (core 25 °C) → cold, irritable myocardium', kind: 'cause' },
-      { t: 'VF arrest; below 30 °C the heart will not respond to shocks or drugs', rx: 'Max 3 shocks, no drugs, keep CPR going' },
+      { t: 'VF arrest; below 30 °C the heart is unlikely to respond to shocks or drugs', rx: 'Max 3 shocks, no adrenaline, one amiodarone dose at most, keep CPR going' },
       { t: 'Cold also protects the brain — prolonged resuscitation is justified', rx: 'Rewarm actively' },
       { t: 'Rewarming: insulation (slow) → warm fluids and gases (faster) → ECMO (fastest)', rx: 'ECMO/bypass is the treatment of choice in arrest' },
-      { t: 'Above 30 °C: drugs at double intervals, shock again; above 32 °C: standard ALS', rx: 'ROSC' },
+      { t: '30–35 °C: adrenaline every 6–10 min, shock again; above 35 °C: standard ALS', rx: 'ROSC' },
       { t: 'Irreversible arrest (only confirmed once rewarmed)', kind: 'end' },
     ] },
     debrief: {
       points: [
         'In hypothermic cardiac arrest the cold that caused the arrest also protects the brain, so full neurological recovery is possible after very long resuscitation. "Nobody is dead until they are warm and dead", unless there are injuries incompatible with life, an avalanche burial with an obstructed airway, or a potassium that indicates death preceded the cooling.',
         'Confirm the core temperature with a low-reading oesophageal probe; tympanic and standard thermometers are unreliable at these temperatures. Fixed, dilated pupils and apparent rigor mean nothing while the patient is cold.',
-        'Below 30 °C: give no more than three shocks and withhold adrenaline and amiodarone — they are ineffective and accumulate to toxic concentrations as the patient rewarms. Between 30 and 32 °C, use double the usual drug intervals. Above 32 °C, standard ALS.',
+        'Below 30 °C: give no more than three shocks and withhold adrenaline, which accumulates in the cold and may do more harm than good. One 300 mg loading dose of amiodarone is allowed for a shockable rhythm (RCUK 2025). At 30 °C give adrenaline 1 mg, unless extracorporeal support is imminent, then repeat it every 6–10 minutes until 35 °C. Above 35 °C, use standard ALS.',
         'Handle the patient gently and keep them horizontal: rough movement can precipitate VF in a cold heart.',
         'Extracorporeal rewarming (ECMO or cardiopulmonary bypass) gives the best survival with good neurological outcome in hypothermic arrest; refer early and continue CPR, with a mechanical device if transfer is needed. Where it is not available, use warmed IV fluids, warmed humidified gases and lavage.',
         'Pulse and breathing checks may need up to a minute, supported by the monitor and ultrasound, because both can be very slow and hard to detect.',
       ],
-      refs: [R + 'Special circumstances (hypothermia)', 'ERC Guidelines 2021: Cardiac arrest in special circumstances', 'Wilderness Medical Society practice guidelines for out-of-hospital evaluation and treatment of accidental hypothermia'],
+      refs: [R + 'Special circumstances (hypothermia)', 'ERC Guidelines 2025: Special circumstances in resuscitation', 'Wilderness Medical Society practice guidelines for out-of-hospital evaluation and treatment of accidental hypothermia'],
     },
   });
 })();

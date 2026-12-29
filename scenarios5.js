@@ -244,7 +244,7 @@
         'NICE CG187: do not routinely give opiates; consider NIV in cardiogenic pulmonary oedema with severe dyspnoea and acidaemia; loop diuretic for fluid overload.',
         'Exclude ACS with an early ECG; avoid IV fluids.',
       ],
-      refs: ['NICE CG187: Acute heart failure — diagnosis and management (2014, updated 2021)', 'BTS/ICS: Guideline for ventilatory management of acute hypercapnic respiratory failure (2016)', 'ESC 2021 Heart failure guidelines (endorsed by the British Society for Heart Failure)'],
+      refs: ['NICE CG187: Acute heart failure — diagnosis and management (2014, updated 2021)', 'BTS/ICS: Guideline for ventilatory management of acute hypercapnic respiratory failure (2016)', 'ESC 2026 Guidelines for the management of heart failure — acute pulmonary oedema'],
     },
   });
 
@@ -565,7 +565,7 @@
         'Take peripheral and line cultures; assess with NEWS2/MASCC; involve acute oncology.',
         'Standard septic shock resuscitation applies (NICE NG253; HSE NCG 26 in Ireland).',
       ],
-      refs: ['NICE CG151: Neutropenic sepsis — prevention and management in people with cancer (2012)', 'NICE NG253: Suspected sepsis in people aged 16 or over (2025)', 'HSE National Clinical Guideline No. 26: Sepsis Management for Adults (2021)'],
+      refs: ['NICE CG151: Neutropenic sepsis — prevention and management in people with cancer (2012)', 'NICE NG253: Suspected sepsis in people aged 16 or over (2025, updated September 2026)', 'HSE National Clinical Guideline No. 26: Sepsis Management for Adults, version 2 (2025)'],
     },
   });
 
@@ -609,7 +609,7 @@
         'Steroids and immunosuppression mask peritonism — maintain a low threshold for CT.',
         'Sepsis needs source control: NCEPOD/NELA standards — antibiotics within 1 h and surgery within the timeframe set by urgency.',
       ],
-      refs: ['Society for Endocrinology: Adrenal crisis emergency guidance (2020/2023)', 'NHS England National Patient Safety Alert: Steroid Emergency Card (2020)', 'NICE NG253: Suspected sepsis in people aged 16 or over (2025)', 'National Emergency Laparotomy Audit (NELA) standards'],
+      refs: ['NICE NG243: Adrenal insufficiency — identification and management (2024)', 'Society for Endocrinology: Adrenal crisis emergency guidance (2020/2023)', 'NHS England National Patient Safety Alert: Steroid Emergency Card (2020)', 'NICE NG253: Suspected sepsis in people aged 16 or over (2025, updated September 2026)', 'National Emergency Laparotomy Audit (NELA) standards'],
     },
   });
 
@@ -652,7 +652,7 @@
         'Remove the source; give broad-spectrum antibiotics plus clindamycin to switch off toxin production; consider IVIG for severe streptococcal/staphylococcal TSS.',
         'Report and notify UKHSA for invasive group A streptococcal disease.',
       ],
-      refs: ['UKHSA: Guidelines for the public health management of invasive group A streptococcal infections (2023)', 'NICE NG253: Suspected sepsis in people aged 16 or over (2025)'],
+      refs: ['UKHSA: Guidelines for the public health management of invasive group A streptococcal infections (2023)', 'NICE NG253: Suspected sepsis in people aged 16 or over (2025, updated September 2026)'],
     },
   });
 
@@ -838,7 +838,7 @@
         'Thrombectomy for proximal anterior circulation occlusion — within 6 h (or up to 24 h with favourable imaging) — CTA should be done with the first CT.',
         'Aim for door-to-needle < 60 min (SSNAP standard).',
       ],
-      refs: ['NICE NG128: Stroke and TIA in over 16s — diagnosis and initial management (2019, updated 2022)', 'National Clinical Guideline for Stroke for the UK and Ireland (ICSWP, 2023)'],
+      refs: ['NICE NG128: Stroke and TIA in over 16s — diagnosis and initial management (2019, updated 2022, amended 2025)', 'National Clinical Guideline for Stroke for the UK and Ireland (ICSWP, 2023)'],
     },
   });
 })();

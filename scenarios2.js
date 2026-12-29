@@ -103,7 +103,7 @@
       steps: [
         { t: 'Primary adrenal failure + intercurrent illness + missed steroid doses', kind: 'cause', rx: 'Hydrocortisone 100 mg IV/IM' },
         { t: 'Cortisol deficiency → ↓ vascular responsiveness to catecholamines (↓ α-receptor expression)', rx: 'Steroid restores pressor response' },
-        { t: 'Aldosterone deficiency → Na⁺ & water loss, K⁺ retention → hypovolaemia', rx: '0.9% saline / crystalloid 1 L, then more' },
+        { t: 'Aldosterone deficiency → Na⁺ & water loss, K⁺ retention → hypovolaemia', rx: '0.9% saline 1 L over 30 min, then more' },
         { t: 'Impaired gluconeogenesis → hypoglycaemia', rx: 'IV glucose' },
         { t: 'Refractory distributive + hypovolaemic shock', kind: 'end' },
       ],
@@ -111,11 +111,11 @@
     debrief: {
       points: [
         'Suspected adrenal crisis: hydrocortisone 100 mg IV/IM immediately — never wait for cortisol results.',
-        'Then 200 mg/24 h (infusion or 50 mg QDS), plus 1 L crystalloid over the first hour.',
+        'Then 200 mg/24 h (infusion or 50 mg QDS), plus 1 L 0.9% sodium chloride over 30 minutes (NICE NG243), then more guided by haemodynamics and electrolytes.',
         'Vasopressors are often ineffective until steroid is given.',
         'Check glucose, sodium and potassium; identify and treat the precipitant.',
       ],
-      refs: ['Society for Endocrinology: Emergency guidance — Acute adrenal insufficiency (adrenal crisis) in adult patients (2020/2023)', 'NHS England National Patient Safety Alert: Steroid Emergency Card (2020)'],
+      refs: ['NICE NG243: Adrenal insufficiency — identification and management (2024)', 'Society for Endocrinology: Emergency guidance — Acute adrenal insufficiency (adrenal crisis) in adult patients (2020/2023)', 'NHS England National Patient Safety Alert: Steroid Emergency Card (2020)'],
     },
   });
 
@@ -178,7 +178,7 @@
         'Echo to look for septic cardiomyopathy — add an inotrope (dobutamine) or switch to adrenaline if CO is low.',
         'Stop fluids when no longer fluid responsive; positive balance worsens ARDS. SSC 2026 recommends active fluid removal once the shock has resolved.',
       ],
-      refs: ['Surviving Sepsis Campaign: International guidelines for management of sepsis and septic shock 2026 (co-sponsored by ESICM; endorsed by the ICS/FICM)', 'HSE National Clinical Guideline No. 26: Sepsis Management for Adults (2021)', 'VANISH trial (JAMA 2016, UK)', 'FICM/ICS: Guidelines on the management of ARDS (2018)', 'AoA QRH 3-14: Sepsis'],
+      refs: ['Surviving Sepsis Campaign: International guidelines for management of sepsis and septic shock 2026 (co-sponsored by ESICM; endorsed by the ICS/FICM)', 'HSE National Clinical Guideline No. 26: Sepsis Management for Adults, version 2 (2025)', 'VANISH trial (JAMA 2016, UK)', 'FICM/ICS: Guidelines on the management of ARDS (2018)', 'AoA QRH 3-14: Sepsis'],
     },
   });
 
@@ -248,7 +248,7 @@
         'In ventilated patients, finger thoracostomy is fast and reliable; follow with a chest drain.',
         'New high airway pressures + hypotension after a central line or with high PEEP = tension until proven otherwise.',
       ],
-      refs: ['ICS / FICM: Guidelines for the Provision of Intensive Care Services', 'BTS Pleural Disease Guideline 2023', 'DAS/ICS guidelines for tracheal intubation in critically ill adults (2018)'],
+      refs: ['ICS / FICM: Guidelines for the Provision of Intensive Care Services, version 3 (2026)', 'BTS Pleural Disease Guideline 2023', 'DAS/ICS guidelines for tracheal intubation in critically ill adults (2018)'],
     },
   });
 
@@ -433,12 +433,12 @@
     },
     debrief: {
       points: [
-        'AAGBI LAST: stop injecting, call for help, airway & 100% O₂, control seizures (benzodiazepine/propofol/thiopental), Intralipid 20%.',
+        'AoA QRH 3-10 (2023; the 2010 AAGBI guideline has been withdrawn): stop injecting, call for help, airway & 100% O₂, control seizures (benzodiazepine/propofol/thiopental), Intralipid 20%.',
         'Lipid: 1.5 mL/kg over 1 min, then 15 mL/kg/h; up to 2 further boluses 5 min apart; double infusion rate if unstable. Max 12 mL/kg.',
         'In arrest: CPR with modified ALS (adrenaline ≤ 1 mcg/kg), avoid vasopressin, CCBs, β-blockers, lidocaine. Recovery may take > 1 h — consider ECMO.',
         'Prevention: ultrasound guidance, test doses, aspiration, maximum dose awareness (bupivacaine 2 mg/kg).',
       ],
-      refs: ['AoA QRH 3-10: Local anaesthetic toxicity', 'AAGBI Safety Guideline: Management of severe local anaesthetic toxicity (2010)', 'Resuscitation Council UK 2025 Guidelines: Special circumstances — toxic agents'],
+      refs: ['AoA QRH 3-10: Local anaesthetic toxicity (v2, June 2023; replaces the withdrawn 2010 AAGBI guideline)', 'Resuscitation Council UK 2025 Guidelines: Special circumstances — toxic agents'],
     },
   });
 

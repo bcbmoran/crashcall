@@ -798,7 +798,8 @@
       if (tg.spo2Max != null) out.push({ k: `SpO₂ ≤ ${tg.spo2Max}%`, ok: p.spo2 <= tg.spo2Max });
       if (tg.etco2Min != null) out.push({ k: `EtCO₂ ≥ ${tg.etco2Min} kPa`, ok: p.etco2 / 7.5 >= tg.etco2Min });
       if (tg.gluMin != null) out.push({ k: `Glucose ≥ ${tg.gluMin}`, ok: p.glucose >= tg.gluMin });
-      if (tg.mapMax != null) out.push({ k: `MAP ≤ ${tg.mapMax}`, ok: p.map <= tg.mapMax });
+      const mapMax = typeof tg.mapMax === 'function' ? tg.mapMax(this) : tg.mapMax;
+      if (mapMax != null) out.push({ k: `MAP ≤ ${mapMax}`, ok: p.map <= mapMax });
       if (tg.spo2 != null) out.push({ k: `SpO₂ ≥ ${tg.spo2}%`, ok: p.spo2 >= tg.spo2 });
       if (tg.hrMax != null) out.push({ k: `HR ≤ ${tg.hrMax}`, ok: p.hr <= tg.hrMax });
       if (tg.hrMin != null) out.push({ k: `HR ≥ ${tg.hrMin}`, ok: p.hr >= tg.hrMin });

@@ -231,13 +231,14 @@
     debrief: {
       points: [
         'TIVA is the technique of choice for patients at high risk of PONV, and avoids the greenhouse gases of volatile agents.',
+        'Ondansetron plus dexamethasone is the minimum here. With three or more PONV risk factors, the Fifth Consensus Guidelines recommend three to four preventive drugs, so consider adding one from another class.',
         'With TIVA there is no end-tidal agent to tell you the drug is reaching the brain: use a dedicated, visible cannula with an anti-reflux valve and processed-EEG monitoring, especially with a muscle relaxant (NAP5, AoA/SIVA TIVA guidelines).',
         'Schnider targets the effect site (Ce) — the pump overshoots the plasma to get there faster; Marsh targets plasma (Cp) and the brain lags behind.',
         'Remifentanil is metabolised by plasma esterases (context-insensitive half-time ~ 3–4 min): when it stops, the analgesia stops — plan a longer-acting opioid in advance.',
         'Remifentanil commonly causes bradycardia and hypotension; glycopyrronium or a reduction in the target usually corrects it.',
         'A pump occlusion alarm or a swollen cannula site during TIVA is an awareness emergency: re-site the cannula, and if that is not immediate bridge with a volatile.',
       ],
-      refs: REFS.concat(['Association of Anaesthetists & SIVA: Guidelines for the safe practice of total intravenous anaesthesia (TIVA) (2018)', 'Fourth consensus guidelines for the management of PONV (Gan et al., 2020)']),
+      refs: REFS.concat(['Association of Anaesthetists & SIVA: Guidelines for the safe practice of total intravenous anaesthesia (TIVA) (2018)', 'Fifth consensus guidelines for the management of PONV (Gan et al., Anesth Analg 2026)']),
     },
   }));
 

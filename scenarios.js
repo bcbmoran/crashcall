@@ -117,7 +117,7 @@
         'Start noradrenaline early if hypotension persists — peripheral administration is acceptable short-term. SSC 2026: target MAP about 65 mmHg managed as a range (±5); 60–65 mmHg is suggested in adults aged 65 and over.',
         'Source control matters: an obstructed infected kidney needs urgent decompression (nephrostomy / stent).',
       ],
-      refs: ['NICE NG253: Suspected sepsis in people aged 16 or over — recognition, assessment and early management (2025)', 'HSE National Clinical Guideline No. 26: Sepsis Management for Adults (including maternity) (2021)', 'RCEM: Sepsis best practice guideline', 'Surviving Sepsis Campaign: International guidelines for management of sepsis and septic shock 2026 (co-sponsored by ESICM; endorsed by the ICS/FICM)', 'AoA QRH 3-14: Sepsis'],
+      refs: ['NICE NG253: Suspected sepsis in people aged 16 or over — recognition, assessment and early management (2025, updated September 2026)', 'HSE National Clinical Guideline No. 26: Sepsis Management for Adults (including maternity), version 2 (2025)', 'RCEM: Sepsis best practice guideline', 'Surviving Sepsis Campaign: International guidelines for management of sepsis and septic shock 2026 (co-sponsored by ESICM; endorsed by the ICS/FICM)', 'AoA QRH 3-14: Sepsis'],
     },
   });
 
@@ -483,10 +483,10 @@
       points: [
         'Cardiogenic shock complicating STEMI: emergency revascularisation (PCI) is the treatment that improves survival.',
         'The patient is "cold and wet" — fluids worsen pulmonary oedema. Small boluses only if clearly under-filled (e.g. RV infarct).',
-        'Noradrenaline is preferred to maintain MAP; add an inotrope (dobutamine) for low output. Consider mechanical support (Impella/IABP) in specialist centres.',
+        'Noradrenaline is preferred to maintain MAP; add an inotrope (dobutamine) for low output. ESC 2026: do not use a balloon pump (IABP) or other mechanical support routinely in cardiogenic shock. A specialist Shock Team may choose a microaxial flow pump (Impella) for selected STEMI patients with no risk of hypoxic brain injury.',
         'Avoid nitrates and β-blockers in hypotension.',
       ],
-      refs: ['NICE NG185: Acute coronary syndromes (2020)', 'ESC 2023 Guidelines for the management of acute coronary syndromes (adopted by the British Cardiovascular Society)', 'NICE CG187: Acute heart failure (2014, updated 2021)', 'ESC 2021 Heart failure guidelines and 2023 focused update — cardiogenic shock', 'AoA QRH 3-12: Massive myocardial ischaemia'],
+      refs: ['NICE NG185: Acute coronary syndromes (2020)', 'ESC 2023 Guidelines for the management of acute coronary syndromes (adopted by the British Cardiovascular Society)', 'NICE CG187: Acute heart failure (2014, updated 2021)', 'ESC 2026 Guidelines for the management of heart failure — cardiogenic shock', 'AoA QRH 3-12: Massive myocardial ischaemia'],
     },
   });
 
@@ -551,12 +551,12 @@
     debrief: {
       points: [
         'Suspected variceal bleeding: terlipressin and prophylactic antibiotics at presentation (NICE CG141).',
-        'Restrictive transfusion (Hb threshold 70, target 70–80 g/L) — over-transfusion raises portal pressure.',
-        'Endoscopy immediately after resuscitation in unstable patients (within 24 h for all). Band ligation for oesophageal varices.',
-        'If uncontrolled: balloon tamponade (Sengstaken–Blakemore) as a bridge to TIPSS.',
-        'Do not routinely correct INR with FFP unless actively bleeding with significant coagulopathy.',
+        'Restrictive transfusion (aim for Hb about 70 g/L, or 70–80; higher if comorbidities need it) — over-transfusion raises portal pressure.',
+        'Endoscopy immediately after resuscitation in unstable patients. BSG 2026: within 12 h, or up to 24 h if haemodynamically stable. Intubate first if unstable, actively vomiting blood or likely to have a stomach full of blood. Band ligation for oesophageal varices.',
+        'If uncontrolled: balloon tamponade (Sengstaken–Blakemore) or a covered oesophageal stent as a bridge to TIPSS.',
+        'Do not give FFP or platelets just to reach an INR or platelet target (BSG 2026): FFP may cause harm. Stop PPIs once a variceal bleed is confirmed, unless there is another reason for them.',
       ],
-      refs: ['NICE CG141: Acute upper gastrointestinal bleeding in over 16s (2012, updated 2016)', 'British Society of Gastroenterology: UK guidelines on the management of variceal haemorrhage in cirrhotic patients (2015)', 'BSG: Acute upper GI bleeding care bundle (2019)'],
+      refs: ['NICE CG141: Acute upper gastrointestinal bleeding in over 16s (2012, updated 2016)', 'British Society of Gastroenterology: Position statement on portal hypertension and varices in cirrhosis (2026; interim guidance while the 2015 guideline is rewritten)', 'BSG: Acute upper GI bleeding care bundle (2019)'],
     },
   });
 
