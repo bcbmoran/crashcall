@@ -263,6 +263,7 @@
   function attach(mon) {
     if (mon.kind === 'gas') return;
     if (A.mon !== mon) {
+      document.querySelectorAll('.cc-alarm').forEach((b) => b.remove()); // bars from the previous case: nothing updates them any more
       A.mon = mon; A.eng = mon.eng; A.dev = { mon: newDev(), vent: newDev() };
       mon.eng.alarmSilences = mon.eng.alarmSilences || [];
       // sound on by default the first time (the 🔊/🔇 button still remembers the user's choice)
