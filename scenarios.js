@@ -104,7 +104,7 @@
         { t: 'Gram-negative infection in an obstructed left kidney', kind: 'cause', rx: 'Antibiotics within 1 h + source control (nephrostomy)' },
         { t: 'Pathogen molecules (LPS) → cytokine cascade (TNF-α, IL-1, IL-6) and inducible nitric oxide' },
         { t: 'Arteriolar vasodilatation → ↓ SVR and venodilatation → blood pools', rx: 'Noradrenaline if MAP < 65 after fluid' },
-        { t: 'Endothelial injury → capillary leak → ↓ effective circulating volume', rx: 'Crystalloid 250–500 mL boluses, reassess each' },
+        { t: 'Endothelial injury → capillary leak → ↓ effective circulating volume', rx: 'Crystalloid 250 mL boluses, reassess each' },
         { t: 'Compensation: ↑HR and ↑CO — warm, bounding "hyperdynamic" shock' },
         { t: 'Microcirculatory failure + ↓DO₂ → anaerobic metabolism → lactate ↑', kind: 'end' },
       ],
@@ -112,12 +112,12 @@
     debrief: {
       points: [
         'Septic shock = sepsis + vasopressor requirement to keep MAP ≥ 65 mmHg and lactate > 2 mmol/L despite adequate fluid.',
-        'Give broad-spectrum antibiotics within 1 hour of recognising high-risk sepsis/septic shock (NICE NG51, SSC 2026); de-escalate once cultures are back.',
+        'Give broad-spectrum antibiotics within 1 hour of recognising high-risk sepsis/septic shock (NICE NG253, SSC 2026); de-escalate once cultures are back.',
         'Fluids: balanced crystalloid boluses with frequent reassessment (SSC 2026 still suggests at least 30 mL/kg in the first 3 h; crystalloid alone rather than adding albumin). Use dynamic measures (PLR, IVC) to guide further fluid, and remove excess fluid once resuscitated.',
         'Start noradrenaline early if hypotension persists — peripheral administration is acceptable short-term. SSC 2026: target MAP about 65 mmHg managed as a range (±5); 60–65 mmHg is suggested in adults aged 65 and over.',
         'Source control matters: an obstructed infected kidney needs urgent decompression (nephrostomy / stent).',
       ],
-      refs: ['NICE NG51: Suspected sepsis — recognition, diagnosis and early management (2024 update)', 'HSE National Clinical Guideline No. 26: Sepsis Management for Adults (including maternity) (2021)', 'RCEM: Sepsis best practice guideline', 'Surviving Sepsis Campaign: International guidelines for management of sepsis and septic shock 2026 (co-sponsored by ESICM; endorsed by the ICS/FICM)', 'AoA QRH 3-14: Sepsis'],
+      refs: ['NICE NG253: Suspected sepsis in people aged 16 or over — recognition, assessment and early management (2025)', 'HSE National Clinical Guideline No. 26: Sepsis Management for Adults (including maternity) (2021)', 'RCEM: Sepsis best practice guideline', 'Surviving Sepsis Campaign: International guidelines for management of sepsis and septic shock 2026 (co-sponsored by ESICM; endorsed by the ICS/FICM)', 'AoA QRH 3-14: Sepsis'],
     },
   });
 

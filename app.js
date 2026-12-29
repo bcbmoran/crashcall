@@ -155,6 +155,9 @@
     $('#briefField').textContent = FIELD[scn.field] + (state.blind ? '' : scn.shock ? ' · ' + scn.shock : scn.category ? ' · ' + scn.category : '');
     $('#briefField').className = 'tag ' + scn.field;
     $('#briefTitle').textContent = state.blind ? 'Unknown case' : scn.title; $('#briefStem').textContent = ((scn.stemFor && scn.stemFor(eng.level)) || scn.stem) + (scn.tutorial ? '' : `\n\nGrade: ${eng.L.name} — ${eng.L.blurb}`);
+    // Optional: which guideline the case tests (not in blind mode, where the case is meant to be unknown, or in tutorials)
+    const bg = $('#briefGuide'), bgHTML = state.blind || scn.tutorial || !S.Guidelines ? '' : S.Guidelines.briefHTML(scn);
+    if (bg) { bg.innerHTML = bgHTML; bg.hidden = !bgHTML; }
     const bm = $('#briefMode');
     if (bm) {
       bm.hidden = !scn.ga;
@@ -887,7 +890,7 @@
       ${e.harms.length ? `<h3>Potential harm</h3><ul>${e.harms.map((h) => { const fx = (e.harmFx || []).find((x) => x.harm === h); return `<li class="harm">${esc(h)}${fx ? `<br><span class="muted small">Effect on the patient: ${esc(fx.fx)}</span>` : ''}</li>`; }).join('')}</ul>` : ''}
       ${imgRes.length ? `<h3>Investigation reports</h3><div class="db-res">${imgRes.map((r, i) => `<details data-dbres="${i}"><summary>${esc(r.name)} · ${r.at}</summary><div class="db-res-host"></div></details>`).join('')}</div>` : ''}
       <h3>Learning points</h3><ul>${(s.debrief.points || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
-      <h3>Guidelines &amp; further reading</h3><ul>${(s.debrief.refs || []).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+      ${S.Guidelines.debriefHTML(s)}
       <details><summary>Timeline (${log.length} events)</summary><ol class="log">${log.map((x) => `<li class="${x.kind}"><span class="t">${Math.floor(x.t / 60)}:${String(Math.floor(x.t % 60)).padStart(2, '0')}</span><span>${esc(x.text)}</span></li>`).join('')}</ol><p class="muted small">Timeline shows simulator time.</p></details>
       ${S.Feedback && !s.tutorial ? `<details class="fb-box" id="fbBox"><summary>💬 Feedback on this scenario (optional)</summary>
         <p class="muted small">Tell me what to improve — realism, clinical accuracy, difficulty or anything that didn’t work. ${S.Progress && S.Progress.user ? 'Sent with your account name so I can follow up if needed.' : 'Sent anonymously.'} Please don’t include any patient information.</p>

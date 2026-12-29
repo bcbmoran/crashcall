@@ -287,7 +287,7 @@
     rbc: { vol: 1 }, ffp: { vol: 1 }, plt: { vol: 1 }, cryo: { vol: 0.5 },
   };
   S.FLUID_INFO = {
-    balanced: 'Balanced crystalloid (Hartmann\'s / Plasma-Lyte 148): first choice for resuscitation (NICE CG174: 500 mL over less than 15 min in adults, then reassess). Children: 10 mL/kg over 5–10 min, reassess (APLS / NICE NG51).',
+    balanced: 'Balanced crystalloid (Hartmann\'s / Plasma-Lyte 148): first choice for resuscitation (NICE CG174: 500 mL over less than 15 min in adults, then reassess; suspected sepsis: 250 mL boluses, NICE NG253). Children: 10 mL/kg over 5–10 min, reassess (APLS / NICE NG254).',
     saline: '0.9% sodium chloride: isotonic, but its high chloride causes hyperchloraemic metabolic acidosis in large volumes. Fine for smaller volumes or as a drug diluent; prefer balanced solutions for large volumes.',
     salglu: '0.9% sodium chloride with 5% glucose: isotonic maintenance fluid with glucose (e.g. children, NICE NG29). Not a resuscitation fluid; run over hours.',
     glucose5: '5% glucose: effectively free water once the glucose is metabolised. Almost no intravascular expansion. Used for maintenance water and drug infusions, not resuscitation; large volumes cause hyponatraemia.',

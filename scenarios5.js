@@ -563,9 +563,9 @@
       points: [
         'NICE CG151: treat suspected neutropenic sepsis as an emergency — piperacillin–tazobactam within 1 hour of arrival, without waiting for the FBC.',
         'Take peripheral and line cultures; assess with NEWS2/MASCC; involve acute oncology.',
-        'Standard septic shock resuscitation applies (NICE NG51; HSE NCG 26 in Ireland).',
+        'Standard septic shock resuscitation applies (NICE NG253; HSE NCG 26 in Ireland).',
       ],
-      refs: ['NICE CG151: Neutropenic sepsis — prevention and management in people with cancer (2012)', 'NICE NG51: Suspected sepsis (2024)', 'HSE National Clinical Guideline No. 26: Sepsis Management for Adults (2021)'],
+      refs: ['NICE CG151: Neutropenic sepsis — prevention and management in people with cancer (2012)', 'NICE NG253: Suspected sepsis in people aged 16 or over (2025)', 'HSE National Clinical Guideline No. 26: Sepsis Management for Adults (2021)'],
     },
   });
 
@@ -609,7 +609,7 @@
         'Steroids and immunosuppression mask peritonism — maintain a low threshold for CT.',
         'Sepsis needs source control: NCEPOD/NELA standards — antibiotics within 1 h and surgery within the timeframe set by urgency.',
       ],
-      refs: ['Society for Endocrinology: Adrenal crisis emergency guidance (2020/2023)', 'NHS England National Patient Safety Alert: Steroid Emergency Card (2020)', 'NICE NG51: Suspected sepsis (2024)', 'National Emergency Laparotomy Audit (NELA) standards'],
+      refs: ['Society for Endocrinology: Adrenal crisis emergency guidance (2020/2023)', 'NHS England National Patient Safety Alert: Steroid Emergency Card (2020)', 'NICE NG253: Suspected sepsis in people aged 16 or over (2025)', 'National Emergency Laparotomy Audit (NELA) standards'],
     },
   });
 
@@ -652,7 +652,7 @@
         'Remove the source; give broad-spectrum antibiotics plus clindamycin to switch off toxin production; consider IVIG for severe streptococcal/staphylococcal TSS.',
         'Report and notify UKHSA for invasive group A streptococcal disease.',
       ],
-      refs: ['UKHSA: Guidelines for the public health management of invasive group A streptococcal infections (2023)', 'NICE NG51: Suspected sepsis (2024)'],
+      refs: ['UKHSA: Guidelines for the public health management of invasive group A streptococcal infections (2023)', 'NICE NG253: Suspected sepsis in people aged 16 or over (2025)'],
     },
   });
 

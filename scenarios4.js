@@ -42,7 +42,7 @@
     onEvent(e, ev) {
       if (ev.type === 'drug' && ev.id === 'glucose') { e.p.glucose = Math.min(8, e.p.glucose + perKg(e, 'glucose') * 2.2); return { msg: `Glucose now ${e.p.glucose.toFixed(1)} mmol/L.`, kind: 'good' }; }
       if (ev.type === 'fluid' && mlkg(e) > 60 && !any(e, 'adrenaline', 'noradrenaline')) return { harm: 'More than 60 mL/kg fluid without starting an inotrope/vasopressor (fluid overload)' };
-      if (ev.type === 'fluid' && ev.id === 'cryst20') return { msg: '20 mL/kg given. NICE NG51/APLS: give 10 mL/kg boluses and reassess after each (crackles, hepatomegaly).', kind: 'warn' };
+      if (ev.type === 'fluid' && ev.id === 'cryst20') return { msg: '20 mL/kg given. NICE NG254/APLS: give 10 mL/kg boluses and reassess after each (crackles, hepatomegaly).', kind: 'warn' };
     },
     exam: (e) => ({
       A: 'Patent, grunting.', B: resp(e) + ' Mild recession, clear chest.',
@@ -72,11 +72,11 @@
     debrief: {
       points: [
         'Recognise shock by tachycardia, prolonged CRT, mottling and altered conscious level — hypotension is a pre-terminal sign in children.',
-        'NICE NG51 / APLS: give 10 mL/kg crystalloid boluses, reassess after each; by 40–60 mL/kg start inotropes (adrenaline peripherally is acceptable) and involve PICU/retrieval early.',
+        'NICE NG254 / APLS: give 10 mL/kg crystalloid boluses, reassess after each; by 40–60 mL/kg start inotropes (adrenaline peripherally is acceptable) and involve PICU/retrieval early.',
         'Give IV/IO antibiotics within 1 hour (ceftriaxone 80 mg/kg); check and treat glucose (2 mL/kg 10% glucose).',
         'SSC children 2026: where intensive care is available, up to 40–60 mL/kg in the first hour (ideal body weight), balanced crystalloid, reassessing for overload; start vasoactives peripherally rather than waiting for central access; antibiotics within 1 h in septic shock (within 3 h after rapid assessment if sepsis without shock). Sepsis is now defined by the Phoenix criteria (organ dysfunction).',
       ],
-      refs: ['NICE NG51: Suspected sepsis — recognition, diagnosis and early management (2024 update)', 'APLS: Advanced Paediatric Life Support, 7th edn (ALSG, 2023)', 'HSE National Clinical Programme for Paediatrics: Paediatric sepsis pathway and Paediatric Sepsis Form (Ireland)', 'Surviving Sepsis Campaign International Guidelines for the management of sepsis and septic shock in children (2026), co-sponsored by ESICM'],
+      refs: ['NICE NG254: Suspected sepsis in under 16s — recognition, diagnosis and early management (2025)', 'APLS: Advanced Paediatric Life Support, 7th edn (ALSG, 2023)', 'HSE National Clinical Programme for Paediatrics: Paediatric sepsis pathway and Paediatric Sepsis Form (Ireland)', 'Surviving Sepsis Campaign International Guidelines for the management of sepsis and septic shock in children (2026), co-sponsored by ESICM'],
     },
   });
 
