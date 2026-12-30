@@ -374,7 +374,7 @@
     // Escalation & definitive care
     { id: 'call_help', name: 'Call for senior help / declare emergency', grp: 'Escalation & definitive' },
     { id: 'mhp', name: 'Activate major haemorrhage protocol', grp: 'Escalation & definitive' },
-    { id: 'theatre', name: 'Definitive haemorrhage control (theatre / IR)', grp: 'Escalation & definitive' },
+    { id: 'theatre', name: 'Fast bleep the surgeons (theatre / IR)', grp: 'Escalation & definitive' },
     { id: 'endoscopy', name: 'Emergency endoscopy', grp: 'Escalation & definitive' },
     { id: 'cath_lab', name: 'Emergency PCI (cath lab)', grp: 'Escalation & definitive' },
     { id: 'icu_referral', name: 'Refer to critical care', grp: 'Escalation & definitive' },

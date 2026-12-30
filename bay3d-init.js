@@ -3,7 +3,7 @@
    Wraps whichever S.PatientView was defined before this file, so the flat drawing stays as the fallback. */
 (function () {
   'use strict';
-  const S = window.Sim, Flat = S.PatientView, V = '?v=20261230f', K = 'resussim.bay3d', KQ = 'resussim.bay3dQ';
+  const S = window.Sim, Flat = S.PatientView, V = '?v=20261230g', K = 'resussim.bay3d', KQ = 'resussim.bay3dQ';
   const get = (k, d) => { try { return localStorage.getItem(k) || d; } catch (e) { return d; } }, set = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* private browsing */ } };
   let ok = null, lib = null, live = null;
   function supported() {

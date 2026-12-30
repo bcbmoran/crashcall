@@ -141,7 +141,7 @@
       if (ev.type === 'drug' && ev.id === 'txa' && !e.flags.txa) { e.flags.txa = true; p.bleed *= 0.85; }
       if (ev.type === 'action' && ev.id === 'theatre') {
         e.flags.ctrlAt = e.t + (e.flags.binder ? 50 : 80);
-        return { handled: true, msg: 'Interventional radiology accept — patient to angio suite for embolisation (continue resuscitation en route).', kind: 'good' };
+        return { handled: true, msg: 'Surgical registrar: "This is pelvic bleeding, so our plan is embolisation. Interventional radiology have accepted: straight to the angio suite, and keep resuscitating on the way."', kind: 'good' };
       }
       if (ev.type === 'fluid' && /^(crystalloid|colloid)$/.test(ev.kind) && (e.fluidIn.crystalloid + e.fluidIn.colloid) > 1000) { p.coag += 0.25; return { harm: 'Large-volume crystalloid in haemorrhagic shock — dilutional coagulopathy and acidosis' }; }
       if ((ev.type === 'inf' || ev.type === 'drug') && ['noradrenaline', 'metaraminol', 'phenylephrine', 'vasopressin'].includes(ev.id) && p.bleed > 0) return { harm: 'Vasopressor used as a substitute for blood products in haemorrhage' };
@@ -172,7 +172,7 @@
       { text: 'Major haemorrhage protocol activated', check: (e) => e.did('mhp') },
       { text: 'Tranexamic acid 1 g', check: (e) => e.did('txa') },
       { text: 'Blood products: ≥ 2 units red cells + FFP', check: (e) => e.fluidIn.rbc >= 560 && e.fluidIn.ffp >= 270 },
-      { text: 'Definitive haemorrhage control (IR / theatre)', check: (e) => e.did('theatre') },
+      { text: 'Fast bleep the surgeons for definitive haemorrhage control (IR / theatre)', check: (e) => e.did('theatre') },
       { text: 'Bleeding controlled', check: (e) => e.p.bleed === 0 },
     ],
     targets: { map: 60, spo2: 94 },

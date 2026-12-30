@@ -278,7 +278,7 @@
           case 'needle_decompression': case 'thoracostomy':
             if (p.obstruct > 0.15) { p.obstruct = 0.03; f.clog = false; if (f.seal === 'four') f.seal = 'three'; return { handled: true, msg: 'Rush of air — tension relieved. Follow with a chest drain.', kind: 'good' }; }
             break;
-          case 'theatre': f.surg = true; return { handled: true, msg: 'Thoracic surgeons accept: wound exploration, debridement and closure in theatre; VATS if the air leak or bleeding persists.', kind: 'good' };
+          case 'theatre': f.surg = true; return { handled: true, msg: 'Thoracic surgeon: "Our plan is to explore, debride and close the wound in theatre, with VATS if the air leak or bleeding persists."', kind: 'good' };
         }
       }
       if (ev.type === 'drug' && ev.id === 'antibiotics') return { msg: 'Prophylactic antibiotics (local trauma policy) for a contaminated penetrating chest wound with a drain — and check tetanus status.', kind: 'good' };
@@ -453,7 +453,7 @@
       }
       if (ev.type === 'action' && ev.id === 'theatre') {
         if (f.ctrlAt) return { handled: true, msg: 'Haemorrhage control is already under way.' };
-        f.ctrlAt = e.t + 40; f.how = 'lap'; return { handled: true, msg: 'General surgeon: trauma laparotomy now — to theatre (anaesthetist and blood with him).', kind: 'good' };
+        f.ctrlAt = e.t + 40; f.how = 'lap'; return { handled: true, msg: 'General surgeon: "Our plan is a trauma laparotomy now. Straight to theatre, with the anaesthetist and blood with him."', kind: 'good' };
       }
       if (ev.type === 'inv' && ev.id === 'ct' && p.map < 60) return { harm: 'CT with haemodynamic instability — a non-responder needs theatre' };
       if (ev.type === 'inv' && ev.id === 'pocus') f.fast = true;

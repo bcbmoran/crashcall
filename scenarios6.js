@@ -37,7 +37,7 @@
       const f = e.flags;
       if (ev.type === 'action' && ev.id === 'tbi_osmo') { f.osmo = true; return { handled: true, msg: 'Hypertonic saline given — right pupil reacting a little better.', kind: 'good' }; }
       if (ev.type === 'action' && ev.id === 'tbi_headup') { f.headUp = true; return { handled: true, msg: 'Head up 30°, collar replaced with blocks and tape (venous drainage).', kind: 'good' }; }
-      if (ev.type === 'action' && (ev.id === 'tbi_neuro' || ev.id === 'theatre')) { if (!e.did('inv_ct')) return { handled: true, msg: 'Neurosurgery: send the CT head.' }; f.evac = true; return { handled: true, msg: 'Neurosurgery: right extradural haematoma — straight to theatre for craniotomy.', kind: 'good' }; }
+      if (ev.type === 'action' && (ev.id === 'tbi_neuro' || ev.id === 'theatre')) { if (!e.did('inv_ct')) return { handled: true, msg: 'Neurosurgery: send the CT head.' }; f.evac = true; return { handled: true, msg: 'Neurosurgeon: "This is a right extradural haematoma. Our plan is straight to theatre for a craniotomy."', kind: 'good' }; }
       if (ev.type === 'vent' && ev.key === 'ventRR' && ev.value >= 22) return { msg: 'Prolonged hyperventilation causes cerebral vasoconstriction/ischaemia — only as a brief bridge for herniation.', kind: 'warn' };
     },
     exam: ex({ A: (e) => (e.p.ventilated ? 'ETT secured; C-spine protected.' : 'Snoring; jaw thrust improves it. C-spine immobilised.'), C: 'No external haemorrhage. Abdomen soft, pelvis stable.', D: (e) => `GCS ${e.p.ventilated ? 'sedated' : e.p.gcs}. Right pupil ${e.p.icp > 35 ? '7 mm fixed' : '6 mm sluggish'}, left 3 mm. Extensor posturing on the left.`, E: 'Boggy right temporal scalp haematoma.' }),
@@ -81,7 +81,7 @@
     extraActions: [{ id: 'doac_reverse', name: 'Reverse apixaban (PCC ± andexanet if locally approved)' }, { id: 'sdh_neuro', name: 'Neurosurgical referral' }],
     onEvent(e, ev) {
       if (ev.type === 'action' && ev.id === 'doac_reverse') { if (!e.did('inv_ct')) return { handled: true, msg: 'Haematology: confirm the bleed on CT, but do not delay if deteriorating.' }; e.flags.reversed = true; return { handled: true, msg: 'Prothrombin complex concentrate 50 units/kg given — anticoagulation reversed.', kind: 'good' }; }
-      if (ev.type === 'action' && (ev.id === 'sdh_neuro' || ev.id === 'theatre')) { if (!e.flags.reversed) return { handled: true, msg: 'Neurosurgery will operate once anticoagulation is reversed.' }; e.flags.neuro = true; return { handled: true, msg: 'Neurosurgery accept for burr-hole / craniotomy.', kind: 'good' }; }
+      if (ev.type === 'action' && (ev.id === 'sdh_neuro' || ev.id === 'theatre')) { if (!e.flags.reversed) return { handled: true, msg: 'Neurosurgery will operate once anticoagulation is reversed.' }; e.flags.neuro = true; return { handled: true, msg: 'Neurosurgeon: "We accept. Our plan is burr holes or a craniotomy."', kind: 'good' }; }
       if (ev.type === 'drug' && ev.id === 'txa') return { msg: 'TXA within 2 h in mild–moderate TBI (CRASH-3) — she is beyond 3 h.', kind: 'info' };
     },
     exam: ex({ C: 'Irregularly irregular.', D: (e) => `GCS ${e.p.gcs}. Left pupil ${e.p.gcs < 10 ? 'dilated' : 'normal'}. Mild right drift.`, E: 'Left frontal bruise and laceration.' }),
@@ -119,7 +119,7 @@
     tick(e, dt) { if (e.flags.ctrl) e.p.bleed = toward(e.p.bleed, 0, 0.05, dt); else if (e.flags.binder) e.p.bleed = Math.max(0.0005, e.p.bleed - 0.00002 * dt); },
     onEvent(e, ev) {
       if (ev.type === 'action' && ev.id === 'pelvic_binder') { e.flags.binder = true; return { msg: 'Pelvic binder applied at the level of the greater trochanters.', kind: 'good' }; }
-      if (ev.type === 'action' && ev.id === 'theatre') { if (!(e.did('inv_ct') || e.did('inv_pocus'))) return { handled: true, msg: 'Trauma team: where is the bleeding? Image first.' }; e.flags.ctrl = true; return { handled: true, msg: 'IR: embolisation of bleeding pelvic arteries; orthopaedics splint the femur.', kind: 'good' }; }
+      if (ev.type === 'action' && ev.id === 'theatre') { if (!(e.did('inv_ct') || e.did('inv_pocus'))) return { handled: true, msg: 'Trauma team: where is the bleeding? Image first.' }; e.flags.ctrl = true; return { handled: true, msg: 'Trauma surgeon: "Our plan is embolisation of the bleeding pelvic arteries in IR. Orthopaedics will splint the femur."', kind: 'good' }; }
       if (ev.type === 'inv' && ev.id === 'gas') e.after(6, (en) => en.say(`Lactate ${en.p.lactate.toFixed(1)} — occult shock despite a "normal" HR (β-blocked).`, 'warn'));
       return crystalHarm(e, ev);
     },
@@ -130,7 +130,7 @@
       { text: 'Pelvic binder', check: (e) => e.flags.binder },
       { text: 'Major haemorrhage protocol and blood', check: (e) => e.did('mhp') && bloodGiven(e) },
       { text: 'TXA', check: (e) => e.did('txa') },
-      { text: 'Haemorrhage control (IR)', check: (e) => e.flags.ctrl },
+      { text: 'Fast bleep the surgeons for haemorrhage control (IR)', check: (e) => e.flags.ctrl },
     ],
     targets: { map: 65 },
     hint: { steps: [
@@ -210,7 +210,7 @@
     tick(e, dt) { if (e.flags.ctrl) e.p.bleed = toward(e.p.bleed, 0, 0.05, dt); if (e.flags.drain) e.p.shunt = toward(e.p.shunt, 0.06, 0.02, dt); },
     onEvent(e, ev) {
       if (ev.type === 'action' && ev.id === 'chest_drain') { e.flags.drain = true; return { handled: true, msg: 'Left chest drain: 1,600 mL of blood immediately, still draining briskly — massive haemothorax. Thoracotomy indicated.', kind: 'warn' }; }
-      if (ev.type === 'action' && ev.id === 'theatre') { e.flags.ctrl = true; return { handled: true, msg: 'Cardiothoracic surgeon: thoracotomy — bleeding intercostal artery and lung laceration repaired.', kind: 'good' }; }
+      if (ev.type === 'action' && ev.id === 'theatre') { e.flags.ctrl = true; return { handled: true, msg: 'Cardiothoracic surgeon: "Our plan is a thoracotomy now, to repair the bleeding intercostal artery and the lung laceration."', kind: 'good' }; }
       if (ev.type === 'action' && (ev.id === 'needle_decompression' || ev.id === 'thoracostomy')) return { msg: 'Blood, not air — this is a haemothorax.', kind: 'warn' };
       return crystalHarm(e, ev);
     },
@@ -251,7 +251,7 @@
     extraActions: [{ id: 'clamshell', name: 'Resuscitative clamshell thoracotomy (ED)' }],
     onEvent(e, ev) {
       if (ev.type === 'action' && ev.id === 'clamshell') { if (e.p.map > 40) return { handled: true, msg: 'He still has output — get him to theatre for sternotomy instead.', kind: 'warn' }; e.flags.relieved = true; return { handled: true, msg: 'Clamshell thoracotomy: pericardium opened, clot evacuated, RV laceration controlled with a finger — output returns. To theatre.', kind: 'good' }; }
-      if (ev.type === 'action' && ev.id === 'theatre') { e.flags.relieved = true; return { handled: true, msg: 'Cardiothoracic surgeon: median sternotomy — 2 cm RV laceration repaired.', kind: 'good' }; }
+      if (ev.type === 'action' && ev.id === 'theatre') { e.flags.relieved = true; return { handled: true, msg: 'Cardiothoracic surgeon: "Our plan is a median sternotomy now, to release the tamponade and repair the right ventricle."', kind: 'good' }; }
       if (ev.type === 'action' && ev.id === 'pericardiocentesis') { e.p.obstruct = Math.max(0.3, e.p.obstruct - 0.15); return { handled: true, msg: 'Only 15 mL aspirated — clotted blood. Pericardiocentesis is a temporising measure at best in trauma; surgery is needed.', kind: 'warn' }; }
       return crystalHarm(e, ev, 1500);
     },
@@ -291,7 +291,7 @@
     extraActions: [{ id: 'hcg', name: 'Urine / serum hCG' }, { id: 'gynae', name: 'Gynaecology — emergency laparoscopy' }],
     onEvent(e, ev) {
       if (ev.type === 'action' && ev.id === 'hcg') { e.flags.hcg = true; return { handled: true, msg: 'Urine hCG POSITIVE.', kind: 'warn' }; }
-      if (ev.type === 'action' && (ev.id === 'gynae' || ev.id === 'theatre')) { if (!e.flags.hcg) return { handled: true, msg: 'Gynaecology: is she pregnant?' }; e.flags.ctrl = true; return { handled: true, msg: 'Emergency laparoscopy: ruptured right tubal ectopic — salpingectomy. 1.8 L haemoperitoneum.', kind: 'good' }; }
+      if (ev.type === 'action' && (ev.id === 'gynae' || ev.id === 'theatre')) { if (!e.flags.hcg) return { handled: true, msg: 'Gynaecology: is she pregnant?' }; e.flags.ctrl = true; return { handled: true, msg: 'Gynaecology registrar: "This is a ruptured ectopic until proven otherwise. Our plan is an emergency laparoscopy and salpingectomy."', kind: 'good' }; }
       return crystalHarm(e, ev);
     },
     exam: ex({ C: 'Cool, pale, CRT 4 s.', D: 'GCS 15, faint.', E: 'Distended, tender lower abdomen with guarding. Shoulder-tip pain.' }),

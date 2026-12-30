@@ -267,7 +267,7 @@
     },
     onEvent(e, ev) {
       const p = e.p;
-      if (ev.type === 'action' && ev.id === 'theatre') { e.flags.openAt = e.t + 45; return { handled: true, msg: 'Cardiac surgeon called — emergency re-sternotomy on the unit. Prepping now (≈ 45 s).', kind: 'good' }; }
+      if (ev.type === 'action' && ev.id === 'theatre') { e.flags.openAt = e.t + 45; return { handled: true, msg: 'Cardiac surgeon: "Our plan is an emergency re-sternotomy here on the unit. We\'re prepping now (≈ 45 s)."', kind: 'good' }; }
       if (ev.type === 'action' && ev.id === 'pericardiocentesis') { p.obstruct = Math.max(0.15, p.obstruct - 0.12); return { handled: true, msg: 'Only 40 mL aspirated — post-operative collections are often clotted and loculated. Small transient improvement.', kind: 'warn' }; }
       if (ev.type === 'action' && ev.id === 'call_help') return { handled: true, msg: 'Consultant intensivist and cardiac surgeon called.', kind: 'good' };
       if (ev.type === 'drug' && ev.id === 'gtn') return { harm: 'Vasodilator in tamponade' };
@@ -775,7 +775,7 @@
       if (ev.type === 'drug' && ev.id === 'carboprost') return uterotonic('carbo', 0.7);
       if (ev.type === 'drug' && ev.id === 'txa' && !e.flags.txa) { e.flags.txa = true; p.bleed *= 0.85; }
       if (ev.type === 'action' && ev.id === 'bimanual') { if (p.bleed > 0) { p.bleed *= 0.5; e.flags.biUntil = e.t + 60; } return { handled: true, msg: 'Bimanual compression — temporary control while drugs work.' }; }
-      if (ev.type === 'action' && ev.id === 'theatre') { e.flags.ctrlAt = e.t + 50; return { handled: true, msg: 'Obstetric consultant: examination under anaesthesia and Bakri balloon now.', kind: 'good' }; }
+      if (ev.type === 'action' && ev.id === 'theatre') { e.flags.ctrlAt = e.t + 50; return { handled: true, msg: 'Obstetric consultant: "Our plan is an examination under anaesthesia and a Bakri balloon now."', kind: 'good' }; }
       if (ev.type === 'fluid' && /^(crystalloid|colloid)$/.test(ev.kind) && (e.fluidIn.crystalloid + e.fluidIn.colloid) > 2000) return { harm: 'Excessive crystalloid (> 2 L) in obstetric haemorrhage — switch to blood products' };
     },
     exam: (e) => ({

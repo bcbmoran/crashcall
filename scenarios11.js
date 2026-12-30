@@ -87,7 +87,7 @@
         return { msg: 'GTN infusion added after rate control — systolic falling towards target.', kind: 'good' };
       }
       if ((ev.type === 'drug' || ev.type === 'inf') && ['esmolol', 'labetalol', 'metoprolol'].includes(ev.id) && p.map > 65) return { msg: 'β-blocker given: heart rate and dP/dt falling — this is the first step of impulse control.', kind: 'good', noHarm: true };
-      if (ev.type === 'action' && ev.id === 'theatre') { f.surgAt = e.t + 30; return { handled: true, msg: 'Transferred for repair.', kind: 'good' }; }
+      if (ev.type === 'action' && ev.id === 'theatre') { f.surgAt = e.t + 30; return { handled: true, msg: 'Vascular surgeon: "Our plan is transfer for aortic repair now."', kind: 'good' }; }
       if (ev.type === 'inv' && ev.id === 'ct') f.ct = true;
       return crystalHarm(e, ev, 500, 'More than 500 mL crystalloid in aortic injury — fluid raises the pressure across the tear');
     },
@@ -181,7 +181,7 @@
           case 'sa_tetanus': return { handled: true, msg: 'Tetanus-prone wound: booster and immunoglobulin per policy; broad-spectrum antibiotics given before laparotomy.', kind: 'good' };
           case 'theatre':
             if (f.lapAt) return { handled: true, msg: 'The theatre team is already preparing.' };
-            f.lapAt = e.t + 35; return { handled: true, msg: 'Trauma laparotomy activated: to theatre now with the anaesthetist, blood going with him.', kind: 'good' };
+            f.lapAt = e.t + 35; return { handled: true, msg: 'Trauma surgeon: "Our plan is a trauma laparotomy. To theatre now with the anaesthetist, and blood going with him."', kind: 'good' };
         }
       }
       if (ev.type === 'inv' && ev.id === 'ct') {

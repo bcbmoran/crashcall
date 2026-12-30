@@ -313,7 +313,7 @@
     tick(e, dt) { const p = e.p; if (e.flags.controlled) p.bleed = toward(p.bleed, 0, 0.05, dt); if (mlkg(e) > 20) p.coag = Math.min(1, p.coag + 0.0004 * dt); if (e.fluidIn.ffp > 0) p.coag = Math.max(0, p.coag - 0.0005 * dt); },
     onEvent(e, ev) {
       if (ev.type === 'action' && (ev.id === 'theatre' || ev.id === 'source_control')) {
-        if (e.fluidIn.rbc > 0 && (e.did('inv_ct') || e.did('inv_pocus'))) { e.flags.controlled = true; return { handled: true, msg: 'Paediatric surgeon/IR: grade IV splenic laceration with active bleeding — taken for splenic embolisation/surgery now.', kind: 'good' }; }
+        if (e.fluidIn.rbc > 0 && (e.did('inv_ct') || e.did('inv_pocus'))) { e.flags.controlled = true; return { handled: true, msg: 'Paediatric surgeon: "This is a grade IV splenic laceration with active bleeding. Our plan is splenic embolisation or surgery now."', kind: 'good' }; }
         return { handled: true, msg: 'Surgeon: where is the bleeding? Start blood and image the abdomen.' };
       }
       if (ev.type === 'fluid' && /^(crystalloid|colloid)$/.test(ev.kind) && mlkg(e) > 10) return { harm: 'More than 10 mL/kg crystalloid in haemorrhagic shock — use blood products' };

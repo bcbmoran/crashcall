@@ -292,6 +292,17 @@
     }
   }
 
+  // ---------- the second team member, at the head, squeezing the bag (facemask or supraglottic airway) ----------
+  class Bagger {
+    constructor(b) { this.b = b; this.g = new T.Group(); this.g.visible = false; b.scene.add(this.g); model(b, 'clinician').then((m) => { if (b.dead) return; const o = this.m = build(m); o.scale.setScalar(0.905); this.lean = new T.Group(); this.lean.add(o); o.position.y = 0.951 * 0.905; this.g.add(this.lean); }).catch((e) => console.warn('Team member:', e.message)); }
+    step(on) {
+      const b = this.b, bd = b.body; on = !!(on && this.m && bd); if (on !== this.on) { this.on = on; this.g.visible = on; b.g.r.shadowMap.needsUpdate = true; } if (!on) return;
+      const u = bd.U.uK.value, m = bd.mouth, sga = b.st.sga, a = 0.2, y = m.y + PY + (sga ? 0.15 : 0.125) * u, z = m.z + PZ, h = 0.806, f = 0.24; // h, f: height and reach of the hands when upright
+      this.lean.rotation.x = a; const hy = h * Math.cos(a) - f * Math.sin(a), hz = h * Math.sin(a) + f * Math.cos(a); this.g.position.set(0.1 * u, y - hy, z - hz);
+      this.m.dip.value = b.still ? 0 : 0.03 * Math.max(0, Math.sin(b.time * 2 * PI * 0.2)); // 12 breaths a minute
+    }
+  }
+
   // ---------- one of these per bay ----------
   class Fx {
     constructor(b) { this.b = b; b.fx = this; S.BayScenes.hookMirror(b.g.mirror); const id = b.scn.id, mk = PLACES[id] || (b.scn.setting === 'ward' ? ward : null); this.view = SEE[id] || null; this.place = mk ? mk(b) : null; if (BLEEDS[id]) this.bleed = new Bleed(b, BLEEDS[id]); if (b.W.preg) this.ludOk = true; if (b.room && b.room.R.visible && !b.fx.noMirror) trolley(b); }
@@ -302,7 +313,8 @@
     body() { const b = this.b, bd = b.body; if (this.clothes) { bd.U.uGown.value.set(this.clothes[0]); bd.U.uGown2.value.set(this.clothes[1]); } if (this.place && this.place.body) this.place.body(bd); if (this.bleed) this.bleed.build(); if (this.lud) this.lud.place(); }
     update() { const b = this.b; if (!b.body) return; if (b.body !== this.bd) { this.bd = b.body; this.body(); } const clad = !!(b.body.gown && b.body.gown.parent); if (this.bleed && clad !== this.clad) { this.clad = clad; this.bleed.build(); } this.dress(); const lg = b.eng.p.look && b.eng.p.look.legs; if (b.scn.id === 'em-crush' && b.eng.flags.released && !this.legs && lg) { this.legs = true; b.bodyKey = ''; } }
     lud0() { const b = this.b, e = b.eng; return !!(this.ludOk && e.p.pregnant && e.did('uterine_displacement') && !e.did('ob_lateral')); }
-    cpr() { const b = this.b; if (!this.crew && b.st && b.st.cpr && b.body && !this.bare && !(this.place && b.fx.noMirror) && b.body.U.uK.value > 0.85) this.crew = new Cpr(b); if (this.crew) this.crew.step(); }
+    cpr() { const b = this.b; if (!this.crew && b.st && b.st.cpr && b.body && !this.bare && !(this.place && b.fx.noMirror) && b.body.U.uK.value > 0.85) this.crew = new Cpr(b); if (this.crew) this.crew.step();
+      const bag = !!(b.st && (b.st.bvm || (b.st.sga && b.kind !== 'theatre')) && b.body && !(this.place && b.fx.noMirror) && b.body.U.uK.value > 0.85); if (bag && !this.bagger) this.bagger = new Bagger(b); if (this.bagger) this.bagger.step(bag); }
     step(dt) { const b = this.b; if (!b.body) return; if (b.body !== this.bd) this.update(); if (this.place && this.place.step) this.place.step(dt); if (this.bleed) this.bleed.step(dt); const on = this.lud0(); if (on && !this.lud) this.lud = new Lud(b); if (this.lud) this.lud.step(dt, on);
       const f = b.eng.flags, sz = f.seizing && !f.paralysed && !b.still; this.sz = (this.sz || 0) + ((sz ? 1 : 0) - (this.sz || 0)) * Math.min(1, dt * 3); if (this.sz > 0.01 || this.moved) { const t = b.time * 2 * PI * 3.2, a = this.sz * (0.75 + 0.25 * Math.sin(b.time * 2.1)); this.moved = this.sz > 0.01; b.P.position.set(0.0055 * a * Math.sin(t), PY + 0.004 * a * Math.abs(Math.sin(t + 0.6)), PZ + 0.004 * a * Math.sin(t * 0.98 + 1)); b.P.rotation.z = 0.007 * a * Math.sin(t + 0.4); } }
   }

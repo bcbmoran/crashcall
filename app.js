@@ -318,9 +318,12 @@
     // don't prompt a step whose moment has passed (e.g. low flows once the patient is waking up)
     const next = e.critStatus().find((c) => !c.done && !c.lost && (!c.nudgePh || !e.ga || c.nudgePh.includes(e.ga.phase)));
     state.nudgeT = t;
+    // the first prompt names the step; if it is still not done next time, the prompt also says how (the part in brackets)
+    const again = next && state.nudged === next.text; state.nudged = next ? next.text : '';
+    const plain = next ? next.nudge || (again ? next.text : next.text.replace(/\s*\(.*\)\s*$/, '')) : '';
     const who = scn.nudgeWho || 'Senior nurse';
-    if (next && scn.nudgeWho) e.say(`${who}: "Next step? ${next.text.replace(/\s*\(.*\)\s*$/, '')}."`, 'warn');
-    else if (next) e.say(`Senior nurse: "Do you want to think about this — ${next.text.replace(/\s*\(.*\)\s*$/, '').toLowerCase()}?"`, 'warn');
+    if (next && scn.nudgeWho) e.say(`${who}: "Next step? ${plain}."`, 'warn');
+    else if (next) e.say(`Senior nurse: "Do you want to think about this — ${next.nudge || again ? plain : plain.toLowerCase()}?"`, 'warn');
     else if (!e.targetsMet()) e.say(`Senior nurse: "Everything's done — what physiological targets are we still missing? ${e.targetStatus().filter((x) => !x.ok).map((x) => x.k).join(', ')}"`, 'warn');
   }
 
@@ -884,7 +887,7 @@ ${S.Menu.wrap('fluids', { cryst: { html: grp('Crystalloids', fl.filter((f) => f.
       <div id="lbBox" class="lb-box"></div>
       ${saved ? '<p class="muted small" id="saveNote"></p>' : ''}
       ${outcome === 'win' && !s.tutorial && S.Cert ? `<div class="cert-box"><b>Certificate of completion</b><p class="small muted">Download a PDF certificate for this success (for your portfolio / CPD reflection). You can re-download it any time from My progress.</p>${S.Cert.formHTML('deb')}<button class="btn primary sm" data-cert-deb>Download certificate (PDF)</button></div>` : ''}
-      <h3>Critical actions</h3><ul>${cs.map((c) => `<li class="${c.done ? 'ok' : 'miss'}">${esc(c.text)}${c.lost ? ` <span class="muted small">— missed: ${esc(c.lost)}</span>` : ''}</li>`).join('')}</ul>
+      <h3>Critical actions</h3><ul>${cs.map((c) => `<li class="${c.done ? 'ok' : 'miss'}">${esc(c.text)}${c.lost ? ` <span class="muted small">— missed: ${esc(c.lost)}</span>` : ''}${S.critWhy && S.critWhy(s, c) ? `<br><span class="muted small">${esc(S.critWhy(s, c))}</span>` : ''}</li>`).join('')}</ul>
       ${tgtHTML}
       ${bloodLossHTML(e, s)}
       ${S.Capno ? S.Capno.debriefHTML(e) : ''}

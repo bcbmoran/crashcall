@@ -256,6 +256,8 @@
       this.timers.push({ at: this.t + sec, fn, key });
     }
     say(text, kind = 'info') { this.emit({ type: 'msg', text, kind }); }
+    // the bleep goes out first; a few seconds later the surgeons arrive and announce their plan
+    surgeons(plan, kind) { this.say('Fast bleep sent: the surgeons are on their way.', 'info'); this.after(5, (e) => { if (!e.outcome) e.say(plan, kind || 'info'); }); }
     harm(text) {
       if (this.harms.includes(text)) return;
       this.harms.push(text); this.say('⚠ ' + text, 'bad');
@@ -351,7 +353,8 @@
       let r = null;
       const preRhythm = this.p.rhythm;
       if (this.scn.onEvent) r = this.scn.onEvent(this, ev) || null;
-      if (r && r.msg) this.say(r.msg, r.kind || 'info');
+      if (r && r.msg && ev.type === 'action' && ev.id === 'theatre' && !r.harm) this.surgeons(r.msg, r.kind);
+      else if (r && r.msg) this.say(r.msg, r.kind || 'info');
       if (r && r.harm) this.harm(r.harm);
       // generic harms
       if (ev.type === 'action' && ev.id === 'rsi_propofol' && this.p.map < 70 && !(r && r.noHarm)) this.harm('Propofol induction in a hypotensive/shocked patient — expect cardiovascular collapse');
@@ -372,6 +375,8 @@
         case 'hfno': if (!p.ventilated) { p.fio2 = 0.95; p.lastFio2 = p.fio2; this.flags.hfno = true; } msg('High-flow nasal oxygen running at 60 L/min, FiO₂ 1.0.'); break;
         case 'airway_manoeuvre': msg('Head tilt–chin lift / jaw thrust performed and adjunct inserted.'); break;
         case 'bvm':
+          if (p.ventilated && p.tubeOK !== false && !this.flags.tubeDisplaced && !this.flags.oesoT) { msg('A tracheal tube is already in and being ventilated, so the facemask is not needed.'); break; }
+          if (p.sga && p.airwayPatent) { msg('The supraglottic airway is already in: the bag is attached to it, with good chest rise.'); break; }
           if (p.airwayPatent) { p.assisted = true; p.fio2 = 1; p.lastFio2 = 1; this.flags.airway = this.flags.airway || 'bvm'; msg('Two-person BVM ventilation with good chest rise.', 'good'); }
           else msg('Unable to ventilate — no chest rise despite optimal technique.', 'bad');
           break;
@@ -435,7 +440,7 @@
         case 'warming': this.flags.warmed = true; p.tempRate = Math.max(p.tempRate, 0.002); msg('Forced-air warming and fluid warmer in use.'); break;
         case 'call_help': msg('Help is on the way.'); break;
         case 'mhp': this.flags.mhp = true; msg('Major haemorrhage protocol activated. MHP pack 1 (red cells + FFP) on its way.'); break;
-        case 'theatre': msg('The surgeon reviews: no surgical source of haemorrhage identified.'); break;
+        case 'theatre': this.surgeons('Surgical registrar: "I\'ve reviewed the patient and I can\'t find a surgical source of bleeding. Nothing for theatre at the moment."'); break;
         case 'endoscopy': msg('The endoscopist does not feel endoscopy is indicated at present.'); break;
         case 'cath_lab': msg('The cardiology registrar does not think this is an acute coronary occlusion.'); break;
         case 'icu_referral': msg('ICU registrar aware and coming to review.'); break;
@@ -465,12 +470,14 @@
           msg(this.flags.cpr ? (p.paed ? 'High-quality CPR started (15:2), compressions 100–120/min, one-third chest depth.' : 'High-quality CPR started: 100–120/min, 5–6 cm depth, minimal interruptions.') : 'Compressions paused.', this.flags.cpr ? 'good' : 'warn');
           break;
         case 'defib':
+          this.cycT = 0;
           if (this.shockable()) { this.shocks = (this.shocks || 0) + 1; const n = this.shocks; const en = p.paed ? (n >= 5 ? `escalated towards 8 J/kg ≈ ${Math.min(360, Math.round(8 * p.weight))} J` : `4 J/kg ≈ ${Math.round(4 * p.weight)} J`) : n === 1 ? '150–200 J biphasic' : '150–360 J biphasic'; msg(`Shock ${n} delivered (${en}). Resume CPR immediately for 2 minutes.${!p.paed && n === 3 && !this.did('pads_ap') ? ' If VF persists, consider changing to antero-posterior pads.' : ''}`, 'good'); }
           else if (p.arrested) { msg('Non-shockable rhythm — shock not indicated.', 'bad'); this.harm('Defibrillation of a non-shockable rhythm'); }
           else { msg('Unsynchronised shock delivered to a patient with a pulse — it has induced VF!', 'bad'); this.harm('Unsynchronised shock to a patient with a pulse'); p.rhythm = 'vf'; }
           break;
         case 'rhythm_check':
-          if (p.arrested) msg(`Rhythm check: ${({ vf: 'ventricular fibrillation — SHOCKABLE', vt: 'pulseless VT — SHOCKABLE', pea: 'organised rhythm, no pulse (PEA) — non-shockable', asystole: 'asystole — non-shockable' })[p.rhythm] || p.rhythm}.`, 'warn');
+          this.cycT = 0;
+          if (p.arrested) msg(`Rhythm check: ${({ vf: 'ventricular fibrillation — SHOCKABLE', vt: 'pulseless VT — SHOCKABLE', pea: 'organised rhythm, no pulse (PEA) — non-shockable', asystole: 'asystole — non-shockable' })[p.rhythm] || p.rhythm}.${this.flags.cpr ? ' Compressions restart straight away.' : ''}`, 'warn');
           else msg(`Pulse present. Rhythm: ${p.rhythm === 'sinus' ? 'sinus' : p.rhythm}, HR ${p.hr}.`);
           break;
         default: msg('Done.');
@@ -749,7 +756,7 @@
       this.lowMapTime = p.map < p.mapArrest && !p.arrested ? this.lowMapTime + dt : Math.max(0, this.lowMapTime - dt * 0.5);
       this.lowSatTime = p.sa < (scn.satArrest || 0.62) && !p.arrested ? this.lowSatTime + dt : Math.max(0, this.lowSatTime - dt * 0.5);
       if (!p.arrested && (arrestRhythm || this.lowMapTime > 20 * this.L.tol || this.lowSatTime > 25 * this.L.tol)) {
-        p.arrested = true; this.arrestT = 0; this.noCprT = 0; this.flags.cpr = false;
+        p.arrested = true; this.arrestT = 0; this.noCprT = 0; this.cycT = 0; this.flags.cpr = false;
         if (!arrestRhythm) p.rhythm = scn.arrestRhythm ? scn.arrestRhythm(this) : p.sa < 0.62 ? 'asystole' : 'pea';
         this.mark('arrest');
         this.emit({ type: 'msg', text: scn.arrestMsg || 'CARDIAC ARREST — no pulse. Start CPR, call for help and follow the ALS algorithm.', kind: 'bad' });
@@ -757,6 +764,10 @@
       if (p.arrested) {
         this.arrestT += dt;
         if (!this.flags.cpr) this.noCprT += dt;
+        else if (this.cycleOn() && (this.cycT = (this.cycT || 0) + dt) >= 120) { // the team keeps the 2-minute cycle; a check or a shock restarts it
+          this.cycT = 0; const who = scn.setting === 'theatre' ? 'ODP' : 'Nurse';
+          this.emit({ type: 'msg', text: `${who}: "That's 2 minutes of CPR. Shall we pause for a rhythm and pulse check, and swap compressors?"`, kind: 'warn' });
+        }
         if (scn.rosc && scn.rosc(this)) {
           p.arrested = false; p.pulseless = false; p.rhythm = scn.roscRhythm || 'sinus'; this.flags.cpr = false;
           this.lowMapTime = 0; this.lowSatTime = 0; this.mark('rosc');
@@ -772,6 +783,7 @@
       }
       return false;
     }
+    cycleOn() { const k = this.scn.kit; return !!this.scn.als && !this.scn.neo && !(k && k.actions && !k.actions.includes('rhythm_check')); }
     // Consultant grade: the player decides when the patient is ready to hand over.
     // Succeeds only if every critical action is done, the (hidden) targets are met now and have held for ≥ 5 s.
     // A win needs every step done. If some were missed for good, the case is complete but not a win.
@@ -803,7 +815,7 @@
     shockable() { return ['vf', 'vt'].includes(this.p.rhythm) && this.p.arrested; }
 
     critStatus() {
-      return this.allCritical().filter((c) => !c.skip || !c.skip(this)).map((c) => { const done = !!c.check(this); return { text: c.text, done, lost: done ? '' : S.lostWhy ? S.lostWhy(this, c) : '', id: c.id, nudgePh: c.nudgePh }; });
+      return this.allCritical().filter((c) => !c.skip || !c.skip(this)).map((c) => { const done = !!c.check(this); return { text: c.text, done, lost: done ? '' : S.lostWhy ? S.lostWhy(this, c) : '', id: c.id, nudgePh: c.nudgePh, nudge: c.nudge }; });
     }
     targetStatus() {
       const p = this.p, tg = Object.assign({ map: p.paed ? Math.round(p.mapNormal * 0.85) : 65, spo2: 94 }, this.scn.targets || {});

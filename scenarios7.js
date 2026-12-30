@@ -68,7 +68,7 @@
         if (ev.id === 'tca_aortic') { f.aortic = true; return { handled: true, msg: 'Manual aortic compression applied below the diaphragm (temporising, by a second operator).', kind: 'info' }; }
         if (ev.id === 'pelvic_binder') { p.look.binder = true; return { handled: true, msg: 'Pelvic binder applied at the greater trochanters.', kind: 'good' }; }
         if (ev.id === 'mhp') { f.mhp = true; return { handled: true, msg: 'Major haemorrhage protocol activated — 4 units red cells + 4 FFP in the room. Give blood via a rapid infuser/warmer.', kind: 'good' }; }
-        if (ev.id === 'theatre') { if (p.arrested) return { handled: true, msg: 'Theatre/IR alerted for damage-control surgery once there is ROSC.', kind: 'info' }; f.theatre = true; return { handled: true, msg: 'Damage-control resuscitation & surgery: femoral artery repair, pelvic packing / IR embolisation.', kind: 'good' }; }
+        if (ev.id === 'theatre') { if (p.arrested) return { handled: true, msg: 'Trauma surgeon: "Theatre and IR are on standby. Our plan is damage-control surgery as soon as there is ROSC."', kind: 'info' }; f.theatre = true; return { handled: true, msg: 'Trauma surgeon: "Our plan is damage-control surgery: femoral artery repair, then pelvic packing or embolisation in IR."', kind: 'good' }; }
         if (ev.id === 'pericardiocentesis') return { handled: true, msg: 'No pericardial fluid on ultrasound — not indicated.', kind: 'warn' };
         if (ev.id === 'defib' && p.arrested) return { handled: true, harm: 'Defibrillation of a non-shockable rhythm' };
       }

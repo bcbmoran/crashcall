@@ -316,7 +316,7 @@
       if (ev.type === 'action' && ev.id === 'aspirin_load') return { handled: true, harm: 'Antiplatelets in suspected aortic dissection' };
       if (ev.type === 'drug' && ev.id === 'alteplase') return { harm: 'Thrombolysis in aortic dissection' };
       if (ev.type === 'action' && ev.id === 'cath_lab') return { handled: true, harm: 'Cath lab activation for suspected ACS in aortic dissection' };
-      if (ev.type === 'action' && (ev.id === 'ct_surgeon' || ev.id === 'theatre')) { if (!e.did('inv_ct')) return { handled: true, msg: 'Cardiothoracic: we need the CT aorta first.' }; e.flags.repaired = true; return { handled: true, msg: 'Stanford type A dissection accepted — emergency transfer for surgical repair.', kind: 'good' }; }
+      if (ev.type === 'action' && (ev.id === 'ct_surgeon' || ev.id === 'theatre')) { if (!e.did('inv_ct')) return { handled: true, msg: 'Cardiothoracic: we need the CT aorta first.' }; e.flags.repaired = true; return { handled: true, msg: 'Cardiothoracic surgeon: "This is a Stanford type A dissection. Our plan is emergency transfer for surgical repair."', kind: 'good' }; }
       if (ev.type === 'drug' && (ev.id === 'labetalol' || ev.id === 'esmolol')) return { msg: 'Rate-control first: target HR ≤ 60 and SBP 100–120 mmHg.', kind: 'good', noHarm: true };
       if (ev.type === 'inf' && ev.id === 'gtn' && ev.rate > 0 && !any(e, 'labetalol', 'esmolol')) return { msg: 'Vasodilator before β-blockade → reflex tachycardia increases shear stress.', kind: 'warn' };
     },
@@ -584,7 +584,7 @@
       else p.vasoplegia = Math.max(0.28, p.vasoplegia - 0.0004 * dt);
     },
     onEvent(e, ev) {
-      if (ev.type === 'action' && (ev.id === 'source_control' || ev.id === 'theatre')) { if (!e.did('inv_ct')) return { handled: true, msg: 'Surgical registrar: CT first please — is this perforation or an abscess?' }; e.flags.source = true; return { handled: true, msg: 'Emergency laparotomy: perforated terminal ileum with faecal contamination — resected, washout, stoma.', kind: 'good' }; }
+      if (ev.type === 'action' && (ev.id === 'source_control' || ev.id === 'theatre')) { if (!e.did('inv_ct')) return { handled: true, msg: 'Surgical registrar: CT first please — is this perforation or an abscess?' }; e.flags.source = true; return { handled: true, msg: 'Surgical registrar: "The CT shows a perforated terminal ileum. Our plan is an emergency laparotomy: resection, washout and a stoma."', kind: 'good' }; }
       if (ev.type === 'drug' && ev.id === 'hydrocortisone') return { msg: 'Hydrocortisone 100 mg IV — steroid cover for presumed adrenal insufficiency.', kind: 'good' };
       if (ev.type === 'inf' && ev.id === 'noradrenaline' && ev.rate > 0.4 && !e.did('hydrocortisone')) return { msg: 'Poor response to noradrenaline — he is steroid-dependent and has missed doses.', kind: 'warn' };
     },
@@ -768,7 +768,7 @@
     tick(e) { if (e.flags.ctrl) e.p.bleed = 0; },
     onEvent(e, ev) {
       if (ev.type === 'inv' && ev.id === 'pocus') e.flags.found = true;
-      if (ev.type === 'action' && ev.id === 'theatre') { e.flags.ctrl = true; return { handled: true, msg: 'Surgeons: bleeding from the ileocolic pedicle — straight back to theatre.', kind: 'good' }; }
+      if (ev.type === 'action' && ev.id === 'theatre') { e.flags.ctrl = true; e.flags.found = true; return { handled: true, msg: `Surgical registrar: "He's bleeding from yesterday's operation. Our plan is straight back to theatre for a re-laparotomy. Keep the ${e.p.arrested ? 'CPR and blood' : 'blood'} going while I call the consultant and theatres."`, kind: 'good' }; }
       if (ev.type === 'action' && ev.id === 'rhythm_check' && e.p.arrested) e.flags.found = e.flags.found || false;
       if (ev.type === 'drug' && ev.id === 'adrenaline' && e.p.arrested) return { msg: 'Adrenaline 1 mg IV — non-shockable rhythm: give as soon as access is available.', kind: 'good', noHarm: true };
     },
@@ -777,9 +777,9 @@
     critical: [
       { text: 'High-quality CPR', check: (e) => e.did('cpr_on') },
       { text: 'Adrenaline 1 mg ASAP (non-shockable)', check: (e) => e.did('adrenaline') },
-      { text: 'Identify cause (POCUS during pulse check — 4 Hs & 4 Ts)', check: (e) => e.flags.found },
+      { text: 'Identify cause (POCUS during pulse check — 4 Hs & 4 Ts)', nudge: 'what is causing this arrest? Go through the 4 Hs and 4 Ts, and use bedside ultrasound (POCUS, under Investigations) at the pulse check', check: (e) => e.flags.found },
       { text: 'Treat hypovolaemia: blood / fluid', check: (e) => e.fluidIn.rbc > 0 || (e.fluidIn.crystalloid + e.fluidIn.colloid) >= 1000 },
-      { text: 'Definitive haemorrhage control', check: (e) => e.flags.ctrl },
+      { text: 'Fast bleep the surgeons for definitive haemorrhage control', check: (e) => e.flags.ctrl },
     ],
     targets: { map: 65, spo2: 94 },
     hint: { steps: [
