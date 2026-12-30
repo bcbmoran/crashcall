@@ -196,7 +196,7 @@ h1, h2 { letter-spacing: -0.02em; }
   .col-left { display: contents; }
   .stem-card { order: 0; } .col-right { order: 1; } .patient-card { order: 2; } .status-card { order: 3; } .col-side { order: 4; }
 }
-@media (max-width: 640px) {
+@media (max-width: 640px), (max-width: 1000px) and (orientation: portrait) {
   .topbar#simBar { flex-wrap: nowrap; gap: 6px; padding: 6px 8px; }
   #simBar .tb-title { display: none; }
   #simBar .tb-right { flex: 1; flex-wrap: nowrap; justify-content: flex-end; }
@@ -259,7 +259,7 @@ h1, h2 { letter-spacing: -0.02em; }
 .modal-case .modal-box { max-height: calc(100vh - var(--mt, 0px) - 20px); max-height: calc(100dvh - var(--mt, 0px) - 20px); }
 .modal-case #simBar { z-index: 51; }
 .modal-case .announce { z-index: 55; top: auto !important; bottom: calc(14px + env(safe-area-inset-bottom)); transform: translateX(-50%); }
-@media (max-width: 760px) {
+@media (max-width: 760px), (max-width: 1000px) and (orientation: portrait) {
   .vitals { display: block; padding: 4px 6px 5px; }
   .vt-row { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; justify-items: center; }
   .vt-row .vt { flex-direction: column; align-items: center; gap: 0; padding: 1px 5px; } .vt-row .vt b { font-size: 18px; }

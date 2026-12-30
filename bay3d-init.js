@@ -3,7 +3,7 @@
    Wraps whichever S.PatientView was defined before this file, so the flat drawing stays as the fallback. */
 (function () {
   'use strict';
-  const S = window.Sim, Flat = S.PatientView, V = '?v=20261228c', K = 'resussim.bay3d', KQ = 'resussim.bay3dQ';
+  const S = window.Sim, Flat = S.PatientView, V = '?v=20261230a', K = 'resussim.bay3d', KQ = 'resussim.bay3dQ';
   const get = (k, d) => { try { return localStorage.getItem(k) || d; } catch (e) { return d; } }, set = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* private browsing */ } };
   let ok = null, lib = null, live = null;
   function supported() {
@@ -60,7 +60,7 @@
       this.inset();
     },
     openTab(t) { const b = $(`#ctlTabs [data-tab="${t}"]`); if (b && !b.hidden && !(this.open === 'act' && this.tab === t)) b.click(); },
-    inset() { if (!this.bay) return; const w = innerWidth, phone = w <= 520 || (w <= 760 && innerHeight > 520); const el = this.open === 'act' ? $('#blAct') : this.open === 'case' ? this.case : null; const D = this.dock.offsetHeight; if (phone) this.bay.setInset({ b: el ? el.offsetHeight : D }); else this.bay.setInset({ b: D * 0.6, r: this.open === 'act' ? el.offsetWidth + 12 : 0, l: this.open === 'case' ? el.offsetWidth + 12 : 0 }); },
+    inset() { if (!this.bay) return; const w = innerWidth, phone = matchMedia('(max-width: 760px) and (min-height: 521px), (max-width: 520px), (max-width: 1000px) and (orientation: portrait)').matches; const el = this.open === 'act' ? $('#blAct') : this.open === 'case' ? this.case : null; const D = this.dock.offsetHeight; if (phone) this.bay.setInset({ b: el ? el.offsetHeight : D }); else this.bay.setInset({ b: D * 0.6, r: this.open === 'act' ? el.offsetWidth + 12 : 0, l: this.open === 'case' ? el.offsetWidth + 12 : 0 }); },
     // measured, so nothing sits on top of the readings, the targets or an alarm
     stack() { const st = $('#sim').style, V = $('#vitals'), vh = V.offsetHeight || 0, top = $('#simBar').offsetHeight; if (this.vh !== vh) { this.vh = vh; st.setProperty('--vh', vh + 'px'); } let b = top + vh; [$('.status-card'), ...document.querySelectorAll('.col-right > .cc-alarm')].forEach((e) => { const r = e.getBoundingClientRect(); if (r.width && r.height && r.left > -100 && getComputedStyle(e).visibility !== 'hidden') b = Math.max(b, r.bottom); }); b = Math.round(b) + 8; if (this.at !== b) { this.at = b; document.documentElement.style.setProperty('--at', b + 'px'); } const sc = $('.status-card').offsetHeight; if (this.sc !== sc) { this.sc = sc; st.setProperty('--sc', sc + 'px'); } },
     // the dock is taller on phones with a home indicator: everything that sits above it follows its measured height
@@ -96,10 +96,11 @@
       const q = b.querySelector('select'); q.value = get(KQ, 'auto');
       this.bay = new L.Bay(b.querySelector('.b3-host'), this.eng, this.scn, {
         tier: startTier(), auto: q.value === 'auto', paused: () => { const p = document.getElementById('stopwatch'); return !!p && p.classList.contains('paused'); },
-        onReady: () => { b.classList.remove('b3-wait'); this.on = true; this.fEl.hidden = true; this.zoomBtn(); if (this.btn) this.btn.hidden = true; },
+        onReady: () => { this.tip3(b); b.classList.remove('b3-wait'); this.on = true; this.fEl.hidden = true; this.zoomBtn(); if (this.btn) this.btn.hidden = true; },
         onFail: (w) => this.back(w === 'slow' ? 'This device is struggling with 3D, so the flat view is back.' : 'The 3D view could not load. Showing the flat view.'),
         onLabels: (l) => { if (Layout.tags) Layout.tags.querySelector('ul').innerHTML = (l.length ? l : ['Nothing attached yet']).map((x) => `<li${x[0] === '!' ? ' class="hot"' : ''}>${esc(x.replace(/^! /, ''))}</li>`).join(''); },
         onView: (v) => { b.querySelectorAll('.b3-bar button').forEach((y) => y.setAttribute('aria-pressed', y.dataset.v === v)); document.getElementById('sim').classList.toggle('bl-far', v !== 'bed' && v !== 'monitor'); document.getElementById('sim').classList.toggle('bl-kit', v === 'monitor' || v === 'machine'); },
+        onMove: () => { b.querySelectorAll('.b3-bar button').forEach((y) => y.setAttribute('aria-pressed', 'false')); const c = document.getElementById('sim').classList; c.add('bl-far'); c.remove('bl-kit'); /* the monitor may leave the picture: show the readings strip */ },
         onPick: (id, h) => Layout.pick(id, h), onHover: (h, x, y) => Layout.hover(h, x, y),
       });
       Layout.bay = this.bay; Layout.inset();
@@ -108,6 +109,8 @@
       b.querySelector('.b3-2d').onclick = () => { set(K, 'off'); this.back(''); };
       b.querySelector('canvas').addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.back('The 3D view stopped, so the flat view is back.'); }, { once: true });
     }
+    // shown once per device
+    tip3(b) { if (get('resussim.bay3dTip', '')) return; const n = b.querySelector('.b3-note'), touch = matchMedia('(pointer: coarse)').matches; if (!n) return; n.textContent = touch ? 'Drag to look around. Pinch to zoom, or slide two fingers to move. Tap Bay to go back.' : 'Drag to look around. Scroll to zoom, or hold Shift and drag to move. Click Bay to go back.'; const go = () => { if (!$('#briefing').hidden) { if (live === this) setTimeout(go, 500); return; } set('resussim.bay3dTip', '1'); n.hidden = false; setTimeout(() => { n.hidden = true; }, 7000); }; go(); }
     back(msg) { this.stop(); Layout.exit(); this.zoomBtn(); this.fEl.hidden = false; this.flat.sig = ''; this.flat.update(); this.bEl.hidden = true; if (this.btn) { this.btn.hidden = false; this.btn.disabled = false; this.btn.textContent = '3D view'; } if (msg) { const n = document.createElement('div'); n.className = 'b3-note'; n.setAttribute('role', 'status'); n.textContent = msg; this.el.append(n); setTimeout(() => n.remove(), 6000); } }
     // the "Zoom to patient" button belongs to the flat picture; the 3D bay has its own views
     setView(v) { if (this.flat.setView) this.flat.setView(v); this.zoomBtn(); }
