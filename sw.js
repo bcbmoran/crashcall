@@ -5,7 +5,7 @@
    - Google Fonts, the Firebase library and Wikimedia images: saved after first use.
    - Sign-in, progress saving (Firestore), the leaderboard and feedback are never cached: they need the internet.
    When you upload changes, bump VERSION below and update CORE to match the ?v= tags in index.html. */
-const VERSION = 'cc-20261230c';
+const VERSION = 'cc-20261230d';
 const CORE = [
   './',
   'index.html',
@@ -57,8 +57,8 @@ const CORE = [
   'procedures-data.js?v=20261218a',
   'ews.js?v=20261228d',
   'guidelines.js?v=20261229b',
-  'app.js?v=20261230c',
-  'menus.js?v=20261230c',
+  'app.js?v=20261230d',
+  'menus.js?v=20261230d',
   'install.js?v=20261222a',
   'admin.js?v=20261111a',
   'firebase-config.js?v=20261111a',

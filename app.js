@@ -493,11 +493,11 @@ ${S.Menu.wrap('fluids', { cryst: { html: grp('Crystalloids', fl.filter((f) => f.
   function invHTML(all) {
     const scn = state.scn, inv = scn.inv || {};
     if (scn.kit && scn.kit.inv === false) return `<p class="muted">${esc(scn.kit.note || 'No investigations are available in this setting.')}</p>`;
-    const cts = inv.ct || [], pocus = inv.pocus || [];
     const b = (k, t, i) => `<button class="btn" data-inv="${k}"${i == null ? '' : ` data-i="${i}"`}>${t}</button>`;
-    const base = { bed: [['gas', 'Blood gas (point-of-care, ~5 s)'], ['ecg', '12-lead ECG'], pocus.length ? ['pocus', 'Point-of-care ultrasound'] : null], lab: [['bloods', 'Lab bloods &amp; cultures (~20 s)']], img: [['cxr', 'Portable chest X-ray (~15 s)'], ...cts.map((c, i) => ['ct', `${esc(c.label)} (~40 s)`, i])] };
+    const base = { bed: [['gas', 'Blood gas (point-of-care, ~5 s)'], ['ecg', '12-lead ECG'], ['pocus', 'Point-of-care ultrasound']], lab: [['bloods', 'Lab bloods &amp; cultures (~20 s)']], img: [['cxr', 'Portable chest X-ray (~15 s)'], ...S.Menu.IMG.map(([k, n]) => ['ct', esc(n), k])] };
+    const own = Object.fromEntries((scn.extraActions || []).map((a) => [a.id, a])); // stroke has its own CT angiogram action: it takes the standard one's place
     const res = `<div class="grp results"><h4>Results</h4>${state.results.length ? state.results.map((r, i) => `<button class="btn sm" data-res="${i}">${esc(r.name)} · ${r.at}</button>`).join('') : '<span class="muted small">No results yet.</span>'}</div>`;
-    const parts = {}; S.Menu.SECS.inv.forEach(([k, n]) => { const list = S.Menu.blend(base[k].filter(Boolean).map((x) => ({ id: x[0] + (x[2] == null ? '' : x[2]), html: b(...x) })), caseActs('inv', k)); parts[k] = { html: `<div class="grp"><h4>${esc(n)}</h4><div class="act-grid">${list.map((x) => x.html || actBtn(x)).join('')}</div></div>` }; });
+    const parts = {}; S.Menu.SECS.inv.forEach(([k, n]) => { const list = k === 'img' ? base.img.map((x) => (x[2] && own[x[2]] ? own[x[2]] : { html: b(...x) })) : S.Menu.blend(base[k].map((x) => ({ id: x[0], html: b(...x) })), caseActs('inv', k)); parts[k] = { html: `<div class="grp"><h4>${esc(n)}${k === 'img' ? ' <span class="muted">· CT takes ~40 s</span>' : ''}</h4><div class="act-grid">${list.map((x) => x.html || actBtn(x)).join('')}</div></div>` }; });
     return res + S.Menu.wrap('inv', parts, all, true);
   }
   // Keep the ABCDE exam consistent with airway interventions made during the scenario
@@ -581,7 +581,13 @@ ${S.Menu.wrap('fluids', { cryst: { html: grp('Crystalloids', fl.filter((f) => f.
   function addResult(r) { r.at = fmt(state.elapsed).slice(0, 5); state.results.push(r); if (state.tab === 'inv') renderTab(); }
   function requestInv(kind, idx) {
     const e = state.eng, inv = state.scn.inv || {};
-    e.investigate(kind === 'ct' ? 'ct' : kind);
+    // Requests this case has no result for: a reply, not an invented finding. They don't count as having done the investigation.
+    const at = kind === 'ct' ? S.Menu.scan(state.scn.id, idx) : -1, xr = idx === 'pxr' || idx === 'limb', nm = kind === 'ct' ? (S.Menu.IMG.find((x) => x[0] === idx) || ['', 'Scan'])[1] : '';
+    if (kind === 'ct' && !xr && e.p.arrested) { e.say(`${nm}: not possible during cardiac arrest.`, 'warn'); return; }
+    if (kind === 'ct' && at < 0) { e.say(`${nm} discussed with radiology: ${(inv.ct || []).length ? '“That won’t answer the main question here. What are you most worried about?”' : '“That won’t change what you do in the next few minutes. Treat first, then call us back if you still need it.”'}`, 'info'); return; }
+    if (kind === 'pocus' && !(inv.pocus || []).length) { e.say('Point-of-care ultrasound: nothing that changes your plan at the moment.', 'info'); return; }
+    if (kind === 'ct') idx = at;
+    e.investigate(kind);
     if (kind === 'gas') {
       e.say('Blood gas sent to the analyser…');
       e.after(5, () => { const g = e.gas(); const extra = inv.gasExtra ? inv.gasExtra(e) : []; const r = { name: `${e.p.ventilated || e.p.artLine ? 'ABG' : 'VBG/ABG'}`, kind: 'gas', g, extra, fio2: e.p.fio2 }; addResult(r); toast('Blood gas result ready', 'good'); showResult(r); });

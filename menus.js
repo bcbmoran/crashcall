@@ -48,6 +48,16 @@
     neuro: 'lorazepam midazolam_buccal levetiracetam phenytoin mannitol chlorpromazine acetazolamide',
     bleed: 'txa terlipressin oxytocin ergometrine carboprost alteplase', anti: 'antibiotics lipid dantrolene',
   });
+  // The same scan requests are offered in every case, so the list gives nothing away. SCANS says which requests lead to the case's own
+  // scans (scn.inv.ct, in order). NEW SCENARIOS with inv.ct need a line here. Anything else gets a reply from radiology, not an invented result.
+  const IMG = [['head', 'CT head'], ['cta', 'CT angiogram (head & neck)'], ['csp', 'CT cervical spine'], ['chest', 'CT chest'], ['ctpa', 'CT pulmonary angiogram'], ['aorta', 'CT aortogram'], ['abdo', 'CT abdomen/pelvis'], ['trauma', 'CT trauma (whole body)'], ['pxr', 'Pelvis X-ray'], ['limb', 'Limb X-ray (injured limb)']];
+  const SCANS = {
+    'em-sepsis-uro': ['abdo'], 'em-trauma-pelvis': ['pxr', 'abdo trauma'], 'em-massive-pe': ['ctpa'], 'em-variceal-bleed': ['abdo'], 'icu-neurogenic': ['csp', 'head'], 'icu-refractory-septic': ['chest'], 'icu-cardiac-tamponade': ['chest'], 'an-qrh-post-rosc': ['head'],
+    'paed-status': ['head'], 'paed-trauma': ['abdo trauma'], 'paed-dka': ['head'], 'em-dissection': ['aorta'], 'em-htn-emergency': ['head'], 'em-alcohol-withdrawal': ['head'], 'em-crohns-sepsis': ['abdo'], 'em-cap-hypoxia': ['chest'], 'em-stroke': ['head'], 'em-tbi': ['head csp'], 'em-sdh-doac': ['head'],
+    'em-elderly-trauma': ['trauma head chest abdo'], 'em-femur': ['limb'], 'em-angle-closure': ['head'], 'em-asystole-hypoxia': ['head'], 'em-facial-trauma': ['head csp'], 'em-open-ptx': ['chest trauma'], 'em-flail-chest': ['chest abdo trauma'], 'em-splenic': ['abdo chest trauma'],
+    'em-trauma-pregnancy': ['trauma abdo'], 'em-blunt-aortic': ['aorta chest trauma'], 'em-stab-abdomen': ['abdo trauma'], 'em-cord-injury': ['csp head'], 'em-crush': ['trauma head chest abdo'], 'em-hypothermic-arrest': ['head'],
+  };
+  const scan = (id, req) => (SCANS[id] || []).findIndex((x) => x.split(' ').includes(req)); // -1: not this case's scan
   const hash = (s) => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
   // files case actions among the ordinary ones: they keep their own order but never sit together at the top or the bottom
   function blend(base, extra) {
@@ -60,7 +70,7 @@
   function place(id, kit) { const v = EXTRA[id] || 'care', k = kit || {}; if (v[1] !== ':') return ['actions', v]; if (v[0] === 'd') return k.drugs === false ? ['actions', 'care'] : ['drugs', v.slice(2)]; return k.inv === false ? ['actions', 'care'] : ['inv', v.slice(2)]; }
   const cur = {};
   S.Menu = {
-    SECS, ACTION, EXTRA, DRUG, blend, place, cur, reset() { Object.keys(cur).forEach((k) => delete cur[k]); },
+    SECS, ACTION, EXTRA, DRUG, IMG, SCANS, scan, blend, place, cur, reset() { Object.keys(cur).forEach((k) => delete cur[k]); },
     // parts: {section: {html, n}}. Everything is drawn; only the chosen section is shown. Short lists (n <= 18) are shown whole.
     wrap(tab, parts, all, whole) {
       const L = SECS[tab].filter(([k]) => parts[k] && parts[k].html); if (!L.length) return '';
