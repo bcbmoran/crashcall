@@ -364,6 +364,7 @@
     { id: 'urinary_catheter', name: 'Insert urinary catheter (hourly urine output)', grp: 'Circulation' },
     { id: 'nv_check', name: 'Check distal neurovascular status (injured limb)', grp: 'Limb injury', need: 'longBone' },
     { id: 'splint_traction', name: 'Traction splint (mid-shaft femur)', grp: 'Limb injury', need: 'longBone' },
+    { id: 'splint_remove', name: 'Remove the splint (to re-check or change it)', grp: 'Limb injury', need: 'splinted' },
     { id: 'splint_rigid', name: 'Rigid / vacuum splint (or legs strapped together)', grp: 'Limb injury', need: 'longBone' },
     { id: 'pericardiocentesis', name: 'Pericardiocentesis (US-guided)', grp: 'Circulation' },
     { id: 'vagal', name: 'Modified Valsalva manoeuvre', grp: 'Circulation' },
@@ -379,7 +380,7 @@
     { id: 'icu_referral', name: 'Refer to critical care', grp: 'Escalation & definitive' },
     { id: 'source_control', name: 'Arrange source control (surgery / drainage)', grp: 'Escalation & definitive' },
     // Theatre / obstetric
-    { id: 'stop_trigger', name: 'Remove suspected trigger (stop drug / colloid / chlorhexidine)', grp: 'Theatre & obstetric', setting: 'theatre' },
+    { id: 'stop_trigger', name: 'Stop the suspected trigger or culprit drug', grp: 'Theatre & obstetric' },
     { id: 'stop_surgery', name: 'Ask surgeon to pause surgery', grp: 'Theatre & obstetric', setting: 'theatre' },
     { id: 'stop_insufflation', name: 'Release pneumoperitoneum', grp: 'Theatre & obstetric', setting: 'theatre' },
     { id: 'stop_volatile', name: 'Turn off volatile, change to TIVA, max fresh gas flow, charcoal filters', grp: 'Theatre & obstetric', setting: 'theatre' },

@@ -457,7 +457,7 @@
     critical: [
       { text: 'Fluid: 500 mL 0.9% over 15 min (SBP < 90), then 1 L/h', check: (e) => fluidL(e) >= 1 },
       { text: 'Fixed-rate IV insulin 0.1 units/kg/h', check: (e) => e.rate('insulin_inf') > 0 },
-      { text: 'Potassium replacement once K⁺ < 5.5', check: (e) => e.flags.kcl },
+      { text: 'Potassium replacement once K⁺ < 5.5', check: (e) => e.flags.kcl || e.did('potassium') },
       { text: 'Add 10% glucose when glucose < 14', check: (e) => e.flags.dex },
       { text: 'No bicarbonate', check: (e) => !e.did('bicarbonate') },
     ],

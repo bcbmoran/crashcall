@@ -15,10 +15,10 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261230c">
+  <link rel="stylesheet" href="style.css?v=20261230e">
   <link rel="stylesheet" href="theme.css?v=20261230a">
   <link rel="stylesheet" href="procedures.css?v=20261228c">
-  <link rel="stylesheet" href="bay3d.css?v=20261230a">
+  <link rel="stylesheet" href="bay3d.css?v=20261230e">
 </head>
 <body>
   <!-- ================= HOME ================= -->
@@ -112,6 +112,7 @@
           <div class="status-row"><h3>Stabilisation</h3><span class="muted" id="stabTxt"></span></div>
           <button class="btn sm ews-btn" id="ewsBtn" type="button">NEWS2</button>
           <button class="btn sm declare-btn" id="declareBtn" hidden title="Consultant grade: end the case when you judge the patient stable. A premature declaration adds a 30 s penalty.">✋ Declare stable &amp; hand over</button>
+          <button class="btn sm finish-btn" id="finishBtn" type="button" hidden title="The patient is stable. End the case now: it is recorded as completed with steps missed, not as a win."></button>
           <div class="bar"><div id="stabBar"></div></div>
           <div class="targets" id="targets"></div>
           <p class="age-rng" id="ageRng" hidden></p>
@@ -165,8 +166,8 @@
     </div>
   </div>
 
-  <script src="drugs.js?v=20261229a"></script>
-  <script src="engine.js?v=20261229b"></script>
+  <script src="drugs.js?v=20261230e"></script>
+  <script src="engine.js?v=20261230e"></script>
   <script src="ecg.js?v=20261111a"></script>
   <script src="capno.js?v=20261111a"></script>
   <script src="abp.js?v=20261111a"></script>
@@ -185,8 +186,8 @@
   <script src="scenarios2.js?v=20261229b"></script>
   <script src="scenarios3.js?v=20261111a"></script>
   <script src="scenarios4.js?v=20261229a"></script>
-  <script src="scenarios5.js?v=20261229b"></script>
-  <script src="scenarios6.js?v=20261229b"></script>
+  <script src="scenarios5.js?v=20261230e"></script>
+  <script src="scenarios6.js?v=20261230e"></script>
   <script src="scenarios7.js?v=20261230c"></script>
   <script src="ga.js?v=20261111a"></script>
   <script src="theatre.js?v=20261111a"></script>
@@ -202,8 +203,9 @@
   <script src="procedures-data.js?v=20261218a"></script>
   <script src="ews.js?v=20261228d"></script>
   <script src="guidelines.js?v=20261229b"></script>
-  <script src="menus.js?v=20261230d"></script>
-  <script src="app.js?v=20261230d"></script>
+  <script src="finish.js?v=20261230e"></script>
+  <script src="menus.js?v=20261230e"></script>
+  <script src="app.js?v=20261230e"></script>
   <script src="install.js?v=20261222a"></script>
   <script src="admin.js?v=20261111a"></script>
   <script src="firebase-config.js?v=20261111a"></script>

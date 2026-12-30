@@ -176,7 +176,7 @@
     critical: [
       { text: 'IV analgesia titrated (opioid or ketamine) ± nerve block', check: (e) => e.flags.analgesia || e.flags.block },
       { text: 'Traction splint for the mid-shaft femur', check: (e) => e.flags.splinted === 'traction' },
-      { text: 'Neurovascular check before and after splinting', check: (e) => { const n = e.flags.nvChecks || [], s = e.flags.splintAt; return s != null && n.some((t) => t <= s) && n.some((t) => t > s); } },
+      { text: 'Neurovascular check before and after splinting', check: (e) => !!e.flags.splinted && e.flags.nvPre != null && e.flags.nvPost != null },
       { text: 'X-ray the whole femur and refer to orthopaedics', check: (e) => !!e.flags.ortho },
     ],
     targets: { map: 65 },

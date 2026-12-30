@@ -272,6 +272,7 @@
     coachTick();
     $('#stabTxt').textContent = e.stableTime > 0 ? `${Math.floor(e.stableTime)} / ${need} s stable` : 'Targets not yet held';
     if (!e.L.showTargets && !state.scn.tutorial) { $('#stabBar').style.width = '0%'; $('#stabTxt').textContent = 'Hidden at consultant grade'; }
+    const fb = $('#finishBtn'); if (fb) { const n = e.canFinishEarly(); fb.hidden = !n; if (!n) { fb.dataset.sure = ''; } else fb.textContent = fb.dataset.sure ? `Sure? Finish with ${n} step${n > 1 ? 's' : ''} missed` : `Finish now (${n} step${n > 1 ? 's' : ''} not done)`; }
     const db = $('#declareBtn'); if (db) { db.hidden = e.L.showTargets || !!state.scn.tutorial; db.disabled = !!e.outcome; }
     const nowS = Math.floor(e.t); if (force || state.outT !== nowS) { state.outT = nowS; renderOutput(e); renderChecklist(e); const vr = $('#tabBody .vent-readouts'); if (vr && e.p.ventilated) vr.innerHTML = ventRO(e); const nq = e.fluidQ.length, fr = $('#tabBody .fluid-running');
       if ((fr || nq !== state.fq) && (state.tab === 'fluids' || state.tab === 'all') && !(document.activeElement && $('#tabBody').contains(document.activeElement) && /^(INPUT|SELECT)$/.test(document.activeElement.tagName))) { if (nq !== state.fq) renderTab(); else fr.querySelectorAll('.dn .muted').forEach((m, i) => { const r = e.fluidQ[i]; if (r) m.firstChild.textContent = `${Math.round(r.left)} of ${r.ml} mL left · set ${Math.round(r.ml * 60 / r.dur)} mL/h${r.limited ? ' · limited by IV access' : ''}`; }); }
@@ -315,7 +316,7 @@
     const t = e.t, lastAct = e.log.filter((x) => x.kind === 'act').reduce((m, x) => Math.max(m, x.t), 0);
     if (t - Math.max(lastAct, state.nudgeT || 0) < every) return;
     // don't prompt a step whose moment has passed (e.g. low flows once the patient is waking up)
-    const next = e.critStatus().find((c) => !c.done && (!c.nudgePh || !e.ga || c.nudgePh.includes(e.ga.phase)));
+    const next = e.critStatus().find((c) => !c.done && !c.lost && (!c.nudgePh || !e.ga || c.nudgePh.includes(e.ga.phase)));
     state.nudgeT = t;
     const who = scn.nudgeWho || 'Senior nurse';
     if (next && scn.nudgeWho) e.say(`${who}: "Next step? ${next.text.replace(/\s*\(.*\)\s*$/, '')}."`, 'warn');
@@ -325,6 +326,8 @@
 
   // ---------------- controls ----------------
   $$('#ctlTabs button').forEach((b) => (b.onclick = () => setTab(b.dataset.tab)));
+  const fBtn = $('#finishBtn');
+  if (fBtn) fBtn.onclick = () => { const e = state.eng; if (!e || e.outcome) return; if (state.paused) { toast('Press start / resume first.', 'warn'); return; } if (!fBtn.dataset.sure) { fBtn.dataset.sure = '1'; fBtn.textContent = 'Sure? Press again to finish'; return; } fBtn.dataset.sure = ''; e.finishEarly(); };
   const dBtn = $('#declareBtn');
   if (dBtn) dBtn.onclick = () => { const e = state.eng; if (!e || e.outcome) return; if (state.paused) { toast('Press start / resume first.', 'warn'); return; } e.declareStable(); };
   const srch = () => { const i = $('#tabSearch'); return i ? i.value.trim().toLowerCase() : ''; };
@@ -421,7 +424,7 @@ ${S.Menu.wrap('fluids', { cryst: { html: grp('Crystalloids', fl.filter((f) => f.
   function actionsHTML(all) {
     const e = state.eng, p = e.p, scn = state.scn;
     const kit = scn.kit || {};
-    const ok = (a) => (!kit.actions || kit.actions.includes(a.id)) && (!a.setting || a.setting === scn.setting) && (!a.need || (a.need === 'ventilated' && p.ventilated) || (a.need === 'pregnant' && p.pregnant) || (a.need === 'obstetric' && (p.obstetric || p.pregnant)) || (a.need === 'als' && scn.als) || (a.need === 'longBone' && scn.longBone));
+    const ok = (a) => (!kit.actions || kit.actions.includes(a.id)) && (!a.setting || a.setting === scn.setting) && (!a.need || (a.need === 'ventilated' && p.ventilated) || (a.need === 'pregnant' && p.pregnant) || (a.need === 'obstetric' && (p.obstetric || p.pregnant)) || (a.need === 'als' && scn.als) || (a.need === 'longBone' && scn.longBone) || (a.need === 'splinted' && scn.longBone && !!e.flags.splinted));
     // The prompt about where the case has got to can give the next step away, so only juniors and tutorials see it.
     const stageT = scn.actionStage && (scn.tutorial || e.level === 'junior') ? scn.actionStage(e) : '', xstage = stageT ? `<p class="muted small xstage">${esc(stageT)}</p>` : '';
     const alsBar = scn.als && p.arrested ? `<div class="als-bar ${p.arrested ? 'on' : ''}">${p.arrested ? `CARDIAC ARREST · CPR ${e.flags.cpr ? 'IN PROGRESS' : 'NOT RUNNING'} · ${Math.floor(e.arrestT || 0)} s · shocks ${e.shocks || 0}` : 'Pulse present'}</div>` : '';
@@ -865,10 +868,10 @@ ${S.Menu.wrap('fluids', { cryst: { html: grp('Crystalloids', fl.filter((f) => f.
     const ms = state.elapsed;
     let newBest = false;
     if (outcome === 'win') { const best = store.get('best', {}); if (!best[s.id] || ms < best[s.id]) { best[s.id] = ms; store.set('best', best); newBest = true; } }
-    const cs = e.allCritical().filter((c) => !c.skip || !c.skip(e)).map((c) => ({ text: c.text, done: !!c.check(e) }));
+    const cs = e.allCritical().filter((c) => !c.skip || !c.skip(e)).map((c) => { const done = !!c.check(e); return { text: c.text, done, lost: done || !S.lostWhy ? '' : S.lostWhy(e, c) }; });
     const rec = runRecord(outcome);
     const saved = !s.tutorial && S.Progress ? S.Progress.record(rec) : null;
-    const title = outcome === 'win' ? 'Patient stabilised' : outcome === 'arrest' ? 'Cardiac arrest — scenario failed' : outcome === 'complete' ? (e.critStatus().every((c) => c.done) ? 'Case complete — handed over to recovery' : 'Case complete — handed over (some steps missed)') : 'Scenario ended';
+    const title = outcome === 'win' ? 'Patient stabilised' : outcome === 'arrest' ? 'Cardiac arrest — scenario failed' : outcome === 'complete' ? (e.critStatus().every((c) => c.done) ? 'Case complete — handed over to recovery' : s.ga ? 'Case complete — handed over (some steps missed)' : 'Patient stabilised — some required steps missed') : 'Scenario ended';
     const imgRes = state.results.filter((r) => r.kind === 'img' || r.kind === 'pocus');
     state.ended = true;
     const log = e.log.filter((x) => x.kind === 'act' || x.kind === 'good' || x.kind === 'bad' || x.type === 'inv' || x.type === 'hint');
@@ -881,7 +884,7 @@ ${S.Menu.wrap('fluids', { cryst: { html: grp('Crystalloids', fl.filter((f) => f.
       <div id="lbBox" class="lb-box"></div>
       ${saved ? '<p class="muted small" id="saveNote"></p>' : ''}
       ${outcome === 'win' && !s.tutorial && S.Cert ? `<div class="cert-box"><b>Certificate of completion</b><p class="small muted">Download a PDF certificate for this success (for your portfolio / CPD reflection). You can re-download it any time from My progress.</p>${S.Cert.formHTML('deb')}<button class="btn primary sm" data-cert-deb>Download certificate (PDF)</button></div>` : ''}
-      <h3>Critical actions</h3><ul>${cs.map((c) => `<li class="${c.done ? 'ok' : 'miss'}">${esc(c.text)}</li>`).join('')}</ul>
+      <h3>Critical actions</h3><ul>${cs.map((c) => `<li class="${c.done ? 'ok' : 'miss'}">${esc(c.text)}${c.lost ? ` <span class="muted small">— missed: ${esc(c.lost)}</span>` : ''}</li>`).join('')}</ul>
       ${tgtHTML}
       ${bloodLossHTML(e, s)}
       ${S.Capno ? S.Capno.debriefHTML(e) : ''}

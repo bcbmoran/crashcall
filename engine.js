@@ -190,22 +190,27 @@
       const lb = this.scn.longBone, f = this.flags, p = this.p;
       if (!lb) { this.say(id === 'nv_check' ? 'Distal pulses, sensation and capillary refill are normal in all four limbs.' : 'No long-bone fracture needs splinting.'); return; }
       if (id === 'nv_check') {
-        (f.nvChecks = f.nvChecks || []).push(this.t);
+        (f.nvChecks = f.nvChecks || []).push(this.t); if (!f.splinted) f.nvPre = this.t; else f.nvPost = this.t; // nvPre: checked with no splint on
         this.say(`Neurovascular check, ${lb.side || 'injured'} leg${f.splinted ? ' (after splinting)' : ''}: ${lb.nv || 'foot warm, dorsalis pedis and posterior tibial pulses palpable, sensation and movement intact, CRT < 2 s.'}`, 'good');
         return;
       }
-      if (f.splinted) { this.say(`The ${lb.site} is already splinted (${f.splinted === 'traction' ? 'traction splint' : 'rigid / vacuum splint'}).`); return; }
+      if (id === 'splint_remove') {
+        if (!f.splinted) return;
+        p.bleed = f.preBleed == null ? p.bleed : Math.max(p.bleed, f.preBleed); f.pain = Math.min(1, (f.pain || 0) + 0.3); f.splinted = null; f.splintAt = null; f.nvPost = null;
+        this.say(`Splint removed from the ${lb.site}: it is painful again and the thigh is swelling. Check and record pulses, sensation and movement, then re-apply it promptly.`, 'warn'); return;
+      }
+      if (f.splinted) { this.say(`The ${lb.site} is already splinted (${f.splinted === 'traction' ? 'traction splint' : 'rigid / vacuum splint'}). To change it, remove this splint first.`); return; }
       if (id === 'splint_traction' && !lb.traction) { this.say(lb.why || 'A traction splint is not appropriate for this injury — use a rigid / vacuum splint.', 'warn'); return; }
       const cut = (lb.bleedCut || 0.5) * (id === 'splint_rigid' && lb.traction ? 0.55 : 1);
-      f.splinted = id === 'splint_traction' ? 'traction' : 'rigid'; f.splintAt = this.t;
+      f.splinted = id === 'splint_traction' ? 'traction' : 'rigid'; f.splintAt = this.t; f.preBleed = p.bleed; f.nvPost = null;
       p.bleed *= 1 - cut; f.pain = Math.max(0, (f.pain == null ? 1 : f.pain) - 0.45);
       this.say(id === 'splint_traction' ? `Traction splint applied to the ${lb.site}: limb out to length, thigh compartment less tense — pain eases and bleeding into the thigh slows.` : `${lb.site.charAt(0).toUpperCase() + lb.site.slice(1)} splinted (vacuum / rigid splint${lb.traction ? '' : ', legs strapped together'}) — pain eases${lb.traction ? '; a traction splint would restore length better for a mid-shaft femur' : ''}.`, 'good');
-      if (!(f.nvChecks || []).length) this.say('Check and record distal neurovascular status before and after splinting.', 'warn');
+      if (f.nvPre == null) this.say('Nurse: “We didn’t record the foot pulses and sensation before that went on. Shall we take the splint off, check, and re-apply it?”', 'warn');
     }
     allCritical() {
       const lb = this.scn.longBone && !(this.scn.critical || []).some((c) => /splint/i.test(c.text)) ? [
         { id: 'splint', text: 'Splint the long-bone fracture', check: (e) => !!e.flags.splinted },
-        { id: 'nv', text: 'Neurovascular check before and after splinting', check: (e) => { const n = e.flags.nvChecks || [], s = e.flags.splintAt; return s != null && n.some((t) => t <= s) && n.some((t) => t > s); } },
+        { id: 'nv', text: 'Neurovascular check before and after splinting', check: (e) => !!e.flags.splinted && e.flags.nvPre != null && e.flags.nvPost != null },
       ] : [];
       return (this.scn.critical || []).concat(this.autoCrit || [], lb);
     }
@@ -445,7 +450,7 @@
         case 'bimanual': msg('Bimanual compression performed.'); break;
         case 'deepen_anaesthesia': msg('Anaesthesia deepened.'); break;
         case 'jaw_thrust_cpap': msg('Jaw thrust and CPAP with 100% oxygen via a tight-fitting facemask.'); if (!p.ventilated) { p.fio2 = 1; p.lastFio2 = 1; } break;
-        case 'nv_check': case 'splint_traction': case 'splint_rigid': this.limbAction(id); break;
+        case 'nv_check': case 'splint_traction': case 'splint_rigid': case 'splint_remove': this.limbAction(id); break;
         case 'urinary_catheter': msg(this.p.catheter || this.scn.setting === 'icu' ? 'A urinary catheter is already in — hourly urine output is being measured.' : 'Urinary catheter inserted with a urometer — hourly urine output now measured (see Ongoing output).'); break;
         case 'suction_tube': msg('Suction catheter passes freely — tube patent, minimal secretions.'); break;
         case 'isolate_equipment': msg('Hand-ventilating with a self-inflating bag directly on the tube: no change — the problem is not the machine or circuit.'); break;
@@ -726,12 +731,15 @@
         this.emit({ type: 'end', outcome: 'arrest', text: 'Cardiac arrest — the patient has lost cardiac output.', kind: 'bad' });
         return;
       }
-      if (this.critStatus().every((c) => c.done) && this.targetsMet() && !this.flags.ivDown && !this.flags.tubeDisplaced && !this.flags.o2Off) this.stableTime += dt;
+      const cs = this.critStatus(), phys = this.targetsMet() && !this.flags.ivDown && !this.flags.tubeDisplaced && !this.flags.o2Off;
+      const nd = cs.filter((c) => c.done || c.lost).length; if (nd !== this.critN) { this.critN = nd; this.critT = this.t; } // when a step was last ticked off
+      this.holdTime = phys ? (this.holdTime || 0) + dt : 0; // targets held, whatever steps are left
+      if (this.level === 'junior') cs.forEach((c) => { if (c.lost && !(this.lostSaid = this.lostSaid || {})[c.text]) { this.lostSaid[c.text] = 1; this.say(`Senior nurse: “The chance for that step has gone (${c.lost}). Carry on: you can still finish the case, and we’ll go over it in the debrief.”`, 'warn'); } });
+      if (cs.every((c) => c.done || c.lost) && phys) this.stableTime += dt;
       else this.stableTime = Math.max(0, this.stableTime - dt * 2);
       this.maxStable = Math.max(this.maxStable || 0, this.stableTime);
       if (this.stableTime >= this.needStable()) {
-        this.outcome = 'win';
-        this.emit({ type: 'end', outcome: 'win', text: 'Patient stabilised — scenario complete.', kind: 'good' });
+        this.finishAs(cs, 'Patient stabilised — scenario complete.');
       }
     }
 
@@ -766,17 +774,24 @@
     }
     // Consultant grade: the player decides when the patient is ready to hand over.
     // Succeeds only if every critical action is done, the (hidden) targets are met now and have held for ≥ 5 s.
+    // A win needs every step done. If some were missed for good, the case is complete but not a win.
+    finishAs(cs, text) {
+      const n = cs.filter((c) => !c.done).length; this.outcome = n ? 'complete' : 'win';
+      this.emit({ type: 'end', outcome: this.outcome, text: n ? `Patient stabilised — case complete, with ${n} required step${n > 1 ? 's' : ''} missed.` : text, kind: n ? 'warn' : 'good' });
+    }
+    // Safety net: once the patient has been stable for long enough, the case can always be finished with steps outstanding.
+    canFinishEarly() { if (this.outcome || this.scn.ga || this.scn.tutorial || (this.holdTime || 0) < this.needStable() || this.t - (this.critT || 0) < 45) return 0; /* stable, and no step ticked off for 45 s */ if (!this.L.showTargets && !this.declareFails) return 0; return this.critStatus().filter((c) => !c.done).length; }
+    finishEarly() { if (!this.canFinishEarly()) return false; this.flags.finishedEarly = true; this.finishAs(this.critStatus(), ''); return true; }
     declareStable() {
       if (this.outcome) return null;
       const reasons = [];
-      if (!this.critStatus().every((c) => c.done)) reasons.push('essential management is still outstanding');
+      const cs = this.critStatus(); if (!cs.every((c) => c.done || c.lost)) reasons.push('essential management is still outstanding');
       if (!this.targetsMet()) reasons.push('the physiology is not yet at a safe target');
       else if (this.stableTime < 5) reasons.push('the improvement has not been sustained yet');
       if (this.flags.ivDown || this.flags.tubeDisplaced || this.flags.o2Off) reasons.push('there is an unresolved equipment problem');
       this.mark('declare_stable');
       if (!reasons.length) {
-        this.outcome = 'win'; this.flags.declared = true;
-        this.emit({ type: 'end', outcome: 'win', text: 'Declared stable and handed over — the receiving team agrees the patient is stable.', kind: 'good' });
+        this.flags.declared = true; this.finishAs(cs, 'Declared stable and handed over — the receiving team agrees the patient is stable.');
         return true;
       }
       this.declareFails = (this.declareFails || 0) + 1;
@@ -788,7 +803,7 @@
     shockable() { return ['vf', 'vt'].includes(this.p.rhythm) && this.p.arrested; }
 
     critStatus() {
-      return this.allCritical().filter((c) => !c.skip || !c.skip(this)).map((c) => ({ text: c.text, done: !!c.check(this), id: c.id, nudgePh: c.nudgePh }));
+      return this.allCritical().filter((c) => !c.skip || !c.skip(this)).map((c) => { const done = !!c.check(this); return { text: c.text, done, lost: done ? '' : S.lostWhy ? S.lostWhy(this, c) : '', id: c.id, nudgePh: c.nudgePh }; });
     }
     targetStatus() {
       const p = this.p, tg = Object.assign({ map: p.paed ? Math.round(p.mapNormal * 0.85) : 65, spo2: 94 }, this.scn.targets || {});

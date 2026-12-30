@@ -17,7 +17,7 @@
     circ: 'plr pelvic_binder pericardiocentesis vagal sync_dc pacing',
     line: 'resite_iv art_line art_flush art_fix cvc',
     als: 'cpr defib rhythm_check pads_ap',
-    care: 'ngt urinary_catheter warming active_cooling stop_trigger nv_check splint_traction splint_rigid',
+    care: 'ngt urinary_catheter warming active_cooling stop_trigger nv_check splint_traction splint_rigid splint_remove',
     ot: 'stop_surgery stop_insufflation stop_volatile stop_la uterine_displacement bimanual deepen_anaesthesia',
     team: 'call_help mhp theatre endoscopy cath_lab icu_referral source_control',
   });

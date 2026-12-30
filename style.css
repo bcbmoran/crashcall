@@ -449,3 +449,6 @@ table.lb tr.me { background: color-mix(in srgb, var(--good) 14%, transparent); f
 .act-grid { grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); }
 @media (pointer: coarse) { .msecs button { min-height: 40px; } }
 @media (max-width: 760px) { .msecs { gap: 6px 5px; } .msecs button { padding: 4px 10px; font-size: .8rem; flex: 1 0 auto; } }
+
+.finish-btn { margin: 4px 0 6px; }
+.finish-btn[hidden] { display: none; }
