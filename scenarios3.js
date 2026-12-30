@@ -214,7 +214,7 @@
     id: 'an-qrh-hypotension', title: 'Hypotension after induction', field: 'Anaes', shock: 'Distributive (drug-induced)', difficulty: 1, setting: 'theatre',
     stem: '79-year-old woman with hypertension on ramipril and amlodipine (both taken this morning), nil by mouth since midnight. Induced with propofol and fentanyl, maintained on sevoflurane 1.2 MAC. BP 74/38, HR 52.',
     qrh: ['2-4', '2-6'],
-    patient: { age: 79, sex: 'F', weight: 60, ventilated: true, fio2: 0.5, ventRR: 12, effort: 0, vasoplegia: 0.72, venodil: 0.14, vol: 0.9, hrBase: 50, baro: 0.5, lactate: 1.4, look: { drapes: true, surgField: 'lower' } },
+    patient: { hrGain: 5, age: 79, sex: 'F', weight: 60, ventilated: true, fio2: 0.5, ventRR: 12, effort: 0, vasoplegia: 0.72, venodil: 0.14, vol: 0.9, hrBase: 50, baro: 0.5, lactate: 1.4, look: { drapes: true, surgField: 'lower' } },
     init(e) { e.flags.paralysed = true; e.anaesSuppress = 0.5; },
     tick(e, dt) {
       const p = e.p;

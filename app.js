@@ -258,7 +258,7 @@
     if (e.fluidIn.hypertonic) fl.push(`${e.fluidIn.hypertonic} mL hypertonic saline`);
     if (e.fluidIn.rbc) fl.push(`${Math.round(e.fluidIn.rbc / 280)} RBC`);
     if (e.fluidIn.ffp) fl.push(`${Math.round(e.fluidIn.ffp / 270)} FFP`);
-    $('#ptMeta').innerHTML = `${p.age < 0.05 ? 'Newborn' : p.age < 1 ? Math.round(p.age * 12) + ' months' : p.age < 2 && p.paed ? p.age + ' yr' : p.age} ${p.sex} · ${p.weight} kg · ${SETTING[state.scn.setting] || ''} · ${p.ventilated ? `Ventilated FiO₂ ${p.fio2.toFixed(2)}` : p.fio2 > 0.21 ? `O₂ FiO₂ ~${p.fio2.toFixed(2)}` : 'Room air'}${fl.length ? ' · In: ' + fl.join(', ') : ''}`;
+    $('#ptMeta').innerHTML = `${p.age < 0.05 ? 'Newborn' : p.age < 1 ? Math.round(p.age * 12) + ' months' : p.age < 2 && p.paed ? p.age + ' yr' : p.age} ${p.sex} · ${p.weight} kg · ${SETTING[state.scn.setting] || ''} · ${p.handBag ? `Tube in, hand-bagged, FiO₂ ${p.fio2.toFixed(2)}` : p.ventilated ? `Ventilated FiO₂ ${p.fio2.toFixed(2)}` : p.fio2 > 0.21 ? `O₂ FiO₂ ~${p.fio2.toFixed(2)}` : 'Room air'}${fl.length ? ' · In: ' + fl.join(', ') : ''}`;
     { const kr = p.paed && p.age >= 0.03 ? S.EWS.ranges(p.age) : null, el = $('#ageRng'), t = kr ? `<b>Normal, ${kr.name}:</b> HR ${kr.hr} · RR ${kr.rr} · systolic ${kr.sbp}` : ''; if (el.dataset.t !== t) { el.dataset.t = t; el.innerHTML = t; el.hidden = !t; } const n = p.paed ? 'PEWS' : 'NEWS2'; if ($('#ewsBtn').textContent !== n) { $('#ewsBtn').textContent = n; $('#ewsBtn').title = `Work out the ${n} score now`; } }
     const tg = e.targetStatus();
     $('#targets').innerHTML = e.L.showTargets || state.scn.tutorial ? tg.map((t) => `<span class="tgt ${t.ok ? 'ok' : 'no'}">${t.k}</span>`).join('') : '<span class="tgt">Consultant grade: targets hidden — stabilise to the standard you’d expect, then press ✋ Declare stable</span>';
@@ -274,7 +274,7 @@
     if (!e.L.showTargets && !state.scn.tutorial) { $('#stabBar').style.width = '0%'; $('#stabTxt').textContent = 'Hidden at consultant grade'; }
     const fb = $('#finishBtn'); if (fb) { const n = e.canFinishEarly(); fb.hidden = !n; if (!n) { fb.dataset.sure = ''; } else fb.textContent = fb.dataset.sure ? `Sure? Finish with ${n} step${n > 1 ? 's' : ''} missed` : `Finish now (${n} step${n > 1 ? 's' : ''} not done)`; }
     const db = $('#declareBtn'); if (db) { db.hidden = e.L.showTargets || !!state.scn.tutorial; db.disabled = !!e.outcome; }
-    const nowS = Math.floor(e.t); if (force || state.outT !== nowS) { state.outT = nowS; renderOutput(e); renderChecklist(e); const vr = $('#tabBody .vent-readouts'); if (vr && e.p.ventilated) vr.innerHTML = ventRO(e); const nq = e.fluidQ.length, fr = $('#tabBody .fluid-running');
+    const nowS = Math.floor(e.t); if (force || state.outT !== nowS) { state.outT = nowS; renderOutput(e); renderChecklist(e); const vr = $('#tabBody .vent-readouts'); if (vr && e.p.ventilated) vr.innerHTML = ventRO(e); const as = $('#airStat'); if (as) as.outerHTML = airStat(e); const nq = e.fluidQ.length, fr = $('#tabBody .fluid-running');
       if ((fr || nq !== state.fq) && (state.tab === 'fluids' || state.tab === 'all') && !(document.activeElement && $('#tabBody').contains(document.activeElement) && /^(INPUT|SELECT)$/.test(document.activeElement.tagName))) { if (nq !== state.fq) renderTab(); else fr.querySelectorAll('.dn .muted').forEach((m, i) => { const r = e.fluidQ[i]; if (r) m.firstChild.textContent = `${Math.round(r.left)} of ${r.ml} mL left · set ${Math.round(r.ml * 60 / r.dur)} mL/h${r.limited ? ' · limited by IV access' : ''}`; }); }
       state.fq = nq; }
   }
@@ -382,7 +382,8 @@
   // Case actions still available, filed under a tab and section by menus.js. `show(e)` reveals one only after the step before it; `repeat` ones show a count.
   function caseActs(tab, sec) { const e = state.eng, scn = state.scn; return (scn.extraActions || []).filter((a) => { if (a.show && !a.show(e)) return false; const w = S.Menu.place(a.id, scn.kit); return w[0] === tab && w[1] === sec; }); }
   const actMark = (a) => { const e = state.eng; return a.repeat ? (e.count(a.id) ? ` (×${e.count(a.id)})` : '') : e.did(a.id) ? ' ✓' : ''; };
-  const actBtn = (a) => `<button class="btn ${!a.repeat && state.eng.did(a.id) ? 'done' : ''}" data-act="${a.id}">${esc(a.name)}${actMark(a)}</button>`;
+  // oxygen devices replace each other, so only the one in use is ticked
+  const actBtn = (a) => { const o2 = S.O2_DEV[a.id] && a.id !== 'jaw_thrust_cpap', d = state.eng.flags.o2dev, off = o2 && !(d && d.name === S.O2_DEV[a.id] && ownBreath(state.eng) && Math.abs(d.fio2 - state.eng.p.fio2) < 0.02 && a.id !== 'o2_off'); return `<button class="btn ${!a.repeat && !off && state.eng.did(a.id) ? 'done' : ''}" data-act="${a.id}">${esc(a.name)}${off ? '' : actMark(a)}</button>`; };
   function drugsHTML(all) {
     if (state.scn.kit && state.scn.kit.drugs === false) return `<p class="muted">${esc(state.scn.kit.note || 'No drugs are available in this setting.')}</p>`;
     const e = state.eng, parts = {}, theatre = !!state.scn.ga || state.scn.setting === 'theatre';
@@ -427,11 +428,11 @@ ${S.Menu.wrap('fluids', { cryst: { html: grp('Crystalloids', fl.filter((f) => f.
   function actionsHTML(all) {
     const e = state.eng, p = e.p, scn = state.scn;
     const kit = scn.kit || {};
-    const ok = (a) => (!kit.actions || kit.actions.includes(a.id)) && (!a.setting || a.setting === scn.setting) && (!a.need || (a.need === 'ventilated' && p.ventilated) || (a.need === 'pregnant' && p.pregnant) || (a.need === 'obstetric' && (p.obstetric || p.pregnant)) || (a.need === 'als' && scn.als) || (a.need === 'longBone' && scn.longBone) || (a.need === 'splinted' && scn.longBone && !!e.flags.splinted));
+    const ok = (a) => (!kit.actions || kit.actions.includes(a.id)) && (!a.setting || a.setting === scn.setting) && (!a.need || (a.need === 'ventilated' && p.ventilated) || (a.need === 'ownBreath' && ownBreath(e)) || (a.need === 'onO2' && ownBreath(e) && p.fio2 > 0.22) || (a.need === 'handBag' && p.handBag && e.canVent()) || (a.need === 'pregnant' && p.pregnant) || (a.need === 'obstetric' && (p.obstetric || p.pregnant)) || (a.need === 'als' && scn.als) || (a.need === 'longBone' && scn.longBone) || (a.need === 'splinted' && scn.longBone && !!e.flags.splinted));
     // The prompt about where the case has got to can give the next step away, so only juniors and tutorials see it.
     const stageT = scn.actionStage && (scn.tutorial || e.level === 'junior') ? scn.actionStage(e) : '', xstage = stageT ? `<p class="muted small xstage">${esc(stageT)}</p>` : '';
     const alsBar = scn.als && p.arrested ? `<div class="als-bar ${p.arrested ? 'on' : ''}">${p.arrested ? `CARDIAC ARREST · CPR ${e.flags.cpr ? 'IN PROGRESS' : 'NOT RUNNING'} · ${Math.floor(e.arrestT || 0)} s · shocks ${e.shocks || 0}` : 'Pulse present'}</div>` : '';
-    const vent = p.ventilated ? `<div class="grp"><h4>Ventilator</h4>${ventHTML(e, !!scn.ga || !!e.mach)}${e.mach ? '<p class="small muted">FiO₂ is set on the anaesthetic machine (Anaesthetic machine tab).</p>' : ''}</div>` : '';
+    const vent = p.handBag ? '' : p.ventilated ? `<div class="grp"><h4>Ventilator</h4>${ventHTML(e, !!scn.ga || !!e.mach)}${e.mach ? '<p class="small muted">FiO₂ is set on the anaesthetic machine (Anaesthetic machine tab).</p>' : ''}</div>` : '';
     const parts = {}, access = accessHTML(); let n = 0;
     S.Menu.SECS.actions.forEach(([k, name]) => {
       if (k === 'vent') { if (vent) parts.vent = { html: vent }; return; }
@@ -440,7 +441,19 @@ ${S.Menu.wrap('fluids', { cryst: { html: grp('Crystalloids', fl.filter((f) => f.
       if (html) parts[k] = { html };
     });
     if (!S.Menu.cur.actions && p.arrested && scn.als) S.Menu.cur.actions = 'als';
-    return alsBar + xstage + S.Menu.wrap('actions', parts, all, n <= 18 && !vent);
+    return alsBar + airStat(e) + xstage + S.Menu.wrap('actions', parts, all, n <= 18 && !vent);
+  }
+  const ownBreath = (e) => !e.p.ventilated && !e.p.assisted && !e.p.sga && e.scn.setting !== 'theatre' && !e.scn.ga && !e.mach && !/community|home/.test(e.scn.setting || '');
+  // What is in the airway, who or what is breathing for the patient, and the oxygen: always at the top of Airway & procedures.
+  function airStat(e) {
+    const p = e.p, f = e.flags, scn = e.scn; if (scn.setting === 'community') return '';
+    const nose = e.did('ft_npa'), adj = e.did('airway_manoeuvre') || e.did('jaw_thrust_cpap');
+    const air = p.ventilated ? (f.airway === 'fona' ? 'Front-of-neck tube' : 'Tracheal tube') : p.sga ? 'Supraglottic airway (i-gel)' : adj ? 'Own airway, opened by hand + adjunct (OPA/NPA)' : nose ? 'Own airway + NPA' : 'Own airway, no adjunct';
+    const thea = scn.ga || e.mach, br = p.ventStopped ? 'Ventilator stopped' : p.handBag ? 'Hand-ventilated: bag on the tube' : p.ventilated ? (e.mach && e.mach.mode === 'bag' ? 'Hand-ventilated on the circuit' : `Ventilator: ${p.ventMode || 'VCV'}, RR ${p.ventRR}, PEEP ${p.peep}`) : p.sga && (p.assisted || !thea) ? (thea ? 'Hand-ventilated on the circuit' : 'Hand-ventilated: bag on the i-gel') : p.assisted ? (thea ? 'Hand-ventilated by facemask' : 'Bag-mask ventilation (2-person)') : p.arrested ? 'Not breathing, no ventilation' : f.cpap ? 'CPAP' : 'Unassisted';
+    const d = f.o2dev, pct = Math.round(p.fio2 * 100), own = !p.ventilated && !p.assisted && !p.sga;
+    const ox = p.fio2 <= 0.22 ? 'Room air (21%)' : `${own && d && Math.abs(d.fio2 - p.fio2) < 0.02 ? d.name + ', ' : own ? 'Oxygen, ' : ''}FiO₂ about ${pct}%`;
+    const row = (k, v) => `<div><span>${k}</span><b>${esc(v)}</b></div>`;
+    return `<div class="air-stat" id="airStat" aria-label="Airway and oxygen in use now">${row('Airway', air)}${row('Breathing', br)}${row('Oxygen', ox)}${p.noMonitor || p.arrested || thea ? '' : row('SpO₂', `${p.spo2}% (usual target 94–98%)`)}</div>`;
   }
   // Vascular access: current lines as colour-coded badges, plus gauge choices for the next cannula (max 3 IV + 1 IO).
   function accessHTML() {
@@ -520,7 +533,7 @@ ${S.Menu.wrap('fluids', { cryst: { html: grp('Crystalloids', fl.filter((f) => f.
       if (!already('B', /ventilat/i)) {
         const selfVent = /\bRR\b|SpO|accessory|sentence|speak|talk|distress|PEF|tachypn|work of breathing|recession|tracheal tug|stridor|drool|nasal flar|grunt|head bob|tiring|exhaust/i;
         const keep = String(ex.B || '').split(/(?<=\.)\s+/).map((s) => s.replace(/\.$/, '').split(/,\s+/).filter((c) => c && !selfVent.test(c)).join(', ')).filter(Boolean).map((s) => s[0].toUpperCase() + s.slice(1) + '.');
-        ex.B = `Ventilated: FiO₂ ${p.fio2.toFixed(2)}, RR ${p.ventRR}, PEEP ${p.peep}, peak pressure ${Math.round(p.paw || 20)} cmH₂O. SpO₂ ${p.spo2}%. ${keep.join(' ') || 'Bilateral chest expansion, equal air entry.'}`.trim();
+        ex.B = `${p.handBag ? `Hand-ventilated with a bag through the tube: FiO₂ ${p.fio2.toFixed(2)}, about ${p.ventRR} breaths/min.` : `Ventilated: FiO₂ ${p.fio2.toFixed(2)}, RR ${p.ventRR}, PEEP ${p.peep}, peak pressure ${Math.round(p.paw || 20)} cmH₂O.`} SpO₂ ${p.spo2}%. ${keep.join(' ') || 'Bilateral chest expansion, equal air entry.'}`.trim();
       }
       const paralysed = f.paralysed && !(e.total('sugammadex') > 0);
       if (!already('D', /anaesthetis|sedat|paraly|GCS 3/i)) {
@@ -887,7 +900,8 @@ ${S.Menu.wrap('fluids', { cryst: { html: grp('Crystalloids', fl.filter((f) => f.
       <div id="lbBox" class="lb-box"></div>
       ${saved ? '<p class="muted small" id="saveNote"></p>' : ''}
       ${outcome === 'win' && !s.tutorial && S.Cert ? `<div class="cert-box"><b>Certificate of completion</b><p class="small muted">Download a PDF certificate for this success (for your portfolio / CPD reflection). You can re-download it any time from My progress.</p>${S.Cert.formHTML('deb')}<button class="btn primary sm" data-cert-deb>Download certificate (PDF)</button></div>` : ''}
-      <h3>Critical actions</h3><ul>${cs.map((c) => `<li class="${c.done ? 'ok' : 'miss'}">${esc(c.text)}${c.lost ? ` <span class="muted small">— missed: ${esc(c.lost)}</span>` : ''}${S.critWhy && S.critWhy(s, c) ? `<br><span class="muted small">${esc(S.critWhy(s, c))}</span>` : ''}</li>`).join('')}</ul>
+      <h3>Critical actions</h3><ul>${cs.map((c) => `<li class="${c.done ? 'ok' : 'miss'}">${esc(c.text)}${c.lost ? ` <span class="muted small">— missed: ${esc(c.lost)}</span>` : ''}</li>`).join('')}</ul>
+      ${S.oxygenHTML ? S.oxygenHTML(s, e, outcome) : ''}
       ${tgtHTML}
       ${bloodLossHTML(e, s)}
       ${S.Capno ? S.Capno.debriefHTML(e) : ''}

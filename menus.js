@@ -13,7 +13,7 @@
   const split = (o) => { const r = {}; Object.entries(o).forEach(([k, v]) => v.trim().split(/\s+/).forEach((id) => { r[id] = k; })); return r; };
   const ACTION = split({
     air: 'airway_manoeuvre suction_tube bvm sga rsi_ketamine rsi_propofol fona jaw_thrust_cpap reposition_tube',
-    br: 'o2_nc o2_nrb hfno needle_decompression thoracostomy chest_drain vent_disconnect isolate_equipment replace_filter',
+    br: 'o2_nc o2_mask o2_nrb hfno o2_off needle_decompression thoracostomy chest_drain vent_connect vent_disconnect isolate_equipment replace_filter',
     circ: 'plr pelvic_binder pericardiocentesis vagal sync_dc pacing',
     line: 'resite_iv art_line art_flush art_fix cvc',
     als: 'cpr defib rhythm_check pads_ap',

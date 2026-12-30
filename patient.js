@@ -466,7 +466,7 @@
     signature() {
       const p = this.eng.p;
       const pumps = Object.keys(this.eng.pools).map((k) => k + this.eng.pools[k].rate).join();
-      return [skinColour(this.eng), p.ventilated, p.sga, p.assisted, p.fio2, p.artLine, p.cvc, p.rhythm === 'paced', pumps, JSON.stringify(this.eng.fluidIn), Object.keys(this.eng.done).length,
+      return [skinColour(this.eng), p.handBag, p.ventilated, p.sga, p.assisted, p.fio2, p.artLine, p.cvc, p.rhythm === 'paced', pumps, JSON.stringify(this.eng.fluidIn), Object.keys(this.eng.done).length,
         JSON.stringify(this.eng.lines), this.eng.flags.ivDown, this.eng.flags.splinted, p.ventMode, p.vtDel, p.ventIE, this.eng.ga ? this.eng.ga.dial + '/' + this.eng.ga.fgf : '', p.gcs < 9, this.eng.flags.paralysed, Math.round(p.map / 4), Math.round(p.spo2 / 2), Math.round(p.lactate), p.spo2 < 88, p.lactate > 4 || p.map < 55, p.cvp > 14, p.sym > 0.55, p.ventRR, p.peep, Math.round(p.paw / 3), Math.round(p.autoPEEP), this.eng.flags.hfno, this.eng.flags.cpr, p.arrested].join('|');
     }
     update() {

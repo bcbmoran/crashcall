@@ -132,7 +132,7 @@
     id: 'em-facial-trauma', title: 'Facial injuries with a bleeding airway', field: 'EM', shock: null, category: 'Airway', difficulty: 3, setting: 'ed',
     eblExpected: 'Midface (Le Fort) fractures can bleed 500 mL–1 L or more from the maxillary and ethmoidal vessels, much of it swallowed or aspirated.',
     bloodLoss: 'visible', bloodLossNote: 'pouring from the nose and mouth — some is swallowed',
-    stem: 'Pre-alert: 28-year-old man struck repeatedly in the face with a baseball bat. GCS 12, gurgling noisy breathing, heavy bleeding from the nose and mouth, SpO₂ 89% on a non-rebreathe mask. Collar on. He keeps trying to sit up and spit blood.',
+    stem: 'Pre-alert: 28-year-old man struck repeatedly in the face with a baseball bat. GCS 12, gurgling noisy breathing, heavy bleeding from the nose and mouth, SpO₂ 95% on a non-rebreathe mask and falling. Collar on. He keeps trying to sit up and spit blood.',
     patient: { age: 28, sex: 'M', weight: 80, vol: 0.84, bleed: 0.0006, hb: 128, shunt: 0.16, effort: 0.85, fio2: 0.8, rrBase: 26, hrBase: 88, gcs: 12, lactate: 2.6, look: { collar: true, wound: true, sweaty: true, facialOedema: true } },
     extraActions: [
       { id: 'ft_suction', name: 'Suction the mouth and pharynx (two large-bore Yankauer suckers)', repeat: true, primary: true },
@@ -405,7 +405,7 @@
       { text: 'IV analgesia (opioid titrated) ± paracetamol', check: (e) => any(e, 'morphine', 'fentanyl', 'ketamine') },
       { text: 'Early regional analgesia (plane block catheter or epidural)', check: (e) => !!e.flags.block || e.p.ventilated },
       { text: 'CT chest to define the injuries', check: (e) => e.did('inv_ct') },
-      { text: 'Respiratory support (CPAP/HFNO, or intubation if failing)', check: (e) => !!e.flags.cpap || !!e.flags.hfno || e.p.ventilated },
+      { text: 'Respiratory support (CPAP/HFNO, or intubation if failing)', check: (e) => !!e.flags.cpap || e.did('hfno') || e.p.ventilated },
       { text: 'Chest drain before or with positive-pressure ventilation', check: (e) => e.did('chest_drain'), skip: (e) => !e.p.ventilated && !e.flags.cpap },
       { text: 'Critical care referral', check: (e) => e.did('icu_referral') },
     ],
@@ -436,6 +436,7 @@
     id: 'em-splenic', title: 'Left upper quadrant pain after a bike crash', field: 'EM', shock: 'Hypovolaemic (haemorrhagic)', difficulty: 2, setting: 'ed',
     eblExpected: 'A high-grade splenic laceration commonly produces a 1–2 L haemoperitoneum; FAST shows it as fluid in the left upper quadrant and Morison\'s pouch.',
     stem: '23-year-old mountain biker went over the handlebars and hit the left side of his chest and abdomen on a tree stump 90 minutes ago. Now left upper abdominal pain and left shoulder-tip pain. Pale and sweaty, HR 128, BP 92/60.',
+    ill: { hr: 32, on: (e) => (0.95 - e.p.vol) / 0.27 }, // tachycardia of shock: settles as volume is replaced
     patient: { age: 23, sex: 'M', weight: 75, vol: 0.68, bleed: 0.0014, hb: 112, coag: 0.15, lactate: 3.6, hrBase: 78, rrBase: 22, look: { sweaty: true } },
     extraActions: [{ id: 'sp_ir', name: 'Interventional radiology: splenic artery embolisation' }],
     actionStage: (e) => (e.flags.ctrlAt && e.t < e.flags.ctrlAt ? 'Haemorrhage control under way — keep resuscitating with blood.' : ''),

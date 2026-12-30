@@ -27,15 +27,23 @@
     'em-cathlab-vf': [[/stacked shocks/, rosc, R]], 'an-qrh-vf-arrest': [[/CPR|Defibrillate|Adrenaline/, rosc, R]], 'paed-vf': [[/CPR/, ...f((x, e) => e.did('rosc') && !e.p.arrested && !e.did('cpr_on'), R)], [/^Shock|3rd shock/, rosc, R]], 'em-pea-arrest': [[/CPR|Adrenaline/, rosc, R]],
     'paed-arrest': [[/Do not shock/, no, D], [/rescue breaths|CPR|Adrenaline/, rosc, R]], 'paed-bls-ward': [[/rescue breaths|compressions/, rosc, R]], 'em-asystole-hypoxia': [[/^Continuous|Confirm asystole|^Adrenaline/, rosc, R]], 'em-community-bls': [[/CPR/, rosc, R]],
   };
-  // debrief: why oxygen was expected although SpO2 was normal on air (adult cases that start at 94% or more)
-  const O2 = (who, extra) => `SpO₂ was normal at the start, so why give oxygen? BTS (2017) starts ${who} on a reservoir mask at 15 L/min, then turns it down to keep SpO₂ 94–98% once there is a reliable reading. In shock, SpO₂ can look normal while the tissues are short of oxygen (poor flow, low haemoglobin), and the probe is less reliable when the peripheries are cold.${extra || ''}`;
+  // ---- debrief: "Oxygen in this case" ----
+  // WHY: adult cases where oxygen is a required step although SpO₂ starts at 94% or more on air
+  const O2 = (who, extra) => ['SpO₂ was normal at the start, but oxygen is still a required step here.', `BTS (2017) starts ${who} on a reservoir mask at 15 L/min.`, 'In shock, SpO₂ can look normal while the tissues are short of oxygen (poor flow, low haemoglobin), and the probe is less reliable when the hands are cold.', ...(extra || []), 'Once there is a reliable reading, turn it down to keep SpO₂ 94–98%. That is good practice, and you still pass this step.'];
   const WHY = {
-    'em-trauma-pregnancy': O2('everyone with major trauma or shock', ' BTS gives pregnant women with major trauma the same oxygen and the same 94–98% target. The Faculty of Pre-Hospital Care (2025) advises using oxygen liberally in pregnancy, because hypoxaemia develops faster. Once she is stable and holding 94–98% on air, she does not need extra oxygen: BTS warns it may harm the fetus if the mother is not hypoxaemic.'),
+    'em-trauma-pregnancy': O2('everyone with major trauma or shock', ['In pregnancy the oxygen and the 94–98% target are the same (BTS). Hypoxaemia develops faster, so the Faculty of Pre-Hospital Care (2025) advises using oxygen liberally.', 'She does not need extra oxygen once she is stable on air: BTS warns it may harm the fetus if the mother is not hypoxaemic.']),
     'em-blunt-aortic': O2('everyone with major trauma'), 'em-stab-abdomen': O2('everyone with major trauma or shock'), 'em-flail-chest': O2('everyone with major trauma'),
     'em-anaphylaxis': O2('everyone with anaphylaxis'), 'em-massive-pe': O2('everyone in shock'),
-    'em-major-burns': 'SpO₂ was normal at the start, so why give oxygen? After smoke exposure a normal SpO₂ must be ignored: the probe cannot tell carbon monoxide-bound haemoglobin from oxygenated haemoglobin. BTS (2017) advises 15 L/min by reservoir mask whatever the reading, and a carboxyhaemoglobin level.',
+    'em-major-burns': ['SpO₂ was normal at the start, but oxygen is still a required step here.', 'After smoke exposure, ignore a normal SpO₂: the probe cannot tell carbon monoxide-bound haemoglobin from oxygenated haemoglobin.', 'BTS (2017) advises 15 L/min by reservoir mask whatever the reading, and a carboxyhaemoglobin level. This is the exception: do not turn it down because SpO₂ looks high.'],
   };
-  S.critWhy = (scn, c) => (WHY[scn.id] && /oxygen/i.test(c.text) ? WHY[scn.id] : '');
+  S.oxygenHTML = (scn, e, outcome) => {
+    const why = WHY[scn.id], o = e.o2 || {}, co = scn.id === 'em-major-burns', p = e.p, li = []; if (scn.tutorial) return '';
+    if (o.down && co) li.push(['miss', `You turned the oxygen down from about ${Math.round(o.down.from * 100)}%. With possible carbon monoxide poisoning it should stay at 15 L/min.`]);
+    else if (o.down && outcome !== 'arrest' && e.t - o.down.t >= 10) li.push(o.down.min >= 94 ? ['ok', `Well done: you turned the oxygen down once SpO₂ was ${o.down.sat}%, and it stayed at ${o.down.min}% or above. ${p.paed ? 'That is good oxygen titration.' : 'That is how BTS advises titrating oxygen.'}`] : ['miss', `You turned the oxygen down, but SpO₂ then fell to ${o.down.min}%. Turn it back up a step if SpO₂ drops below 94%.`]);
+    else if (!o.down && !co && !p.arrested && o.over >= 30 && p.fio2 >= 0.6 && p.spo2 > 98) li.push(['', `SpO₂ was ${p.spo2}% on about ${Math.round(p.fio2 * 100)}% oxygen at the end. It could have been turned down to keep SpO₂ 94–98%.`]);
+    if (!why && !li.length) return '';
+    return `<h3>Oxygen in this case</h3><ul>${li.map(([c, t]) => `<li class="${c}">${t}</li>`).join('')}${(why || []).map((t) => `<li>${t}</li>`).join('')}</ul>`;
+  };
   // why this step can no longer be done, or '' if it still can
   S.lostWhy = (e, c) => { const L = S.LOST[e.scn.id]; if (!L) return ''; for (const [re, fn, why] of L) if (re.test(c.text) && fn(e, c)) return why; return ''; };
 })();

@@ -209,7 +209,7 @@
   add({
     id: 'em-scape', title: 'Flash pulmonary oedema', field: 'EM', shock: null, category: 'Cardiorespiratory', difficulty: 2, setting: 'ed',
     stem: '74-year-old woman woke at 3 am gasping. Sitting bolt upright, pink frothy sputum, can only say single words. BP 215/120, SpO₂ 84% on a non-rebreathe mask.',
-    patient: { age: 74, sex: 'F', weight: 70, contract: 0.68, vasoplegia: 1.7, vol: 1.15, pulmOedema: 0.6, oedemaProne: 1.2, shunt: 0.12, stress: 0.6, fio2: 0.8, rrBase: 32, lactate: 3.0, look: { sweaty: true } },
+    patient: { svrScale: 1.26, ppScale: 4.65, age: 74, sex: 'F', weight: 70, contract: 0.68, vasoplegia: 1.7, vol: 1.15, pulmOedema: 0.6, oedemaProne: 1.2, shunt: 0.12, stress: 0.6, fio2: 0.8, rrBase: 32, lactate: 3.0, look: { sweaty: true } },
     tick(e, dt) {
       const p = e.p, f = e.flags;
       p.stress = clamp(0.6 - (f.cpap ? 0.25 : 0) - clamp(e.E('gtn') * 1.2, 0, 0.35), 0, 0.6);
@@ -303,7 +303,7 @@
   add({
     id: 'em-dissection', title: 'Tearing chest pain', field: 'EM', shock: null, category: 'Vascular', difficulty: 3, setting: 'ed',
     stem: '58-year-old man with poorly controlled hypertension. Sudden “tearing” chest pain going through to his back 45 minutes ago. BP 196/108 in the right arm, 152/90 in the left. He is writhing in pain.',
-    patient: { age: 58, sex: 'M', weight: 92, vasoplegia: 1.12, stress: 0.8, hrBase: 86, lactate: 1.6, artLine: false, look: { sweaty: true } },
+    patient: { svrScale: 0.88, ppScale: 2.62, age: 58, sex: 'M', weight: 92, vasoplegia: 1.12, stress: 0.8, hrBase: 86, lactate: 1.6, artLine: false, look: { sweaty: true } },
     tick(e, dt) {
       const p = e.p, f = e.flags;
       p.stress = clamp(0.8 - (f.opioid ? 0.4 : 0) - clamp(e.E('labetalol') * 1.5 + e.E('esmolol') * 2, 0, 0.4), 0, 0.8);
@@ -352,7 +352,7 @@
   add({
     id: 'em-htn-emergency', title: 'Severe hypertension with confusion', field: 'EM', shock: null, category: 'Hypertensive emergency', difficulty: 2, setting: 'ed',
     stem: '46-year-old man who stopped his antihypertensives months ago. Two days of headache and vomiting, now confused. BP 230/135. Fundoscopy: bilateral papilloedema and flame haemorrhages.',
-    patient: { age: 46, sex: 'M', weight: 96, vasoplegia: 2.7, hrBase: 84, gcs: 13, lactate: 1.4, look: {} },
+    patient: { svrScale: 1.08, ppScale: 4.15, age: 46, sex: 'M', weight: 96, vasoplegia: 2.7, hrBase: 84, gcs: 13, lactate: 1.4, look: {} },
     init(e) { e.flags.start = null; },
     tick(e, dt) {
       const p = e.p, f = e.flags;
@@ -394,7 +394,7 @@
   add({
     id: 'icu-autonomic-dysreflexia', title: 'Pounding headache after spinal injury', field: 'ICU', shock: null, category: 'Hypertensive emergency', difficulty: 1, setting: 'ward',
     stem: 'Outreach call: 31-year-old man with a complete T4 spinal cord injury (2 years ago) admitted for a pressure sore. Sudden pounding headache, flushed and sweaty above the nipples, BP 190/105 (his usual is 95/60), HR 46.',
-    patient: { age: 31, sex: 'M', weight: 70, vasoplegia: 2.9, hrBase: 46, baro: 0.3, lactate: 1.0, look: { flush: 0.5, sweaty: true } },
+    patient: { svrScale: 1.3, ppScale: 3.36, age: 31, sex: 'M', weight: 70, vasoplegia: 2.9, hrBase: 46, baro: 0.3, lactate: 1.0, look: { flush: 0.5, sweaty: true } },
     tick(e, dt) { const p = e.p; if (e.flags.relieved) p.vasoplegia = toward(p.vasoplegia, 0.85, 0.02, dt); else p.vasoplegia = Math.min(3.3, p.vasoplegia + 0.0005 * dt); },
     extraActions: [{ id: 'ad_sit', name: 'Sit upright, lower legs, loosen clothing' }, { id: 'ad_catheter', name: 'Check catheter — flush / replace' }, { id: 'ad_bowel', name: 'Check for faecal loading (lidocaine gel)' }],
     onEvent(e, ev) {
@@ -661,7 +661,7 @@
   // =====================================================================
   add({
     id: 'em-cap-hypoxia', title: 'Severe pneumonia with hypoxia', field: 'EM', shock: null, category: 'Respiratory', difficulty: 2, setting: 'ed',
-    stem: '67-year-old man, 4 days of productive cough and fever, now confused. RR 36, SpO₂ 81% on air. Urea 9.8. BP 98/58. CURB-65 = 4.',
+    stem: '67-year-old man, 4 days of productive cough and fever, now confused. RR 36, SpO₂ 90% on air. Urea 9.8. BP 108/62. CURB-65 = 4.',
     patient: { age: 67, sex: 'M', weight: 78, shunt: 0.36, peepRecruit: 0.6, vasoplegia: 0.72, vol: 0.9, leak: 0.0002, lactate: 2.8, lacGen: 0.0006, temp: 38.9, rrBase: 30, gcs: 14, look: { sweaty: true } },
     tick(e, dt) {
       const p = e.p, ab = e.firstTime('antibiotics');
@@ -804,7 +804,7 @@
   add({
     id: 'em-stroke', title: 'Acute stroke — thrombolysis decision', field: 'EM', shock: null, category: 'Neurological', difficulty: 2, setting: 'ed',
     stem: 'Pre-alert: 71-year-old woman, right-sided weakness and expressive dysphasia, last seen well 70 minutes ago. On arrival BP 208/112, glucose 7.2. NIHSS 14. Not anticoagulated.',
-    patient: { age: 71, sex: 'F', weight: 66, vasoplegia: 1.65, hrBase: 82, rhythm: 'af', gcs: 14, look: {} },
+    patient: { svrScale: 1.28, ppScale: 3.36, age: 71, sex: 'F', weight: 66, vasoplegia: 1.65, hrBase: 82, rhythm: 'af', gcs: 14, look: {} },
     tick(e, dt) { const f = e.flags; if (f.lysed && !f.better && e.t - f.lysedT > 60) { f.better = true; e.say('Speech improving — NIHSS now 8.', 'good'); } },
     extraActions: [{ id: 'cta', name: 'CT angiogram (head & neck)' }, { id: 'thrombectomy', name: 'Refer for mechanical thrombectomy' }],
     onEvent(e, ev) {

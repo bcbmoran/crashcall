@@ -117,7 +117,7 @@
     return out;
   }
 
-  function hasVent(e) { return !!(e.p.ventilated || e.ga || e.mach); }
+  function hasVent(e) { return !!((e.p.ventilated && !e.p.handBag) || e.ga || e.mach); }
   function ventAlarms(e) {
     const p = e.p, out = [], f = e.flags || {};
     if (!hasVent(e)) return out;

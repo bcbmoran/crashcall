@@ -128,6 +128,7 @@
     id: 'em-trauma-pelvis', qrh: ['3-2'], title: 'Major trauma: pelvic fracture haemorrhage', field: 'EM', shock: 'Hypovolaemic (haemorrhagic)', difficulty: 3, setting: 'ed',
     eblExpected: 'Unstable (open-book) pelvic ring fracture: typically 1.5–2 L+, and the retroperitoneum can hold several litres — up to the whole blood volume.',
     stem: '34-year-old male motorcyclist, ~60 mph collision with a car. Pre-alert: "pelvic pain, HR 125, SBP 90". On arrival he is pale and clammy. Trauma team activated.',
+    ill: { hr: 28, on: (e) => (0.95 - e.p.vol) / 0.35 }, // tachycardia of shock: settles as volume is replaced
     patient: { age: 34, sex: 'M', weight: 80, vol: 0.6, bleed: 0.0011, coag: 0.5, hb: 108, lactate: 5.2, temp: 35.3, hrBase: 78, rrBase: 24, gcs: 14, look: { sweaty: true, legs: { left: { shortRot: true, bruise: true } } } },
     init(e) { e.flags.bleedMult = 1; },
     tick(e, dt) {

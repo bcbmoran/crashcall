@@ -327,18 +327,23 @@
     24: { col: 'yellow', hex: '#f2cf2a', flow: 20 },
     IO: { col: 'IO', hex: '#c0392b', flow: 60 },
   };
+  // what the airway and oxygen status box calls each device
+  S.O2_DEV = { o2_nc: 'Nasal cannulae 4 L/min', o2_mask: 'Simple face mask 6 L/min', o2_nrb: 'Non-rebreathe mask 15 L/min', hfno: 'High-flow nasal oxygen 60 L/min', jaw_thrust_cpap: 'CPAP with 100% oxygen', o2_off: 'Room air' };
   S.ACTIONS = [
     // Airway & breathing
     { id: 'o2_nc', name: 'Nasal cannulae 4 L/min', grp: 'Airway & breathing' },
+    { id: 'o2_mask', name: 'Simple face mask 6 L/min', grp: 'Airway & breathing', need: 'ownBreath' },
     { id: 'o2_nrb', name: 'Non-rebreathe mask 15 L/min', grp: 'Airway & breathing' },
     { id: 'hfno', name: 'High-flow nasal oxygen (FiO₂ 1.0)', grp: 'Airway & breathing' },
+    { id: 'o2_off', name: 'Stop oxygen (room air)', grp: 'Airway & breathing', need: 'onO2' },
     { id: 'airway_manoeuvre', name: 'Airway manoeuvres + adjunct (OPA/NPA)', grp: 'Airway & breathing' },
     { id: 'bvm', name: 'Bag-valve-mask ventilation (2-person)', grp: 'Airway & breathing' },
     { id: 'sga', name: 'Insert supraglottic airway', grp: 'Airway & breathing' },
     { id: 'rsi_ketamine', name: 'RSI: ketamine + rocuronium, intubate', grp: 'Airway & breathing' },
     { id: 'rsi_propofol', name: 'RSI: propofol + rocuronium, intubate', grp: 'Airway & breathing' },
     { id: 'fona', name: 'Front-of-neck airway (scalpel–bougie–tube)', grp: 'Airway & breathing' },
-    { id: 'vent_disconnect', name: 'Disconnect ventilator & decompress chest', grp: 'Airway & breathing', need: 'ventilated' },
+    { id: 'vent_connect', name: 'Connect to the ventilator', grp: 'Airway & breathing', need: 'handBag' },
+    { id: 'vent_disconnect', name: 'Disconnect the breathing system & decompress chest', grp: 'Airway & breathing', need: 'ventilated' },
     { id: 'needle_decompression', name: 'Needle decompression (4th/5th ICS AAL)', grp: 'Airway & breathing' },
     { id: 'thoracostomy', name: 'Finger thoracostomy', grp: 'Airway & breathing' },
     { id: 'chest_drain', name: 'Chest drain insertion', grp: 'Airway & breathing' },

@@ -121,7 +121,7 @@
     exam: (e) => ({ A: 'Patent.', B: resp(e) + ` ${e.p.effort < 0.6 && !e.p.ventilated ? 'Exhausted, SILENT CHEST.' : e.p.bronchEff > 0.3 ? 'Widespread wheeze, marked recession, unable to speak. PEF not possible.' : 'Mild wheeze, talking in sentences.'}`, C: circ(e), D: `${e.p.paco2 > 60 ? 'Drowsy.' : 'Alert, anxious.'}`, E: 'No rash. Afebrile.' }),
     inv: { bloods: (e) => pLabs(e, { k: 3.4 }), gas: true, ecg: {}, cxr: { media: 'cxr_normal', report: 'Hyperinflated, no pneumothorax.' }, ...noCT, pocus: [{ label: 'Lung ultrasound', media: 'us_sliding', report: 'Lung sliding bilaterally — no pneumothorax.' }] },
     critical: [
-      { text: 'Oxygen to SpO₂ 94–98% (face mask / nasal prongs)', check: (e) => e.p.fio2 >= 0.6 },
+      { text: 'Oxygen to SpO₂ 94–98% (face mask / nasal prongs)', check: (e) => Math.max(e.p.fio2, e.o2 ? e.o2.max : 0) >= 0.6 },
       { text: 'Oxygen-driven salbutamol 5 mg nebs, repeated every 20–30 min', check: (e) => e.count('salbutamol_neb') >= 2 },
       { text: 'Ipratropium 0.25 mg added to the nebs', check: (e) => e.did('ipratropium') },
       { text: 'Steroid: oral prednisolone 30–40 mg (> 5 y), or IV hydrocortisone 4 mg/kg if vomiting', check: (e) => any(e, 'prednisolone', 'hydrocortisone', 'dexamethasone') },
@@ -171,7 +171,7 @@
     inv: { bloods: (e) => pLabs(e, { extra: [['Mast cell tryptase', 'Sent (repeat at 1–2 h)']] }), gas: true, ecg: {}, cxr: { media: 'cxr_normal', report: 'Normal.' }, ...noCT, pocus: [{ label: 'IVC', media: 'us_ivc_flat', report: 'Collapsing IVC.' }] },
     critical: [
       { text: 'IM adrenaline 150 micrograms (age 6 months–6 years)', check: (e) => e.did('adrenaline_im') },
-      { text: 'High-flow oxygen', check: (e) => e.p.fio2 >= 0.6 },
+      { text: 'High-flow oxygen', check: (e) => Math.max(e.p.fio2, e.o2 ? e.o2.max : 0) >= 0.6 },
       { text: 'Fluid bolus 10 mL/kg', check: (e) => mlkg(e) >= 10 },
       { text: 'Repeat IM adrenaline after 5 min if no improvement', check: (e) => e.count('adrenaline_im') >= 2 || e.did('adrenaline') },
     ],
@@ -276,7 +276,7 @@
     exam: (e) => ({ A: e.flags.seizing ? 'Secretions, snoring; jaw clenched.' : 'Patent with positioning.', B: resp(e), C: circ(e), D: e.flags.seizing ? 'Generalised rhythmic jerking, eyes deviated, unresponsive.' : 'Post-ictal, responds to voice. Pupils equal.', E: `T ${e.p.temp.toFixed(1)} °C. Glucose ${e.p.glucose.toFixed(1)}. No rash.` }),
     inv: { bloods: (e) => pLabs(e, { extra: [['Ionised calcium', '1.18 mmol/L'], ['Magnesium', '0.84 mmol/L']] }), gas: true, ecg: {}, cxr: { media: 'cxr_normal', report: 'Normal.' }, ct: [{ label: 'CT head', media: 'ct_head', report: 'Normal.' }], pocus: [] },
     critical: [
-      { text: 'Airway manoeuvre + high-flow oxygen', check: (e) => e.p.fio2 >= 0.6 || any(e, 'airway_manoeuvre', 'bvm') },
+      { text: 'Airway manoeuvre + high-flow oxygen', check: (e) => Math.max(e.p.fio2, e.o2 ? e.o2.max : 0) >= 0.6 || any(e, 'airway_manoeuvre', 'bvm') },
       { text: 'Check glucose (blood gas / labs)', check: (e) => e.did('inv_gas') || e.did('inv_bloods') },
       { text: 'Second benzodiazepine (IV lorazepam 0.1 mg/kg)', check: (e) => e.flags.benzo >= 2 },
       { text: 'Second-line: levetiracetam 40 mg/kg (or phenytoin)', check: (e) => any(e, 'levetiracetam', 'phenytoin') },
@@ -421,7 +421,7 @@
     critical: [
       { text: 'Dexamethasone 0.15 mg/kg (0.6 mg/kg if severe)', check: (e) => any(e, 'dexamethasone', 'hydrocortisone') },
       { text: 'Nebulised adrenaline 0.4 mL/kg of 1:1000 (max 5 mL)', check: (e) => e.did('adrenaline_neb') },
-      { text: 'Oxygen', check: (e) => e.p.fio2 > 0.3 },
+      { text: 'Oxygen', check: (e) => Math.max(e.p.fio2, e.o2 ? e.o2.max : 0) > 0.3 },
       { text: 'Minimal handling (do not examine the throat)', check: (e) => !e.did('croup_examine') },
     ],
     targets: { spo2: 94 },
@@ -533,7 +533,7 @@
     exam: (e) => ({ A: 'Copious nasal secretions.', B: resp(e) + (e.flags.apnoea ? ' NOT BREATHING.' : ' Head bobbing, subcostal recession, widespread fine crackles and wheeze.'), C: circ(e), D: 'Lethargic, fontanelle normal.', E: `T ${e.p.temp.toFixed(1)} °C.` }),
     inv: { bloods: (e) => pLabs(e, {}), gas: true, ecg: {}, cxr: { media: 'cxr_normal', report: 'Hyperinflation, peribronchial cuffing, patchy atelectasis.' }, ...noCT, pocus: [{ label: 'Lung ultrasound', media: 'us_blines', report: 'Bilateral B-lines and subpleural consolidations.' }] },
     critical: [
-      { text: 'Oxygen / high-flow', check: (e) => e.p.fio2 > 0.3 },
+      { text: 'Oxygen / high-flow', check: (e) => Math.max(e.p.fio2, e.o2 ? e.o2.max : 0) > 0.3 },
       { text: 'Respond to apnoea (stimulate / bag-mask)', check: (e) => any(e, 'br_stimulate', 'bvm') },
       { text: 'CPAP for apnoeas / impending respiratory failure', check: (e) => e.flags.cpap },
       { text: 'Nasal suction', check: (e) => e.flags.suctioned },

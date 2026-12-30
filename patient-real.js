@@ -153,7 +153,7 @@
     else if (p.cvp > 14) add(`<path d="M${f1(mx + 9)} ${225 + 10 * s} C${f1(nx - 2)} ${225 + 8 * s} ${f1(nx + 4)} ${225 + 9 * s} ${f1(nx + 10)} ${225 + 6 * s}" stroke="${R.tone >= 3 ? '#2b2438' : '#5a5f94'}" stroke-width="${3 * s}" fill="none" opacity=".5" filter="url(#prB1)"/>` + label(nx - 4, 225 + 54 * s, '↑ JVP'));
     if (p.cvc) add(at([nx + 1, 225 + 13 * s], 25, `<rect x="-7" y="-5" width="17" height="11" rx="2" fill="#dfeaf2" opacity=".6"/><rect x="-1" y="-2.500" width="9" height="5" rx="2" fill="#2f62bd" filter="url(#prSh)"/>`) + ['#93b4ef', '#e8e8e8', '#d98a8a'].map((c, i) => `<path d="M${f1(nx + 9)} ${f1(225 + 14 * s + i)} C ${f1(nx + 40)} ${330 + i * 5}, 560 ${372 + i * 4}, 700 ${330 + i * 5}" stroke="${c}" stroke-width="1.700" fill="none"/>`).join(''));
     // ---- airway and oxygen
-    const byBag = p.sga && !p.ventilated && set !== 'theatre', vent = p.ventilated || p.sga, circ = `M${f1(mx + 3)} 225 C ${f1(mx + 26)} 222, ${f1(mx + 34)} 150, ${f1(mx - 6)} 118 S 170 96, 130 95`;
+    const byBag = p.handBag || (p.sga && !p.ventilated && set !== 'theatre'), vent = p.ventilated || p.sga, circ = `M${f1(mx + 3)} 225 C ${f1(mx + 26)} 222, ${f1(mx + 34)} 150, ${f1(mx - 6)} 118 S 170 96, 130 95`;
     if (vent) {
       if (byBag) { const x = mx + 10 * s; add(`<g filter="url(#prSh)"><rect x="${f1(x)}" y="221" width="${12 * s}" height="8" rx="2" fill="#dfe6ea"/><ellipse cx="${f1(x + 30 * s)}" cy="225" rx="${21 * s}" ry="${12 * s}" fill="#7fb7c9" opacity=".94"/></g>`); } // hand-ventilated: a bag, not the ventilator
       else add(tube(circ, '#a9c6e4', 8.5, 0.5) + `<path d="${circ}" stroke="#5f86b3" stroke-width="8.500" stroke-dasharray="1.200 3" fill="none" opacity=".45"/>`);

@@ -322,7 +322,7 @@
   // =====================================================================
   add({
     id: 'an-anaphylaxis', qrh: ['3-1'], title: 'Anaphylaxis after induction', field: 'Anaes', shock: 'Distributive (anaphylactic)', difficulty: 2, setting: 'theatre',
-    stem: '45-year-old woman for elective laparoscopic cholecystectomy. Induction: propofol, fentanyl, rocuronium; co-amoxiclav given; gelatin infusion started. Two minutes later: BP 62/30, HR 135, rising airway pressures, flushed.',
+    stem: '45-year-old woman for elective laparoscopic cholecystectomy. Induction: propofol, fentanyl, rocuronium; co-amoxiclav given; gelatin infusion started. Two minutes later: BP 80/48, HR 135, rising airway pressures, flushed.',
     patient: { age: 45, sex: 'F', weight: 70, ventilated: true, fio2: 0.5, peep: 5, ventRR: 12, effort: 0, med: 0.85, bronchBase: 0.6, hrBase: 90, look: { urticaria: true, flush: 0.7, surgField: 'upper' } },
     init(e) { e.flags.paralysed = true; S.anaphylaxisTick(e, 0, 0); },
     tick(e, dt) { S.anaphylaxisTick(e, dt, e.did('stop_trigger') ? 0.0011 : 0.0018); },

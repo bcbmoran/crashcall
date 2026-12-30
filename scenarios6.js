@@ -71,7 +71,7 @@
   add({
     id: 'em-sdh-doac', title: 'Elderly fall on an anticoagulant', field: 'EM', shock: null, category: 'Neurotrauma', difficulty: 2, setting: 'ed',
     stem: '84-year-old woman tripped at home and hit her head 3 hours ago. On apixaban for AF. Initially GCS 15; now drowsy and repetitive. BP 168/88.',
-    patient: { age: 84, sex: 'F', weight: 58, vasoplegia: 1.2, gcs: 13, rhythm: 'af', fixedRate: 88, look: { wound: true } },
+    patient: { svrScale: 1.25, ppScale: 2.25, age: 84, sex: 'F', weight: 58, vasoplegia: 1.2, gcs: 13, rhythm: 'af', fixedRate: 88, look: { wound: true } },
     tick(e, dt) {
       const p = e.p, f = e.flags;
       const rate = f.neuro ? -0.02 : f.reversed ? 0.002 : 0.02;
@@ -114,7 +114,7 @@
     id: 'em-elderly-trauma', title: 'Elderly pedestrian struck by a car', field: 'EM', shock: 'Hypovolaemic (haemorrhagic)', difficulty: 3, setting: 'ed',
     eblExpected: 'Pelvic fracture (1.5–2 L+) plus femoral shaft fracture (1–1.5 L): roughly 2.5–3.5 L combined — a large share of an older adult’s ~5 L blood volume.',
     longBone: { site: 'left femoral shaft', side: 'left', traction: false, bleedCut: 0.25, painHr: 4, why: 'Trauma lead: “Not a traction splint — he has a pelvic ring fracture, and traction can displace it. Binder first, then a vacuum splint or strap the legs together.”' },
-    stem: '79-year-old man struck by a car at low speed. Complaining of pelvic and left thigh pain. HR 72, BP 104/66 — “looks stable”. He takes bisoprolol and ramipril.',
+    stem: '79-year-old man struck by a car at low speed. Complaining of pelvic and left thigh pain. HR 72, BP 94/58 — “looks stable”. He takes bisoprolol and ramipril.',
     patient: { age: 79, sex: 'M', weight: 72, vol: 0.76, bleed: 0.0008, hrBase: 64, hrGain: 12, baro: 0.6, lactate: 5.6, hb: 104, look: { wound: true, legs: { left: { shortRot: true, bruise: true } } } },
     tick(e, dt) { if (e.flags.ctrl) e.p.bleed = toward(e.p.bleed, 0, 0.05, dt); else if (e.flags.binder) e.p.bleed = Math.max(0.0005, e.p.bleed - 0.00002 * dt); },
     onEvent(e, ev) {
@@ -245,7 +245,7 @@
   add({
     id: 'em-stab-tamponade', title: 'Stab wound over the heart', field: 'EM', shock: 'Obstructive (tamponade)', difficulty: 3, setting: 'ed',
     eblExpected: 'Only 100–200 mL of acute pericardial blood is enough to cause tamponade — the problem is pressure, not volume.',
-    stem: '30-year-old man with a single stab wound just left of the sternum. Agitated, then drowsy. HR 132, BP 78/60, distended neck veins. Chest clear bilaterally.',
+    stem: '30-year-old man with a single stab wound just left of the sternum. Agitated, then drowsy. HR 128, BP 64/52, distended neck veins. Chest clear bilaterally.',
     patient: { age: 30, sex: 'M', weight: 78, obstruct: 0.52, vol: 0.9, bleed: 0.0002, lactate: 4.0, look: { wound: true } },
     tick(e, dt) { const p = e.p; if (!e.flags.relieved) p.obstruct = Math.min(0.8, p.obstruct + 0.001 * dt); else p.obstruct = 0; },
     extraActions: [{ id: 'clamshell', name: 'Resuscitative clamshell thoracotomy (ED)' }],
@@ -489,7 +489,7 @@
     critical: [
       { text: 'PPE and decontamination', check: (e) => e.flags.ppe },
       { text: 'Atropine — doubling doses until atropinised (≥ 8 mg here)', check: (e) => e.total('atropine') >= 8000 },
-      { text: 'Oxygen / airway support', check: (e) => e.p.fio2 >= 0.6 },
+      { text: 'Oxygen / airway support', check: (e) => Math.max(e.p.fio2, e.o2 ? e.o2.max : 0) >= 0.6 },
       { text: 'TOXBASE / NPIS advice', check: (e) => e.flags.tox },
     ],
     targets: { map: 65, spo2: 92, hrMin: 80 },
@@ -514,8 +514,8 @@
   // =====================================================================
   add({
     id: 'em-adder-bite', title: 'Snake bite on a country walk', field: 'EM', shock: 'Distributive (envenomation)', difficulty: 2, setting: 'ed',
-    stem: '32-year-old woman bitten on the ankle by a snake (zig-zag markings) while walking in the New Forest 45 minutes ago. Vomiting, abdominal pain, faint, lips swelling. Leg swollen to the knee. BP 76/40.',
-    patient: { age: 32, sex: 'F', weight: 60, vasoplegia: 0.5, venodil: 0.18, leak: 0.0007, lactate: 3.2, look: { facialOedema: true, legs: { left: { bite: true, swollen: true } } } },
+    stem: '32-year-old woman bitten on the ankle by a snake (zig-zag markings) while walking in the New Forest 45 minutes ago. Vomiting, abdominal pain, faint, lips swelling. Leg swollen to the knee. BP 84/44.',
+    patient: { svrScale: 0.66, ppScale: 0.78, age: 32, sex: 'F', weight: 60, vasoplegia: 0.5, venodil: 0.18, leak: 0.0007, lactate: 3.2, look: { facialOedema: true, legs: { left: { bite: true, swollen: true } } } },
     tick(e, dt) { const p = e.p; if (e.flags.av) { p.vasoplegia = toward(p.vasoplegia, 0.92, 0.01, dt); p.venodil = toward(p.venodil, 0, 0.01, dt); p.leak = 0.0001; } else p.vasoplegia = Math.max(0.35, p.vasoplegia - 0.0002 * dt); },
     extraActions: [{ id: 'av_vipera', name: 'ViperaTAb antivenom 8 mL IV' }, { id: 'av_tox', name: 'TOXBASE / NPIS' }, { id: 'av_immob', name: 'Immobilise and elevate limb; mark swelling' }],
     onEvent(e, ev) {

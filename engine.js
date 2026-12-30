@@ -40,7 +40,7 @@
     extraAcid: 0, bicarb: 0, coag: 0, pulmOedema: 0, oedemaProne: 0.5, pregnant: false,
     artLine: false, cvc: false, gcs: 15, conscious: 'Alert',
     // paediatric scaling & misc (defaults = adult)
-    paed: false, svScale: 1, svrScale: 1, mapNormal: 82, coRef: 5.6, hrGain: 65, mapArrest: 38, hrAlarm: [45, 140], stress: 0, arrested: false, monitorOff: false,
+    paed: false, svScale: 1, svrScale: 1, ppScale: 1, mapNormal: 82, coRef: 5.6, hrGain: 65, mapArrest: 38, hrAlarm: [45, 140], stress: 0, arrested: false, monitorOff: false,
     ecg: { st: 0, tPeak: 1, qrsW: 1, p: 1 },
     look: {},
     // state
@@ -321,6 +321,7 @@
     doAction(id, opts) {
       if (this.outcome) return;
       const a = S.actionById[id] || (this.scn.extraActions || []).find((x) => x.id === id) || { id, name: id };
+      if (this.tubed === undefined) this.tubed = !!this.p.ventilated;
       this.mark(id);
       this.emit({ type: 'action', id, text: a.name, kind: 'act' });
       if (id === 'resite_iv') {
@@ -329,11 +330,32 @@
         return;
       }
       if (id === 'reposition_tube' && this.flags.tubeDisplaced) { this.flags.tubeDisplaced = false; this.p.tubeOK = true; this.flags.oesoT = null; this.say('Tube had slipped out to the cords — repositioned under direct vision, EtCO₂ trace back, tube re-secured.', 'good'); return; }
-      if (this.flags.o2Off && ['o2_nc', 'o2_nrb', 'hfno', 'jaw_thrust_cpap', 'bvm'].includes(id)) this.flags.o2Off = 0;
+      if (this.flags.o2Off && ['o2_nc', 'o2_mask', 'o2_nrb', 'hfno', 'jaw_thrust_cpap', 'bvm', 'o2_off'].includes(id)) this.flags.o2Off = 0;
+      if (['o2_nc', 'o2_mask', 'o2_nrb', 'o2_off'].includes(id)) this.flags.hfno = false; // changing device takes the high-flow nasal oxygen off
       const r = this.react({ type: 'action', id, opts });
       if (!r || !r.handled) this.defaultAction(id, opts);
+      this.tubeCheck(); const dev = S.O2_DEV[id]; if (dev) this.flags.o2dev = { name: dev, fio2: this.p.fio2 }; this.o2Track(0);
       if (this.mach) S.Theatre.onAction(this, id);
     }
+    // A new tube is hand-ventilated with a bag until someone chooses to connect the ventilator. p.ventilated still means "tube in and ventilated";
+    // p.handBag says how. Patients who start on a ventilator stay on it, and theatre cases use the anaesthetic machine.
+    tubeCheck(dt) {
+      const p = this.p, now = !!p.ventilated;
+      if (this.tubed === undefined) this.tubed = now;
+      if (now !== this.tubed) { this.tubed = now; p.handBag = now && !this.scn.ga && !this.mach && this.scn.setting !== 'theatre'; this.bagT = 0; }
+      if (p.handBag && dt && !p.arrested && this.canVent() && (this.bagT += dt) >= 45 && !this.bagAsked) { this.bagAsked = true; this.say('Nurse: "I\'m still bagging by hand. Do you want to connect the ventilator?"', 'warn'); }
+    }
+    // Oxygen: remembers the most given, and what happened to SpO₂ once a high concentration was turned down (used in the debrief)
+    o2Track(dt) {
+      const p = this.p, o = this.o2 || (this.o2 = { max: 0, over: 0, last: p.fio2, sat: p.spo2, down: null }); o.max = Math.max(o.max, p.fio2);
+      if (p.arrested || this.mach || this.scn.ga || this.scn.setting === 'theatre') { o.last = p.fio2; o.sat = p.spo2; if (p.arrested) o.down = null; return; }
+      if (p.fio2 < o.last - 0.04 && o.max >= 0.6 && o.sat >= 94 && !this.flags.o2Off) { if (!o.down) o.down = { from: o.last, sat: o.sat, t: this.t, min: 100 }; }
+      else if (p.fio2 >= 0.6 && p.fio2 > o.last + 0.04) o.down = null; // turned back up
+      if (o.down) o.down.min = Math.min(o.down.min, p.spo2);
+      else if (dt && p.fio2 >= 0.6 && p.spo2 > 98) { o.over += dt; if (o.over >= 45 && !o.asked && this.L.id === 'junior' && !p.ventilated && !p.assisted && this.scn.id !== 'em-major-burns' && !this.scn.tutorial) { o.asked = true; this.say(`Nurse: "SpO₂ is ${p.spo2}% on high-flow oxygen. Do you want to turn it down?"`, 'info'); } }
+      o.last = p.fio2; o.sat = p.spo2;
+    }
+    canVent() { const k = this.scn.kit; return !/community|home/.test(this.scn.setting || '') && !(k && k.actions && !k.actions.includes('vent_connect')); }
     vtRef() { const p = this.p; return 7 * (p.paed ? p.weight : Math.min(p.weight, p.sex === 'F' ? 60 : 70)); } // ~7 mL/kg ideal body weight
     setVent(k, v) {
       const p = this.p; p[k] = v;
@@ -371,11 +393,13 @@
       const msg = (t, k) => this.say(t, k || 'info');
       switch (id) {
         case 'o2_nc': if (!p.ventilated) { p.fio2 = 0.32; p.lastFio2 = p.fio2; } msg('Nasal cannulae on at 4 L/min.'); break;
+        case 'o2_mask': if (!p.ventilated) { p.fio2 = 0.45; p.lastFio2 = p.fio2; } msg('Simple face mask on, 6 L/min.'); break;
+        case 'o2_off': p.fio2 = 0.21; p.lastFio2 = 0.21; msg('Oxygen turned off: breathing room air. Keep watching the SpO₂.'); break;
         case 'o2_nrb': if (!p.ventilated) { p.fio2 = 0.8; p.lastFio2 = p.fio2; } msg('Non-rebreathe mask on, 15 L/min.'); break;
         case 'hfno': if (!p.ventilated) { p.fio2 = 0.95; p.lastFio2 = p.fio2; this.flags.hfno = true; } msg('High-flow nasal oxygen running at 60 L/min, FiO₂ 1.0.'); break;
         case 'airway_manoeuvre': msg('Head tilt–chin lift / jaw thrust performed and adjunct inserted.'); break;
         case 'bvm':
-          if (p.ventilated && p.tubeOK !== false && !this.flags.tubeDisplaced && !this.flags.oesoT) { msg('A tracheal tube is already in and being ventilated, so the facemask is not needed.'); break; }
+          if (p.ventilated && p.tubeOK !== false && !this.flags.tubeDisplaced && !this.flags.oesoT) { msg(p.handBag ? 'A tracheal tube is already in: the bag is attached to it.' : 'A tracheal tube is already in and connected to the ventilator, so the facemask is not needed.'); break; }
           if (p.sga && p.airwayPatent) { msg('The supraglottic airway is already in: the bag is attached to it, with good chest rise.'); break; }
           if (p.airwayPatent) { p.assisted = true; p.fio2 = 1; p.lastFio2 = 1; this.flags.airway = this.flags.airway || 'bvm'; msg('Two-person BVM ventilation with good chest rise.', 'good'); }
           else msg('Unable to ventilate — no chest rise despite optimal technique.', 'bad');
@@ -397,16 +421,17 @@
             : { eff: { svr: [0.08, 0.3], hr: [8, 0.3], contract: [-0.08, 0.3], ven: [-0.1, 0.3] }, half: 200, onset: 5, catechol: false };
           pl.depot += 1;
           this.anaesSuppress = prop ? 0.7 : 0.35;
-          msg(`${prop ? 'Propofol' : 'Ketamine'} + rocuronium given. Grade 1 view, tube passed, capnography confirmed. Ventilated FiO₂ 1.0, PEEP 5.`, 'good');
+          msg(`${prop ? 'Propofol' : 'Ketamine'} + rocuronium given. Grade 1 view, tube passed, capnography confirmed. ${this.scn.setting === 'theatre' ? 'Ventilated FiO₂ 1.0, PEEP 5.' : 'Hand-ventilating with a bag on 100% O₂.'}`, 'good');
           break;
         }
         case 'fona':
           p.ventilated = true; p.airwayPatent = true; p.effort = 0; p.fio2 = 1; p.lastFio2 = 1; p.assisted = false; this.flags.airway = 'fona';
           msg('Scalpel–bougie–tube cricothyroidotomy performed. Cuffed 6.0 tube, capnography confirms placement.', 'good');
           break;
+        case 'vent_connect': p.handBag = false; msg(`Ventilator connected: FiO₂ ${p.fio2.toFixed(2)}, RR ${p.ventRR}, PEEP ${p.peep}. Check the settings suit this patient.`, 'good'); break;
         case 'vent_disconnect':
           if (!p.ventilated) { msg('Patient is not ventilated.'); break; }
-          p.autoPEEP = 0; msg('Ventilator disconnected for 30 s with chest compression — prolonged expiration heard.'); break;
+          p.autoPEEP = 0; msg((p.handBag ? 'Bag' : 'Ventilator') + ' disconnected for 30 s with chest compression — prolonged expiration heard.'); break;
         case 'needle_decompression': case 'thoracostomy':
           msg('No rush of air. You may have created a pneumothorax — SpO₂ dipping.', 'bad'); this.harm('Chest decompression without evidence of tension pneumothorax'); p.shunt = Math.min(0.5, p.shunt + 0.08); if (p.ventilated) p.obstruct = Math.min(0.5, p.obstruct + 0.08); break;
         case 'chest_drain': msg('Chest drain inserted — no air, but fresh blood in the tubing (intercostal vessel injury).', 'bad'); this.harm('Unindicated chest drain'); p.bleed += 0.0002; this.after(60, (en) => { en.p.bleed = Math.max(0, en.p.bleed - 0.0002); }); break;
@@ -516,7 +541,7 @@
       }
     }
 
-    settle() { for (let i = 0; i < 300; i++) this.haemo(0.1, true); }
+    settle() { this.map0 = 0; for (let i = 0; i < 300; i++) this.haemo(0.1, true); this.map0 = this.p.map; }
 
     haemo(dt, settling) {
       const p = this.p;
@@ -569,6 +594,8 @@
       const cvp = clamp(1 + 6 * preload + p.obstruct * 16 + Math.max(0, 1 - contractEff) * 6 + (p.ventilated ? p.peep * 0.4 : 0) + p.autoPEEP * 0.6 + (p.cvpExtra || 0), 0, 30);
       let map = (co * svrRel * 1100 * p.svrScale) / 80 + 0.3 * cvp;
       let pp = clamp((sv / p.svScale) * 0.6 * Math.pow(1 / svrRel, 0.25), 5, 90);
+      // a hypertensive opening pulse pressure narrows again as the pressure comes under control
+      const hi = this.map0 > p.mapNormal + 15 ? clamp((map - p.mapNormal) / (this.map0 - p.mapNormal), 0, 1) : 1; pp *= 1 + (p.ppScale - 1) * hi; if (p.ppScale > 1) pp = Math.min(pp, 115); // svrScale and ppScale set a case's opening BP to match its handover
       let coOut = co;
       if (p.arrested) {
         const cpr = this.flags.cpr;
@@ -650,6 +677,7 @@
       this.t += dt;
       this.stepPools(dt);
       if (S.Capno) S.Capno.track(this, dt);
+      this.tubeCheck(dt); this.o2Track(dt);
       // timers
       const due = this.timers.filter((x) => x.at <= this.t);
       this.timers = this.timers.filter((x) => x.at > this.t);

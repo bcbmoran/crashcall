@@ -20,7 +20,7 @@
   add({
     id: 'em-blunt-aortic', title: 'Chest pain after a high-speed crash', field: 'EM', shock: null, category: 'Vascular', difficulty: 3, setting: 'ed',
     stem: '44-year-old woman, restrained driver in a 70 mph head-on collision; prolonged extrication. Interscapular and central chest pain out of proportion to her injuries, and she feels "like something tore". Agitated and in pain. HR 112, BP 168/94. Trauma CT is available now.',
-    patient: { age: 44, sex: 'F', weight: 68, vol: 0.95, bleed: 0.00005, hrBase: 96, rrBase: 26, lactate: 2.2, effort: 0.85, fio2: 0.8, gcs: 15, look: { sweaty: true } },
+    patient: { svrScale: 0.85, ppScale: 2.24, age: 44, sex: 'F', weight: 68, vol: 0.95, bleed: 0.00005, hrBase: 96, rrBase: 26, lactate: 2.2, effort: 0.85, fio2: 0.8, gcs: 15, look: { sweaty: true } },
     stableFor: 35,
     extraActions: [
       { id: 'ba_impulse', name: 'Impulse control: start an esmolol infusion titrated to heart rate < 90 and systolic < 110 (β-blocker first, then a vasodilator)', primary: true },
@@ -141,6 +141,7 @@
     eblExpected: 'A stab wound injuring a mesenteric or splenic vessel can bleed 1.5–2.5 L into the abdomen within the first hour.',
     bloodLoss: 'visible', bloodLossStart: 900,
     stem: '26-year-old man stabbed once in the left upper abdomen 20 minutes ago. A loop of small bowel is protruding through the wound. He is pale and frightened. HR 126, BP 88/54. Police are with him.',
+    ill: { hr: 30, on: (e) => (0.95 - e.p.vol) / 0.25 }, // tachycardia of shock: settles as volume is replaced
     patient: { age: 26, sex: 'M', weight: 76, vol: 0.7, bleed: 0.0016, hb: 108, coag: 0.15, lactate: 4.1, hrBase: 80, rrBase: 26, look: { sweaty: true, wound: true } },
     extraActions: [
       { id: 'sa_cover', name: 'Cover the exposed bowel with warm saline-soaked gauze and an occlusive dressing', primary: true, show: (e) => !e.flags.covered },
@@ -243,7 +244,7 @@
   add({
     id: 'em-cord-injury', title: 'Neck injury with weak arms and legs', field: 'EM', shock: 'Distributive (neurogenic)', difficulty: 3, setting: 'ed',
     stem: '52-year-old man dived into shallow water and struck his head. He cannot move his legs and has weak arms. Warm, dry peripheries. HR 46, BP 78/44. Breathing shallowly: "I can\'t get a deep breath."',
-    patient: { age: 52, sex: 'M', weight: 80, vol: 0.98, vasoplegia: 0.45, hrBase: 48, rrBase: 22, effort: 0.55, shunt: 0.1, temp: 35.4, tempRate: -0.0015, lactate: 2.0, gcs: 15, look: { collar: true } },
+    patient: { baro: 0.06, svrScale: 2.12, ppScale: 0.49, age: 52, sex: 'M', weight: 80, vol: 0.98, vasoplegia: 0.45, hrBase: 52, rrBase: 22, effort: 0.55, shunt: 0.1, temp: 35.4, tempRate: -0.0015, lactate: 2.0, gcs: 15, look: { collar: true } },
     stableFor: 35,
     extraActions: [
       { id: 'ci_vc', name: 'Measure vital capacity at the bedside', repeat: true, primary: true },
@@ -267,7 +268,7 @@
         p.shunt = clamp(0.1 + (1500 - f.vc) / 6000, 0.1, 0.3);
       } else { p.shunt = toward(p.shunt, 0.08, 0.03, dt); }
       // Unopposed vagal tone unless treated
-      p.hrBase = f.chrono ? 72 : 48;
+      p.hrBase = f.chrono ? 76 : 52;
       if (e.did('ci_warm') || e.did('warming')) p.tempRate = Math.max(p.tempRate, 0.0025);
       else p.tempRate = Math.min(p.tempRate, -0.0012);
       if (p.temp < 34.5 && !f.coldSaid) { f.coldSaid = true; e.say('Core temperature is drifting down — he cannot vasoconstrict or shiver below the level of the lesion.', 'warn'); }
@@ -482,10 +483,12 @@
   // =====================================================================
   // B11. Stable (tolerated) ventricular tachycardia
   // =====================================================================
+  // em-stable-vt: back in sinus rhythm (the opening BP scaling is for the VT, so it fades)
+  const sinus = (e, how) => { const p = e.p; p.rhythm = 'sinus'; p.hrBase = 87; p.contract = 0.72; p.svrScale = Math.min(p.svrScale, 1.1); p.ppScale = 1.5; e.flags.conv = how; };
   add({
     id: 'em-stable-vt', title: 'Broad-complex tachycardia, no adverse features', field: 'EM', shock: 'Cardiogenic (arrhythmia)', difficulty: 2, setting: 'ed', als: true, arrestLimit: 420,
     stem: '63-year-old man with a previous anterior myocardial infarction (ejection fraction 35%). Palpitations and mild chest tightness for an hour. Monitor: regular broad-complex tachycardia at 168/min. He is alert, talking in full sentences, BP 112/70. This is the stable arm of the tachycardia algorithm.',
-    patient: { age: 63, sex: 'M', weight: 88, rhythm: 'vt', fixedRate: 168, contract: 0.72, k: 3.4, hrBase: 76, rrBase: 20, lactate: 1.8, gcs: 15, look: {} },
+    patient: { svrScale: 1.62, ppScale: 3.22, age: 63, sex: 'M', weight: 88, rhythm: 'vt', fixedRate: 168, contract: 0.72, k: 3.4, hrBase: 76, rrBase: 20, lactate: 1.8, gcs: 15, look: {} },
     stableFor: 30,
     extraActions: [
       { id: 'vt_adverse', name: 'Assess for adverse features: shock, syncope, myocardial ischaemia, heart failure', primary: true },
@@ -500,16 +503,17 @@
     },
     tick(e, dt) {
       const p = e.p, f = e.flags;
-      if (p.rhythm !== 'vt') return;
+      if (p.rhythm !== 'vt') { if (f.conv) { const k = Math.min(1, dt / 8); p.svrScale += (1 - p.svrScale) * k; p.ppScale += (1.3 - p.ppScale) * k; } return; }
       // Tolerated at first, but the longer it runs the worse the filling and the ischaemia.
       p.contract = Math.max(0.42, p.contract - 0.00055 * dt);
-      if (!f.adverse && (p.map < 65 || e.t > 150)) {
-        f.adverse = true;
+      if (!f.adverse && (p.map < 65 || p.sbp < 90 || e.t > 150)) { // systolic below 90 is an adverse feature (RCUK)
+        f.adverse = true; f.svr0 = p.svrScale;
         e.say('He has become clammy and light-headed, with worsening chest pain — adverse features are now present. Move to synchronised cardioversion under sedation.', 'bad');
       }
+      if (f.adverse) p.svrScale = Math.max(f.svr0 * 0.8, p.svrScale - f.svr0 * 0.01 * dt); // the pressure falls as he decompensates
       // Amiodarone converts after it has had time to work.
       if (f.amioAt && e.t >= f.amioAt && p.rhythm === 'vt') {
-        p.rhythm = 'sinus'; p.hrBase = 86; p.contract = 0.72; f.conv = 'amiodarone';
+        sinus(e, 'amiodarone');
         e.say('Rhythm converts to sinus at 86/min with the amiodarone. He feels much better.', 'good');
       }
       if (p.map < 34) p.pulseless = true;
@@ -527,8 +531,8 @@
           case 'sync_dc': {
             if (p.rhythm !== 'vt') return { handled: true, harm: p.rhythm === 'sinus' ? 'DC cardioversion for sinus rhythm' : undefined, msg: 'He is no longer in VT.' };
             if (!any(e, 'ketamine', 'midazolam', 'propofol')) e.harm('Synchronised cardioversion of a conscious patient without sedation');
-            if (!f.adverse) return { handled: true, msg: 'Shock delivered — he converts to sinus rhythm, but cardioverting a stable patient without trying drug treatment first exposes him to the risks of sedation unnecessarily. In the stable arm, drugs come first.', kind: 'warn', harm: 'Immediate cardioversion in a stable patient with no adverse features' };
-            p.rhythm = 'sinus'; p.hrBase = 88; p.contract = 0.72; f.conv = 'dc';
+            if (!f.adverse) { sinus(e, 'dc'); return { handled: true, msg: 'Shock delivered — he converts to sinus rhythm, but cardioverting a stable patient without trying drug treatment first exposes him to the risks of sedation unnecessarily. In the stable arm, drugs come first.', kind: 'warn', harm: 'Immediate cardioversion in a stable patient with no adverse features' }; }
+            sinus(e, 'dc');
             return { handled: true, msg: 'Synchronised shock under sedation — sinus rhythm restored. Up to three attempts, then amiodarone 300 mg and a further shock.', kind: 'good' };
           }
           case 'defib':
