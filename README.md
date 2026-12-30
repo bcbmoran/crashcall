@@ -54,5 +54,8 @@ Adding a scenario = adding an object to `js/scenarios*.js` (patient parameters, 
 ## QRH acknowledgement
 Summaries of the Association of Anaesthetists *Quick Reference Handbook* (June 2023) are brief paraphrases for orientation only, with links to the official document. The QRH is © Association of Anaesthetists and licensed under CC BY-NC-SA 4.0. Always use the current official version: https://anaesthetists.org/Quick-Reference-Handbook
 
+## 3D model credits
+The models in `models3d/` (telehandler, clinician doing CPR, drug trolley, defibrillator) were made with [Meshy](https://www.meshy.ai) on its free plan and are CC BY 4.0. They were then reduced, coloured and packed into a small binary format by our own scripts; `bay3d-scenes.js` reads them.
+
 ## Image credits
 All X-ray, CT and ultrasound media are hot-linked from Wikimedia Commons under their original licences (CC0, CC BY, CC BY-SA). Authors include Hellerhoff, James Heilman MD, Mikael Häggström, Nevit Dilmen, Ben Smith, CardioNetworks/ECHOpedia, Gargani L (Cardiovasc Ultrasound 2011), Gillman L et al. (Scand J Trauma Resusc Emerg Med 2009), Shafiq Q et al., Hansen KL et al., and others — full attribution is shown alongside each image in the app and listed in `js/media.js`.

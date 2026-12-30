@@ -64,7 +64,8 @@
     [[-3.34, -0.88], [-2.26, -0.88], [-3.34, -0.12], [-2.26, -0.12]].forEach(([x, z]) => m.add(dark, box(0.06, 1.2, 0.06, 0.01), at(x, 1.62, z)));
     m.add(glass, box(1.02, 1.05, 0.012, 0), at(-2.8, 1.65, -0.9)).add(glass, box(0.012, 1.05, 0.7, 0), at(-2.25, 1.65, -0.5)).add(mat('leather', '#22262b'), box(0.42, 0.5, 0.42, 0.06), at(-3.0, 1.35, -0.5));
     const lugs = []; [-3.65, -2.05].forEach((x) => [-0.84, 0.84].forEach((z) => { m.add(tyre, cyl(0.5, 0.36, 40), at(x, 0.5, z, PI / 2)).add(paint, cyl(0.27, 0.37, 28), at(x, 0.5, z, PI / 2)).add(dark, cyl(0.08, 0.39, 16), at(x, 0.5, z, PI / 2)); for (let i = 0; i < 18; i++) lugs.push(at(x + Math.cos(i / 18 * 2 * PI) * 0.5, 0.5 + Math.sin(i / 18 * 2 * PI) * 0.5, z + (i & 1 ? 0.09 : -0.09), 0, 0, i / 18 * 2 * PI)); })); m.inst(tyre, box(0.06, 0.07, 0.2, 0.01), lugs);
-    body.add(m.build()); body.rotation.x = PI / 2; body.position.set(0, 1.04, -1.2);
+    body.rotation.x = PI / 2; body.position.set(0, 1.04, -1.2); const plain = () => { if (!b.dead) body.add(m.build()); };
+    model(b, 'telehandler').then((d) => { if (b.dead) return; const t = build(d); t.scale.setScalar(2.7); t.rotation.y = PI; t.position.set(-2.55, 1.03, 0); body.add(t); b.g.r.shadowMap.needsUpdate = true; }).catch((e) => { console.warn('Telehandler:', e.message); plain(); });
     // boom and bucket: these are what pin him
     const boom = new T.Group(), k = new T.Batch(); // origin = rear pivot
     k.add(paint, box(2.5, 0.28, 0.3, 0.03), at(1.25, 0, 0)).add(steel, box(1.3, 0.21, 0.23, 0.02), at(2.85, 0, 0)).add(steel, rod([0.6, -0.02, 0.24], [2.3, -0.05, 0.2], 0.035)).add(dark, rod([0.3, -0.02, 0.24], [1.2, -0.03, 0.22], 0.055));
@@ -244,9 +245,56 @@
     step(dt, on) { this.k += ((on ? 1 : 0) - this.k) * (this.b.still ? 1 : Math.min(1, dt * 2.2)); this.g.visible = this.k > 0.04 && !!this.top; if (!this.top) return; this.warp(Math.round(this.k * 12) / 12); const press = this.b.still ? 0 : 0.004 * Math.sin(this.b.time * 1.6), k = this.k, dr = this.b.kind === 'theatre' ? 0.03 : 0; this.g.children.forEach((w) => { const z = this.top.z + 0.07 + w.userData.z, x = -0.115 + 0.045 * k + press, y = this.b.body.surf(-0.115, z, 0.025).y; w.position.set(x - (1 - k) * 0.15, y + 0.02 + dr + (1 - k) * 0.2, z); }); }
   }
 
+  // ---------- ready-made models (made with Meshy, coloured and shrunk by us; see models3d/) ----------
+  const models = {};
+  function model(b, name) {
+    return models[name] || (models[name] = fetch((b.o.base || '') + 'models3d/' + name + '.bin?v=1').then((r) => { if (!r.ok) throw new Error(name + ' ' + r.status); return r.arrayBuffer(); }).then((buf) => {
+      const d = new DataView(buf); if (d.getUint32(0) !== 0x43434d31) throw new Error(name + ' is not a model'); const n = d.getUint32(4, true), t = d.getUint32(8, true), lo = [12, 16, 20].map((i) => d.getFloat32(i, true)), s = d.getFloat32(24, true); let o = 28;
+      const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), col = new Float32Array(n * 3), rw = new Float32Array(n * 2), lin = (c) => (c /= 255) <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+      for (let k = 0; k < 3; k++) for (let i = 0; i < n; i++, o += 2) pos[i * 3 + k] = lo[k] + d.getUint16(o, true) / 65535 * s;
+      for (let k = 0; k < 3; k++) for (let i = 0; i < n; i++) nor[i * 3 + k] = d.getInt8(o++) / 127;
+      for (let k = 0; k < 3; k++) for (let i = 0; i < n; i++) col[i * 3 + k] = lin(d.getUint8(o++));
+      for (let k = 0; k < 2; k++) for (let i = 0; i < n; i++) rw[i * 2 + k] = d.getUint8(o++) / 255;
+      o += o & 1; return { pos, nor, col, rw, idx: Array.from(new Uint16Array(buf, o, t * 3)) };
+    }).catch((e) => { delete models[name]; throw e; }));
+  }
+  function build(m, paint) { // each bay gets its own copy, so it can be thrown away with the bay
+    let col = m.col; if (paint) { const c = new T.Color(paint); col = m.col.slice(); for (let i = 0; i < m.rw.length; i += 2) if (Math.abs(m.rw[i] - 0.4) < 0.002) { const k = i / 2 * 3; col[k] = c.r; col[k + 1] = c.g; col[k + 2] = c.b; } } // 0.4 marks the painted cabinet of the trolley
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Attr(m.pos, 3)); g.setAttribute('normal', new T.Attr(m.nor, 3)); g.setAttribute('color', new T.Attr(col, 3)); g.setAttribute('aRW', new T.Attr(m.rw, 2)); g.setIndex(m.idx);
+    const u = { value: 0 }, t = new T.Physical({ vertexColors: true, roughness: 1, side: T.Double });
+    t.onBeforeCompile = (s) => { s.uniforms.uDip = u; s.vertexShader = 'attribute vec2 aRW;uniform float uDip;varying float vR;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvR=aRW.x;transformed.y-=uDip*aRW.y;'); s.fragmentShader = 'varying float vR;\n' + s.fragmentShader.replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=vR;'); };
+    t.customProgramCacheKey = () => 'meshy1'; const o = new T.Mesh(g, t); o.castShadow = o.receiveShadow = true; o.dip = u; return o;
+  }
+
+  // ---------- better-looking kit: the drug trolley and the defibrillator; the plain ones stay if a file can't be fetched ----------
+  function trolley(b) {
+    b.room.R.children.forEach((old) => { const c = old.userData.trolley; if (!c) return; old.userData.trolley = null; model(b, 'trolley').then((d) => {
+      const t = build(d, c), q = new T.Batch(); t.scale.setScalar(0.53); t.position.set(-2.05, 0.504, -1.45);
+      q.add(mat('plastic', '#f0f2f4'), box(0.2, 0.1, 0.14, 0.01), at(-2.19, 1.05, -1.47)).add(mat('plastic', '#3f86c6'), box(0.16, 0.07, 0.12, 0.01), at(-1.93, 1.035, -1.38)); const g = new T.Group(); g.add(t, q.build()); old.parent.add(g); old.visible = false; b.g.r.shadowMap.needsUpdate = true;
+    }).catch((e) => { old.userData.trolley = c; console.warn('Trolley:', e.message); }); });
+  }
+  function defib(b) { // the bay rebuilds its kit from time to time, so this is checked after each rebuild
+    const s = b.k && b.k.screens && b.k.screens.defib, c = s && s.parent; if (!c || c.userData.mine) return; c.userData.mine = true;
+    model(b, 'defib').then((d) => { if (b.dead || !c.parent) return; c.children.forEach((x) => { x.visible = x === s; });
+      const t = build(d), q = new T.Batch(), dk = mat('plastic', '#23272b'), st = mat('steel', '#aab2b8'), w = []; t.scale.setScalar(0.2); t.position.set(0, 1.135, 0);
+      [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([x, z]) => w.push(at(x * 0.18, 0.045, z * 0.17, 0, 0, PI / 2)));
+      q.add(dk, box(0.42, 0.03, 0.4, 0.01), at(0, 0.93, 0)).add(st, cyl(0.028, 0.85, 20), at(0, 0.5, 0)).add(dk, box(0.44, 0.05, 0.42, 0.02), at(0, 0.08, 0)).inst(dk, cyl(0.045, 0.025, 18), w); c.add(t, q.build());
+      s.scale.set(0.67, 0.67, 1); s.position.set(-0.0385, 1.15, 0.0812); b.g.r.shadowMap.needsUpdate = true; }).catch((e) => console.warn('Defibrillator:', e.message));
+  }
+
+  // ---------- a team member doing chest compressions ----------
+  class Cpr {
+    constructor(b) { this.b = b; this.g = new T.Group(); this.g.visible = false; b.scene.add(this.g); model(b, 'clinician').then((m) => { if (b.dead) return; const o = this.m = build(m); o.scale.setScalar(0.905); this.g.add(o); const q = new T.Batch(); q.add(mat('plastic', '#3a4148'), box(0.5, 1, 0.42, 0.012), at(0, 0.5, 0)).add(mat('plastic', '#e8b400'), box(0.5, 0.02, 0.03, 0.004), at(0, 0.995, 0.2)); this.stool = q.build(); this.g.add(this.stool); }).catch((e) => { this.bad = true; console.warn('Team member:', e.message); }); }
+    step() { // the bay's own floating pair of hands is hidden while the team member is there
+      const b = this.b, h = b.hands, bd = b.body, on = !!(this.m && b.st && b.st.cpr && bd); if (on !== this.on) { this.on = on; this.g.visible = on; b.g.r.shadowMap.needsUpdate = true; } if (h) h.children.forEach((c) => { c.visible = !on; }); if (!on) return;
+      const U = bd.U, K = U.uK.value, z = U.uChest.value.z + 0.02, y = bd.surf(0, z).y, side = b.fx.lud0() ? 1 : -1, top = y + PY; // patient's right, or left when someone is pushing the uterus
+      const foot = Math.max(0, top - 0.81), sc = 0.905; this.g.rotation.y = side < 0 ? PI / 2 : -PI / 2; this.g.position.set(side * 0.232, 0, z + PZ); this.m.position.y = foot + 0.951 * sc; this.stool.visible = foot > 0.03; this.stool.scale.y = Math.max(0.01, foot); this.m.dip.value = 0.05 * K * U.uCpr.value / sc;
+    }
+  }
+
   // ---------- one of these per bay ----------
   class Fx {
-    constructor(b) { this.b = b; b.fx = this; S.BayScenes.hookMirror(b.g.mirror); const id = b.scn.id, mk = PLACES[id] || (b.scn.setting === 'ward' ? ward : null); this.view = SEE[id] || null; this.place = mk ? mk(b) : null; if (BLEEDS[id]) this.bleed = new Bleed(b, BLEEDS[id]); if (b.W.preg) this.ludOk = true; }
+    constructor(b) { this.b = b; b.fx = this; S.BayScenes.hookMirror(b.g.mirror); const id = b.scn.id, mk = PLACES[id] || (b.scn.setting === 'ward' ? ward : null); this.view = SEE[id] || null; this.place = mk ? mk(b) : null; if (BLEEDS[id]) this.bleed = new Bleed(b, BLEEDS[id]); if (b.W.preg) this.ludOk = true; if (b.room && b.room.R.visible && !b.fx.noMirror) trolley(b); }
     dress() { // after the kit has been rebuilt: clothes, cover and the pillow
       const b = this.b, k = b.k && b.k.patient; if (!k || k === this.dk) return; this.dk = k; const re = (m, c) => { const key = c + m.material.uuid; this.mats = this.mats || {}; const x = this.mats[key] || (this.mats[key] = m.material.clone()); x.color.set(c); x.userData = m.material.userData; m.material = x; };
       if (this.pillow && k.children[0]) re(k.children[0], this.pillow); if (this.sheet) k.children.forEach((m) => { if (m.isMesh && m.geometry.attributes.color && m.material.vertexColors) re(m, this.sheet); });
@@ -254,16 +302,17 @@
     body() { const b = this.b, bd = b.body; if (this.clothes) { bd.U.uGown.value.set(this.clothes[0]); bd.U.uGown2.value.set(this.clothes[1]); } if (this.place && this.place.body) this.place.body(bd); if (this.bleed) this.bleed.build(); if (this.lud) this.lud.place(); }
     update() { const b = this.b; if (!b.body) return; if (b.body !== this.bd) { this.bd = b.body; this.body(); } const clad = !!(b.body.gown && b.body.gown.parent); if (this.bleed && clad !== this.clad) { this.clad = clad; this.bleed.build(); } this.dress(); const lg = b.eng.p.look && b.eng.p.look.legs; if (b.scn.id === 'em-crush' && b.eng.flags.released && !this.legs && lg) { this.legs = true; b.bodyKey = ''; } }
     lud0() { const b = this.b, e = b.eng; return !!(this.ludOk && e.p.pregnant && e.did('uterine_displacement') && !e.did('ob_lateral')); }
+    cpr() { const b = this.b; if (!this.crew && b.st && b.st.cpr && b.body && !this.bare && !(this.place && b.fx.noMirror) && b.body.U.uK.value > 0.85) this.crew = new Cpr(b); if (this.crew) this.crew.step(); }
     step(dt) { const b = this.b; if (!b.body) return; if (b.body !== this.bd) this.update(); if (this.place && this.place.step) this.place.step(dt); if (this.bleed) this.bleed.step(dt); const on = this.lud0(); if (on && !this.lud) this.lud = new Lud(b); if (this.lud) this.lud.step(dt, on);
       const f = b.eng.flags, sz = f.seizing && !f.paralysed && !b.still; this.sz = (this.sz || 0) + ((sz ? 1 : 0) - (this.sz || 0)) * Math.min(1, dt * 3); if (this.sz > 0.01 || this.moved) { const t = b.time * 2 * PI * 3.2, a = this.sz * (0.75 + 0.25 * Math.sin(b.time * 2.1)); this.moved = this.sz > 0.01; b.P.position.set(0.0055 * a * Math.sin(t), PY + 0.004 * a * Math.abs(Math.sin(t + 0.6)), PZ + 0.004 * a * Math.sin(t * 0.98 + 1)); b.P.rotation.z = 0.007 * a * Math.sin(t + 0.4); } }
   }
   const { update, frame, look, dispose, kit } = P;
   const safe = (b, fn) => { try { fn(); } catch (e) { if (!b.fxErr) { b.fxErr = true; console.warn('3D scene:', e); } } }; // extras must never stop a case
   P.update = function () { if (!this.fx && !this.dead) safe(this, () => new Fx(this)); update.call(this); if (!this.dead && this.fx) safe(this, () => this.fx.update()); };
-  P.kit = function () { if (this.fx && this.fx.bare && this.st) { this.st.nomon = true; this.st.lines = []; } kit.call(this); if (this.fx) safe(this, () => this.fx.dress()); };
-  P.frame = function (dt) { const go = !(this.o.paused && this.o.paused()); if (this.fx) safe(this, () => this.fx.step(go ? dt : 0)); this.g.mirror.skip = !!(this.fx && this.fx.noMirror); frame.call(this, dt); };
+  P.kit = function () { if (this.fx && this.fx.bare && this.st) { this.st.nomon = true; this.st.lines = []; } kit.call(this); if (this.fx) safe(this, () => { this.fx.dress(); defib(this); }); };
+  P.frame = function (dt) { const go = !(this.o.paused && this.o.paused()); if (this.fx) safe(this, () => { this.fx.step(go ? dt : 0); this.fx.cpr(); }); this.g.mirror.skip = !!(this.fx && this.fx.noMirror); frame.call(this, dt); };
   P.look = function (t) { look.call(this, t); const v = this.fx && this.fx.view && this.fx.view[t || 'bed']; if (v) { const a = this.goal, n = this.tall ? 1.18 : this.cam.aspect < 1.3 ? 1.1 : 1; a.az = v.az; a.el = v.el; a.d = Math.min(3.6, v.d * n); a.t.set(...v.t); if (this.tall) { a.t.x = 0; a.t.y += 0.12; } if (!this.loaded || this.still) this.view = { ...a, t: a.t.clone() }; } };
   P.dispose = function () { if (this.fx) safe(this, () => { this.fx.bleed && this.fx.bleed.dispose(); this.scene.traverse((m) => { if (m.isMesh && m.material.map && m.material.map.mine) { m.material.map.dispose(); m.material.dispose(); } }); }); this.g.mirror.skip = false; dispose.call(this); };
-  P.sceneStep = function (dt) { if (this.fx) this.fx.step(dt); this.time += dt; }; // used by the picture tests
+  P.sceneStep = function (dt) { if (this.fx) { this.fx.step(dt); this.fx.cpr(); } this.time += dt; }; // used by the picture tests
   S.BayScenes = { PLACES, BLEEDS, hookMirror(m) { if (m.hooked) return; m.hooked = true; const r = m.render; m.render = function () { if (!this.skip) return r.apply(this, arguments); }; } };
 })();

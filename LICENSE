@@ -18,6 +18,8 @@ Third-party material is excluded and remains the property of its owners:
   (CC BY-NC-SA 4.0, (c) Association of Anaesthetists)
 - Resuscitation Council UK algorithms (linked, not reproduced; (c) RCUK)
 - Clinical images from Wikimedia Commons (licences and authors listed in media.js)
+- 3D models in models3d/ (made with Meshy, https://www.meshy.ai, then adapted;
+  CC BY 4.0, https://creativecommons.org/licenses/by/4.0/)
 - Firebase JavaScript SDK (Apache 2.0, Google)
 
 Permission requests: contact the repository owner via GitHub (@bcbmoran).
