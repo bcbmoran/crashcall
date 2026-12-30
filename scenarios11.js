@@ -417,7 +417,7 @@
             f.preload = true; return { handled: true, msg: 'Warmed crystalloid loading before release: this dilutes the washout, protects the kidneys from myoglobin and blunts the potassium surge.', kind: 'good' };
           case 'cr_release':
             if (f.released) return { handled: true, msg: 'The weight is already off.' };
-            f.released = true; f.washout = 1;
+            f.released = true; f.washout = 1; p.look.legs = { left: { bruise: true }, right: { bruise: true } };
             if (!f.preload) e.harm('Crush released without fluid loading first');
             return { handled: true, msg: f.preload ? 'The machine is lifted. Both legs are pale, pulseless and deeply bruised. Watch the monitor closely — potassium, acid and myoglobin are now reaching the circulation.' : 'The machine is lifted with no fluid loading. Within seconds the ECG changes and his blood pressure drops — the full reperfusion load has hit his circulation.', kind: f.preload ? 'warn' : 'bad' };
           case 'cr_k': return { handled: true, msg: `Gas: K⁺ ${p.k.toFixed(1)} mmol/L, pH ${p.ph.toFixed(2)}, lactate ${p.lactate.toFixed(1)}. ${p.k > 6 ? 'Treat now: calcium to protect the heart, then insulin–glucose and salbutamol to shift it.' : 'Keep rechecking every few minutes after release.'}`, kind: p.k > 6 ? 'warn' : 'info' };

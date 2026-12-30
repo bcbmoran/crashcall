@@ -3,7 +3,7 @@
    Wraps whichever S.PatientView was defined before this file, so the flat drawing stays as the fallback. */
 (function () {
   'use strict';
-  const S = window.Sim, Flat = S.PatientView, V = '?v=20261230a', K = 'resussim.bay3d', KQ = 'resussim.bay3dQ';
+  const S = window.Sim, Flat = S.PatientView, V = '?v=20261230b', K = 'resussim.bay3d', KQ = 'resussim.bay3dQ';
   const get = (k, d) => { try { return localStorage.getItem(k) || d; } catch (e) { return d; } }, set = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* private browsing */ } };
   let ok = null, lib = null, live = null;
   function supported() {
@@ -11,7 +11,7 @@
     try { const c = document.createElement('canvas'), g = c.getContext('webgl2'); ok = !!g && !!g.getExtension('EXT_color_buffer_float') && 'DecompressionStream' in window && 'ResizeObserver' in window && !(navigator.deviceMemory && navigator.deviceMemory <= 2); const l = g && g.getExtension('WEBGL_lose_context'); if (l) l.loseContext(); } catch (e) { ok = false; }
     return ok;
   }
-  const load = () => lib || (lib = new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'bay3d.js' + V; s.onload = () => (S.Bay3D ? res(S.Bay3D) : rej(new Error('3D file did not start'))); s.onerror = () => { lib = null; rej(new Error('3D file did not load')); }; document.head.append(s); }));
+  const load = () => lib || (lib = new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'bay3d.js' + V; s.onload = () => { if (!S.Bay3D) { rej(new Error('3D file did not start')); return; } const x = document.createElement('script'); x.src = 'bay3d-scenes.js' + V; x.onload = x.onerror = () => res(S.Bay3D); /* places and bleeding are extras: carry on without them */ document.head.append(x); }; s.onerror = () => { lib = null; rej(new Error('3D file did not load')); }; document.head.append(s); }));
   const startTier = () => { const q = get(KQ, 'auto'); if (q !== 'auto') return +q; const small = matchMedia('(pointer: coarse)').matches || (navigator.hardwareConcurrency || 4) <= 4; return small ? 1 : 2; };
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   // ---------------- the bay fills the screen; everything else is a bar along the bottom and panels that slide in ----------------
