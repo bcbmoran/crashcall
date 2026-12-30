@@ -35,7 +35,7 @@
     vol: 1, leak: 0, bleed: 0, vasoplegia: 1, venodil: 0, contract: 1, obstruct: 0,
     hrBase: 72, rhythm: 'sinus', fixedRate: 0, paceRate: 70, baro: 1, atropineResp: 1, catecholResp: 1,
     shunt: 0.03, peepRecruit: 0.5, deadspace: 0.12, bronchospasm: 0, airwayPatent: true, effort: 1, rrBase: 14,
-    ventilated: false, assisted: false, sga: false, fio2: 0.21, peep: 5, ventRR: 14, autoPEEP: 0,
+    ventilated: false, assisted: false, sga: false, fio2: 0.21, o2dev: 'o2_off', o2flow: 0, o2valve: 28, o2dial: 1, opa: null, npa: null, peep: 5, ventRR: 14, autoPEEP: 0,
     vco2: 1, vo2: 1, temp: 37, tempRate: 0, hb: 140, k: 4.2, na: 139, glucose: 6, lactate: 1.0, lacGen: 0,
     extraAcid: 0, bicarb: 0, coag: 0, pulmOedema: 0, oedemaProne: 0.5, pregnant: false,
     artLine: false, cvc: false, gcs: 15, conscious: 'Alert',
@@ -334,7 +334,7 @@
       if (['o2_nc', 'o2_mask', 'o2_nrb', 'o2_off'].includes(id)) this.flags.hfno = false; // changing device takes the high-flow nasal oxygen off
       const r = this.react({ type: 'action', id, opts });
       if (!r || !r.handled) this.defaultAction(id, opts);
-      this.tubeCheck(); const dev = S.O2_DEV[id]; if (dev) this.flags.o2dev = { name: dev, fio2: this.p.fio2 }; this.o2Track(0);
+      this.tubeCheck(); this.o2Track(0);
       if (this.mach) S.Theatre.onAction(this, id);
     }
     // A new tube is hand-ventilated with a bag until someone chooses to connect the ventilator. p.ventilated still means "tube in and ventilated";
@@ -344,6 +344,55 @@
       if (this.tubed === undefined) this.tubed = now;
       if (now !== this.tubed) { this.tubed = now; p.handBag = now && !this.scn.ga && !this.mach && this.scn.setting !== 'theatre'; this.bagT = 0; }
       if (p.handBag && dt && !p.arrested && this.canVent() && (this.bagT += dt) >= 45 && !this.bagAsked) { this.bagAsked = true; this.say('Nurse: "I\'m still bagging by hand. Do you want to connect the ventilator?"', 'warn'); }
+    }
+    // ---- Oxygen delivery: a device plus a flow, exactly as it is set at the wall ----
+    o2Device(id, flow) {
+      const p = this.p, d = S.O2DEV[id]; if (!d) return;
+      if (p.ventilated || p.assisted || this.flags.cpap) { this.say(this.flags.cpap ? 'The oxygen is coming from the CPAP circuit, not a mask.' : 'They are being ventilated, so the oxygen comes from the bag or the ventilator, not a mask.'); return; }
+      p.o2dev = id; this.flags.hfno = id === 'hfno';
+      if (d.valves) p.o2valve = flow || p.o2valve || d.def; else if (!d.fio2 && !d.dial) p.o2flow = 0; else p.o2flow = flow != null ? flow : d.def || 0;
+      if (d.dial && !p.o2dial) p.o2dial = 1;
+      this.o2Apply(true);
+    }
+    // works out the FiO₂ the chosen device and flow give, and says what has changed
+    o2Apply(announce) {
+      const p = this.p, d = S.O2DEV[p.o2dev]; if (!d || p.ventilated || p.assisted || this.flags.cpap) return;
+      let f = 0.21, how = '';
+      if (d.valves) { const v = d.valves.find((x) => x[0] === p.o2valve) || d.valves[0]; f = v[0] / 100; p.o2flow = v[3]; how = `${v[2]} valve, ${v[0]}% at ${v[3]} L/min`; }
+      else if (d.dial) { f = clamp(p.o2dial, 0.21, 1); how = `${p.o2flow} ${d.unit}, FiO₂ ${f.toFixed(2)}`; }
+      else if (d.fio2) { f = d.fio2(p.o2flow); how = `${p.o2flow} ${d.unit}`; }
+      p.fio2 = clamp(f, 0.21, 1); p.lastFio2 = p.fio2;
+      if (!announce) return;
+      this.say(p.o2dev === 'o2_off' ? 'Oxygen off — breathing room air. Keep watching the SpO₂.' : `${d.name}: ${how} (about ${Math.round(p.fio2 * 100)}% oxygen).`, p.o2dev === 'o2_off' ? 'info' : 'good');
+      if (d.low && p.o2flow < d.low) this.say(d.lowMsg, 'warn');
+    }
+    // the flowmeter, the Venturi valve and the HFNO oxygen dial
+    setO2(k, v) {
+      const p = this.p, d = S.O2DEV[p.o2dev]; if (!d) return;
+      if (k === 'flow') p.o2flow = v; else if (k === 'valve') p.o2valve = v; else if (k === 'dial') p.o2dial = v;
+      this.o2Apply(false);
+      const d2 = S.O2DEV[p.o2dev], lab = k === 'valve' ? `Venturi ${v}% valve` : k === 'dial' ? `FiO₂ ${(+v).toFixed(2)}` : `${d2.name} ${v} ${d2.unit}`;
+      this.emit({ type: 'vent', text: `Oxygen: ${lab} — about ${Math.round(p.fio2 * 100)}%`, kind: 'act' });
+      if (k === 'flow' && d2.low && v < d2.low && !this.flags['low_' + p.o2dev]) { this.flags['low_' + p.o2dev] = true; this.say(d2.lowMsg, 'warn'); }
+      this.react({ type: 'o2', dev: p.o2dev, key: k, value: v });
+    }
+    // Guedel or nasal airway. Both hold the tongue forward; a Guedel is only tolerated without a gag reflex.
+    adjunct(id, opts) {
+      const p = this.p, size = opts && opts.size;
+      if (p.ventilated || p.sga) { this.say('The airway is already secured — an adjunct adds nothing.'); return; }
+      this.mark('airway_manoeuvre'); // scenarios that look for an opened airway count either adjunct
+      if (id === 'npa') {
+        p.npa = size || (p.paed ? 5 : 6.5); p.opa = null;
+        this.say(`Nasopharyngeal airway size ${p.npa} passed along the floor of the nose, lubricated — tolerated, and the breathing is quieter.`, 'good');
+        return;
+      }
+      const gag = !p.arrested && p.gcs >= 9 && !this.flags.paralysed && !this.anaesSuppress;
+      p.opa = size || (p.paed ? 2 : 3); p.npa = null;
+      if (gag) { this.say('He gags and retches as it goes in, and spits it out — an oropharyngeal airway is only tolerated without a gag reflex. Use a nasopharyngeal airway instead.', 'bad'); this.harm('Oropharyngeal (Guedel) airway in a patient with an intact gag reflex — risk of vomiting and aspiration'); p.opa = null; return; }
+      const want = p.paed ? (p.weight < 20 ? 1 : 2) : p.weight > 85 ? 4 : 3;
+      if (p.opa > want) this.say(`Size ${p.opa} is on the large side: measured from the incisors to the angle of the jaw, size ${want} fits. Too long an airway can push the epiglottis down over the larynx.`, 'warn');
+      else if (p.opa < want) this.say(`Size ${p.opa} is on the small side: measured from the incisors to the angle of the jaw, size ${want} fits. Too short an airway just pushes the tongue backwards.`, 'warn');
+      else this.say(`Oropharyngeal (Guedel) airway size ${p.opa} inserted — a good fit, and the snoring stops.`, 'good');
     }
     // Oxygen: remembers the most given, and what happened to SpO₂ once a high concentration was turned down (used in the debrief)
     o2Track(dt) {
@@ -388,16 +437,16 @@
       return r;
     }
 
-    defaultAction(id) {
+    defaultAction(id, opts) {
       const p = this.p;
       const msg = (t, k) => this.say(t, k || 'info');
       switch (id) {
-        case 'o2_nc': if (!p.ventilated) { p.fio2 = 0.32; p.lastFio2 = p.fio2; } msg('Nasal cannulae on at 4 L/min.'); break;
-        case 'o2_mask': if (!p.ventilated) { p.fio2 = 0.45; p.lastFio2 = p.fio2; } msg('Simple face mask on, 6 L/min.'); break;
-        case 'o2_off': p.fio2 = 0.21; p.lastFio2 = 0.21; msg('Oxygen turned off: breathing room air. Keep watching the SpO₂.'); break;
-        case 'o2_nrb': if (!p.ventilated) { p.fio2 = 0.8; p.lastFio2 = p.fio2; } msg('Non-rebreathe mask on, 15 L/min.'); break;
-        case 'hfno': if (!p.ventilated) { p.fio2 = 0.95; p.lastFio2 = p.fio2; this.flags.hfno = true; } msg('High-flow nasal oxygen running at 60 L/min, FiO₂ 1.0.'); break;
-        case 'airway_manoeuvre': msg('Head tilt–chin lift / jaw thrust performed and adjunct inserted.'); break;
+        case 'o2_off': case 'o2_nc': case 'o2_mask': case 'o2_venturi': case 'o2_nrb': case 'hfno': this.o2Device(id); break;
+        case 'airway_manoeuvre': msg(p.airwayPatent ? 'Head tilt–chin lift and jaw thrust: the airway opens and the noisy breathing settles.' : 'Head tilt–chin lift and jaw thrust performed.'); break;
+        case 'opa': case 'npa': this.adjunct(id, opts); break;
+        case 'adjunct_out':
+          if (!p.opa && !p.npa) { msg('There is no adjunct in to remove.'); break; }
+          msg(`${p.opa ? 'Oropharyngeal (Guedel) airway' : 'Nasopharyngeal airway'} removed.`); p.opa = null; p.npa = null; break;
         case 'bvm':
           if (p.ventilated && p.tubeOK !== false && !this.flags.tubeDisplaced && !this.flags.oesoT) { msg(p.handBag ? 'A tracheal tube is already in: the bag is attached to it.' : 'A tracheal tube is already in and connected to the ventilator, so the facemask is not needed.'); break; }
           if (p.sga && p.airwayPatent) { msg('The supraglottic airway is already in: the bag is attached to it, with good chest rise.'); break; }
@@ -541,7 +590,18 @@
       }
     }
 
-    settle() { this.map0 = 0; for (let i = 0; i < 300; i++) this.haemo(0.1, true); this.map0 = this.p.map; }
+    // a patient who arrives on oxygen starts on the device that gives the FiO₂ their handover quotes
+    o2Init() {
+      const p = this.p; if (p.ventilated || p.assisted || p.o2dev !== 'o2_off') return;
+      const f = p.fio2;
+      if (f <= 0.22) return;
+      const pick = f >= 0.6 ? 'o2_nrb' : f >= 0.36 ? 'o2_mask' : 'o2_nc', d = S.O2DEV[pick];
+      let best = d.def, err = 9;
+      for (let x = d.min; x <= d.max; x += d.step) { const e2 = Math.abs(d.fio2(x) - f); if (e2 < err) { err = e2; best = x; } }
+      if (Math.abs(best - d.def) <= 2 * d.step) best = d.def; // a mask that is running is running at its usual flow
+      p.o2dev = pick; p.o2flow = best; // the scenario's own FiO₂ stands: a real mask varies with the patient's breathing
+    }
+    settle() { this.map0 = 0; for (let i = 0; i < 300; i++) this.haemo(0.1, true); this.map0 = this.p.map; this.o2Init(); }
 
     haemo(dt, settling) {
       const p = this.p;

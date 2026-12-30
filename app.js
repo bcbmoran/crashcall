@@ -382,8 +382,7 @@
   // Case actions still available, filed under a tab and section by menus.js. `show(e)` reveals one only after the step before it; `repeat` ones show a count.
   function caseActs(tab, sec) { const e = state.eng, scn = state.scn; return (scn.extraActions || []).filter((a) => { if (a.show && !a.show(e)) return false; const w = S.Menu.place(a.id, scn.kit); return w[0] === tab && w[1] === sec; }); }
   const actMark = (a) => { const e = state.eng; return a.repeat ? (e.count(a.id) ? ` (×${e.count(a.id)})` : '') : e.did(a.id) ? ' ✓' : ''; };
-  // oxygen devices replace each other, so only the one in use is ticked
-  const actBtn = (a) => { const o2 = S.O2_DEV[a.id] && a.id !== 'jaw_thrust_cpap', d = state.eng.flags.o2dev, off = o2 && !(d && d.name === S.O2_DEV[a.id] && ownBreath(state.eng) && Math.abs(d.fio2 - state.eng.p.fio2) < 0.02 && a.id !== 'o2_off'); return `<button class="btn ${!a.repeat && !off && state.eng.did(a.id) ? 'done' : ''}" data-act="${a.id}">${esc(a.name)}${off ? '' : actMark(a)}</button>`; };
+  const actBtn = (a) => `<button class="btn ${!a.repeat && state.eng.did(a.id) ? 'done' : ''}" data-act="${a.id}">${esc(a.name)}${actMark(a)}</button>`;
   function drugsHTML(all) {
     if (state.scn.kit && state.scn.kit.drugs === false) return `<p class="muted">${esc(state.scn.kit.note || 'No drugs are available in this setting.')}</p>`;
     const e = state.eng, parts = {}, theatre = !!state.scn.ga || state.scn.setting === 'theatre';
@@ -428,7 +427,7 @@ ${S.Menu.wrap('fluids', { cryst: { html: grp('Crystalloids', fl.filter((f) => f.
   function actionsHTML(all) {
     const e = state.eng, p = e.p, scn = state.scn;
     const kit = scn.kit || {};
-    const ok = (a) => (!kit.actions || kit.actions.includes(a.id)) && (!a.setting || a.setting === scn.setting) && (!a.need || (a.need === 'ventilated' && p.ventilated) || (a.need === 'ownBreath' && ownBreath(e)) || (a.need === 'onO2' && ownBreath(e) && p.fio2 > 0.22) || (a.need === 'handBag' && p.handBag && e.canVent()) || (a.need === 'pregnant' && p.pregnant) || (a.need === 'obstetric' && (p.obstetric || p.pregnant)) || (a.need === 'als' && scn.als) || (a.need === 'longBone' && scn.longBone) || (a.need === 'splinted' && scn.longBone && !!e.flags.splinted));
+    const ok = (a) => (!kit.actions || kit.actions.includes(a.id)) && (!a.setting || a.setting === scn.setting) && (!a.need || (a.need === 'ventilated' && p.ventilated) || (a.need === 'ownBreath' && ownBreath(e)) || (a.need === 'onO2' && ownBreath(e) && p.fio2 > 0.22) || (a.need === 'adjunct' && (p.opa || p.npa)) || (a.need === 'handBag' && p.handBag && e.canVent()) || (a.need === 'pregnant' && p.pregnant) || (a.need === 'obstetric' && (p.obstetric || p.pregnant)) || (a.need === 'als' && scn.als) || (a.need === 'longBone' && scn.longBone) || (a.need === 'splinted' && scn.longBone && !!e.flags.splinted));
     // The prompt about where the case has got to can give the next step away, so only juniors and tutorials see it.
     const stageT = scn.actionStage && (scn.tutorial || e.level === 'junior') ? scn.actionStage(e) : '', xstage = stageT ? `<p class="muted small xstage">${esc(stageT)}</p>` : '';
     const alsBar = scn.als && p.arrested ? `<div class="als-bar ${p.arrested ? 'on' : ''}">${p.arrested ? `CARDIAC ARREST · CPR ${e.flags.cpr ? 'IN PROGRESS' : 'NOT RUNNING'} · ${Math.floor(e.arrestT || 0)} s · shocks ${e.shocks || 0}` : 'Pulse present'}</div>` : '';
@@ -436,24 +435,65 @@ ${S.Menu.wrap('fluids', { cryst: { html: grp('Crystalloids', fl.filter((f) => f.
     const parts = {}, access = accessHTML(); let n = 0;
     S.Menu.SECS.actions.forEach(([k, name]) => {
       if (k === 'vent') { if (vent) parts.vent = { html: vent }; return; }
-      const list = S.Menu.blend(S.ACTIONS.filter((a) => (S.Menu.ACTION[a.id] || 'care') === k && ok(a)), caseActs('actions', k)); n += list.length;
-      const html = (k === 'line' ? access : '') + (list.length ? `<div class="grp"><h4>${esc(name)}</h4><div class="act-grid">${list.map(actBtn).join('')}</div></div>` : '');
+      const list = S.Menu.blend(S.ACTIONS.filter((a) => (S.Menu.ACTION[a.id] || 'care') === k && ok(a) && !O2PANEL.has(a.id)), caseActs('actions', k)); n += list.length;
+      const html = (k === 'line' ? access : '') + (k === 'br' ? o2HTML() : '') + (k === 'air' ? adjunctHTML() : '') + (list.length ? `<div class="grp"><h4>${esc(name)}</h4><div class="act-grid">${list.map(actBtn).join('')}</div></div>` : '');
       if (html) parts[k] = { html };
     });
     if (!S.Menu.cur.actions && p.arrested && scn.als) S.Menu.cur.actions = 'als';
     return alsBar + airStat(e) + xstage + S.Menu.wrap('actions', parts, all, n <= 18 && !vent);
   }
-  const ownBreath = (e) => !e.p.ventilated && !e.p.assisted && !e.p.sga && e.scn.setting !== 'theatre' && !e.scn.ga && !e.mach && !/community|home/.test(e.scn.setting || '');
+  // breathing for themselves on a mask or cannulae: the only time the wall flowmeter is theirs to set
+  const ownBreath = (e) => !e.p.ventilated && !e.p.assisted && !e.p.sga && !e.flags.cpap && e.scn.setting !== 'theatre' && !e.scn.ga && !e.mach && !/community|home/.test(e.scn.setting || '');
   // What is in the airway, who or what is breathing for the patient, and the oxygen: always at the top of Airway & procedures.
   function airStat(e) {
     const p = e.p, f = e.flags, scn = e.scn; if (scn.setting === 'community') return '';
-    const nose = e.did('ft_npa'), adj = e.did('airway_manoeuvre') || e.did('jaw_thrust_cpap');
-    const air = p.ventilated ? (f.airway === 'fona' ? 'Front-of-neck tube' : 'Tracheal tube') : p.sga ? 'Supraglottic airway (i-gel)' : adj ? 'Own airway, opened by hand + adjunct (OPA/NPA)' : nose ? 'Own airway + NPA' : 'Own airway, no adjunct';
+    const nose = p.npa || e.did('ft_npa'), adj = e.did('airway_manoeuvre') || e.did('jaw_thrust_cpap');
+    const air = p.ventilated ? (f.airway === 'fona' ? 'Front-of-neck tube' : 'Tracheal tube') : p.sga ? 'Supraglottic airway (i-gel)'
+      : p.opa ? `Own airway + Guedel size ${p.opa}` : nose ? `Own airway + nasal airway${p.npa ? ' size ' + p.npa : ''}` : adj ? 'Own airway, opened by hand' : 'Own airway, no adjunct';
     const thea = scn.ga || e.mach, br = p.ventStopped ? 'Ventilator stopped' : p.handBag ? 'Hand-ventilated: bag on the tube' : p.ventilated ? (e.mach && e.mach.mode === 'bag' ? 'Hand-ventilated on the circuit' : `Ventilator: ${p.ventMode || 'VCV'}, RR ${p.ventRR}, PEEP ${p.peep}`) : p.sga && (p.assisted || !thea) ? (thea ? 'Hand-ventilated on the circuit' : 'Hand-ventilated: bag on the i-gel') : p.assisted ? (thea ? 'Hand-ventilated by facemask' : 'Bag-mask ventilation (2-person)') : p.arrested ? 'Not breathing, no ventilation' : f.cpap ? 'CPAP' : 'Unassisted';
-    const d = f.o2dev, pct = Math.round(p.fio2 * 100), own = !p.ventilated && !p.assisted && !p.sga;
-    const ox = p.fio2 <= 0.22 ? 'Room air (21%)' : `${own && d && Math.abs(d.fio2 - p.fio2) < 0.02 ? d.name + ', ' : own ? 'Oxygen, ' : ''}FiO₂ about ${pct}%`;
+    const pct = Math.round(p.fio2 * 100), own = ownBreath(e), d = own && S.O2DEV[p.o2dev];
+    const ox = !own ? (p.fio2 <= 0.22 ? 'Room air (21%)' : `FiO₂ about ${pct}%`)
+      : p.o2dev === 'o2_off' || p.fio2 <= 0.22 ? 'Room air (21%)'
+      : `${d.name}${d.valves ? ` ${p.o2valve}% valve` : d.unit ? `, ${p.o2flow} ${d.unit}` : ''} — about ${pct}%`;
     const row = (k, v) => `<div><span>${k}</span><b>${esc(v)}</b></div>`;
     return `<div class="air-stat" id="airStat" aria-label="Airway and oxygen in use now">${row('Airway', air)}${row('Breathing', br)}${row('Oxygen', ox)}${p.noMonitor || p.arrested || thea ? '' : row('SpO₂', `${p.spo2}% (usual target 94–98%)`)}</div>`;
+  }
+  // ---- Oxygen: pick the device, then turn the flow up and down as you would at the wall ----
+  // These ids are also actions, so they carry data-act and the ordinary action handler and the search still work.
+  const O2PANEL = new Set(['o2_off', 'o2_nc', 'o2_mask', 'o2_venturi', 'o2_nrb', 'hfno', 'opa', 'npa', 'adjunct_out', 'airway_manoeuvre']);
+  function o2HTML() {
+    const e = state.eng, p = e.p, scn = state.scn, kit = scn.kit || {};
+    if (!ownBreath(e) || p.noMonitor === 'community') return '';
+    const allow = (id) => !kit.actions || kit.actions.includes(id) || id === 'o2_off';
+    const ids = S.O2ORDER.filter(allow); if (ids.length < 2) return '';
+    const d = S.O2DEV[p.o2dev] || S.O2DEV.o2_off, on = (id) => (id === p.o2dev ? ' on' : '');
+    const badge = (x) => `<span class="o2b" style="background:${x.hex};color:${x.hex === '#dfe5ea' || x.hex === '#f2cf2a' ? '#1a2029' : '#fff'}">${x.badge}</span>`;
+    const devs = ids.map((id) => { const x = S.O2DEV[id]; return `<button class="btn gauge${on(id)}" data-act="${id}" title="${esc(x.blurb)}">${badge(x)} ${esc(x.name)}</button>`; }).join('');
+    let ctl = '';
+    if (d.valves) ctl = `<div class="small muted">Venturi valve — each colour is a fixed percentage at its own flow:</div><div class="act-grid gauges">${d.valves.map(([pc, hex, col, fl]) => `<button class="btn gauge${pc === p.o2valve ? ' on' : ''}" data-o2valve="${pc}"><span class="o2b" style="background:${hex};color:${hex === '#dfe5ea' || hex === '#f2cf2a' ? '#1a2029' : '#fff'}">${pc}%</span> ${col}, ${fl} L/min</button>`).join('')}</div>`;
+    else if (d.min != null) {
+      ctl = `<label class="o2sl">Flow <output data-o2o="flow">${p.o2flow} ${d.unit}</output><input type="range" min="${d.min}" max="${d.max}" step="${d.step}" value="${p.o2flow}" data-o2="flow"></label>`;
+      if (d.dial) ctl += `<label class="o2sl">Oxygen dial <output data-o2o="dial">FiO₂ ${(+p.o2dial).toFixed(2)}</output><input type="range" min="0.21" max="1" step="0.01" value="${p.o2dial}" data-o2="dial"></label>`;
+    }
+    const pct = Math.round(p.fio2 * 100), tgt = p.spo2 >= 94 && p.spo2 <= 98 ? 'ok' : p.spo2 > 98 ? 'hi' : 'lo';
+    const rd = `<div class="o2rd"><div><span>Delivering</span><b>${p.o2dev === 'o2_off' ? 'Room air' : 'about ' + pct + '%'}</b></div><div><span>SpO₂ now</span><b class="o2${tgt}">${p.noMonitor ? '—' : p.spo2 + '%'}</b></div><div><span>Usual target</span><b>94–98%</b></div></div>`;
+    return `<div class="grp o2grp"><h4>Oxygen</h4><div class="act-grid gauges">${devs}</div>${ctl}${rd}<p class="small muted">${esc(d.blurb)}</p></div>`;
+  }
+  // ---- Airway adjuncts: what is holding the tongue forward, shown like the cannulas ----
+  function adjunctHTML() {
+    const e = state.eng, p = e.p, scn = state.scn, kit = scn.kit || {};
+    if (p.ventilated || p.sga || scn.ga || e.mach || (kit.actions && !kit.actions.includes('airway_manoeuvre'))) return '';
+    const O = S.OPA, sizes = p.paed ? [0, 1, 2] : [2, 3, 4], npas = p.paed ? [5, 5.5, 6] : S.NPA;
+    const ob = (z) => `<span class="o2b" style="background:${O[z][0]};color:${O[z][0] === '#f4f4ef' || O[z][0] === '#f2cf2a' ? '#1a2029' : '#fff'}">${z}</span>`;
+    const cur = p.opa ? `<span class="cline">${ob(p.opa)} Guedel size ${p.opa} (${O[p.opa][1]})</span>`
+      : p.npa ? `<span class="cline"><span class="o2b" style="background:#8fa3b5;color:#fff">NPA</span> Nasal airway size ${p.npa}</span>`
+      : '<span class="muted small">No adjunct in</span>';
+    const out = p.opa || p.npa ? `<div class="act-grid"><button class="btn" data-act="adjunct_out">Remove the adjunct</button></div>` : '';
+    return `<div class="grp"><h4>Airway adjuncts</h4><div class="clines">${cur}</div>
+      <div class="small muted">Oropharyngeal (Guedel) — sized incisors to the angle of the jaw, and only tolerated without a gag reflex:</div>
+      <div class="act-grid gauges">${sizes.map((z) => `<button class="btn gauge${p.opa === z ? ' on' : ''}" data-opa="${z}">${ob(z)} Size ${z} (${O[z][1]})</button>`).join('')}</div>
+      <div class="small muted">Nasopharyngeal — tolerated awake; avoid with a suspected base-of-skull fracture:</div>
+      <div class="act-grid gauges">${npas.map((z) => `<button class="btn gauge${p.npa === z ? ' on' : ''}" data-npa="${z}">Size ${z}</button>`).join('')}</div>${out}</div>`;
   }
   // Vascular access: current lines as colour-coded badges, plus gauge choices for the next cannula (max 3 IV + 1 IO).
   function accessHTML() {
@@ -581,6 +621,14 @@ ${S.Menu.wrap('fluids', { cryst: { html: grp('Crystalloids', fl.filter((f) => f.
     $$('[data-msec]', body).forEach((x) => (x.onclick = () => { S.Menu.cur[x.dataset.mtab] = x.dataset.msec; renderTab(); body.scrollTop = 0; const y = $(`[data-msec="${x.dataset.msec}"]`, body); if (y) y.focus({ preventScroll: true }); }));
     $$('[data-act]', body).forEach((b) => (b.onclick = () => guard() && e.doAction(b.dataset.act)));
     $$('[data-line]', body).forEach((b) => (b.onclick = () => guard() && e.siteLine(b.dataset.line)));
+    $$('[data-o2]', body).forEach((r) => {
+      const o = $(`[data-o2o="${r.dataset.o2}"]`, body), d = S.O2DEV[e.p.o2dev] || {};
+      r.oninput = () => { if (o) o.textContent = r.dataset.o2 === 'dial' ? 'FiO₂ ' + (+r.value).toFixed(2) : r.value + ' ' + d.unit; };
+      r.onchange = () => { if (!guard()) { r.value = r.dataset.o2 === 'dial' ? e.p.o2dial : e.p.o2flow; return; } e.setO2(r.dataset.o2, +r.value); renderTab(); };
+    });
+    $$('[data-o2valve]', body).forEach((b) => (b.onclick = () => { if (!guard()) return; e.setO2('valve', +b.dataset.o2valve); renderTab(); }));
+    $$('[data-opa]', body).forEach((b) => (b.onclick = () => guard() && e.doAction('opa', { size: +b.dataset.opa })));
+    $$('[data-npa]', body).forEach((b) => (b.onclick = () => guard() && e.doAction('npa', { size: +b.dataset.npa })));
     ventWire(body, e, guard);
     $$('[data-inv]', body).forEach((b) => (b.onclick = () => guard() && requestInv(b.dataset.inv, b.dataset.i)));
     $$('[data-res]', body).forEach((b) => (b.onclick = () => showResult(state.results[+b.dataset.res])));

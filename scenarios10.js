@@ -161,7 +161,7 @@
         switch (ev.id) {
           case 'ft_suction': f.suctT = e.t; f.soil = Math.max(0.05, (f.soil == null ? 0.2 : f.soil) - 0.15); return { handled: true, msg: p.ventilated ? 'Oropharynx suctioned around the tube — blood still trickling from the nose.' : 'Large clots and blood suctioned from the mouth and pharynx — breathing quieter, but it is filling again.', kind: 'good' };
           case 'ft_sit': f.sit = true; return { handled: true, msg: 'He sits forward with manual in-line stabilisation and spits blood out — the airway is easier to keep clear for now. This buys time; it is not a definitive airway.', kind: 'good' };
-          case 'ft_npa': return { handled: true, harm: 'Nasopharyngeal airway with midface fractures — risk of passing through a skull-base fracture', msg: 'The NPA meets resistance and fresh blood pours from the nostril — removed.' };
+          case 'npa': case 'ft_npa': return { handled: true, harm: 'Nasopharyngeal airway with midface fractures — risk of passing through a skull-base fracture', msg: 'The NPA meets resistance and fresh blood pours from the nostril — removed.' };
           case 'ft_plan': return { handled: true, msg: 'Plan briefed: consultant at the head; MILS with the collar front open; VL with bougie, two suckers, ketamine + rocuronium; cricothyroid membrane marked; scalpel, bougie and size 6.0 tube open. Plan B if the view is poor: one more attempt then front of neck.', kind: 'good' };
           case 'ft_pack':
             if (!p.ventilated) return { handled: true, msg: 'Nasal packing in an unprotected, bleeding airway will push blood and clot into the pharynx — secure the airway first.', kind: 'warn' };

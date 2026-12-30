@@ -5,7 +5,7 @@
    - Google Fonts, the Firebase library and Wikimedia images: saved after first use.
    - Sign-in, progress saving (Firestore), the leaderboard and feedback are never cached: they need the internet.
    When you upload changes, bump VERSION below and update CORE to match the ?v= tags in index.html. */
-const VERSION = 'cc-20261230h';
+const VERSION = 'cc-20261230i';
 const CORE = [
   './',
   'index.html',
@@ -16,12 +16,12 @@ const CORE = [
   'icon-512.png',
   'icon-maskable-512.png',
   'apple-touch-icon.png',
-  'style.css?v=20261230h',
+  'style.css?v=20261230i',
   'theme.css?v=20261230a',
   'procedures.css?v=20261228c',
   'bay3d.css?v=20261230e',
-  'drugs.js?v=20261230h',
-  'engine.js?v=20261230h',
+  'drugs.js?v=20261230i',
+  'engine.js?v=20261230i',
   'ecg.js?v=20261111a',
   'capno.js?v=20261111a',
   'abp.js?v=20261111a',
@@ -47,7 +47,7 @@ const CORE = [
   'theatre.js?v=20261111a',
   'scenarios8.js?v=20261229b',
   'scenarios9.js?v=20261111a',
-  'scenarios10.js?v=20261230h',
+  'scenarios10.js?v=20261230i',
   'scenarios11.js?v=20261230h',
   'tutorial.js?v=20261227a',
   'leaderboard.js?v=20261111a',
@@ -57,8 +57,8 @@ const CORE = [
   'procedures-data.js?v=20261218a',
   'ews.js?v=20261228d',
   'guidelines.js?v=20261229b',
-  'app.js?v=20261230h',
-  'menus.js?v=20261230h',
+  'app.js?v=20261230i',
+  'menus.js?v=20261230i',
   'finish.js?v=20261230h',
   'install.js?v=20261222a',
   'admin.js?v=20261111a',

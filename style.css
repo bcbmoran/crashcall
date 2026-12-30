@@ -457,3 +457,14 @@ table.lb tr.me { background: color-mix(in srgb, var(--good) 14%, transparent); f
 .air-stat { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 6px 14px; margin: 8px 0 12px; padding: 10px 12px; border: 1px solid var(--line, #cfd8e3); border-left: 4px solid #2a7fd0; border-radius: 10px; }
 .air-stat span { display: block; font-size: 12px; opacity: .75; }
 .air-stat b { display: block; font-size: 14px; line-height: 1.3; }
+
+/* oxygen flowmeter and airway adjuncts (Airway & procedures) */
+.o2b { display: inline-block; min-width: 2.6em; padding: 1px 6px; margin-right: 6px; border-radius: 5px; font-weight: 700; font-size: 12px; text-align: center; border: 1px solid rgba(0, 0, 0, .18); }
+.btn.gauge.on { outline: 2px solid var(--accent, #2047d4); outline-offset: -2px; font-weight: 600; }
+.o2sl { display: block; margin: 10px 0 2px; font-size: 13px; }
+.o2sl output { float: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+.o2sl input[type=range] { width: 100%; margin-top: 2px; }
+.o2rd { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px 12px; margin-top: 10px; padding: 8px 10px; border-radius: 9px; background: rgba(127, 150, 180, .12); }
+.o2rd span { display: block; font-size: 11px; opacity: .75; }
+.o2rd b { font-size: 15px; font-variant-numeric: tabular-nums; }
+.o2rd .o2ok { color: #1c7a46; } .o2rd .o2hi { color: #b06a00; } .o2rd .o2lo { color: #c22b22; }

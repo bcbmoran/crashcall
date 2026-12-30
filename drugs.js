@@ -327,16 +327,40 @@
     24: { col: 'yellow', hex: '#f2cf2a', flow: 20 },
     IO: { col: 'IO', hex: '#c0392b', flow: 60 },
   };
-  // what the airway and oxygen status box calls each device
-  S.O2_DEV = { o2_nc: 'Nasal cannulae 4 L/min', o2_mask: 'Simple face mask 6 L/min', o2_nrb: 'Non-rebreathe mask 15 L/min', hfno: 'High-flow nasal oxygen 60 L/min', jaw_thrust_cpap: 'CPAP with 100% oxygen', o2_off: 'Room air' };
+  // ---- Oxygen delivery devices ----
+  // Each id is also an action id, so scenario hooks (onEvent), kit whitelists and e.did() all keep working.
+  // The FiO₂ figures are the ones these devices are taught with; a real mask varies with the patient's own breathing.
+  S.O2DEV = {
+    o2_off: { name: 'Room air', badge: 'Air', hex: '#9aa6b2', ink: '#fff', fio2: () => 0.21, blurb: 'No oxygen.' },
+    o2_nc: { name: 'Nasal cannulae', badge: 'NC', hex: '#7fc9a4', min: 1, max: 6, step: 1, def: 4, unit: 'L/min',
+      fio2: (f) => 0.2 + 0.04 * f, blurb: 'Roughly 4% more oxygen for every litre a minute. Comfortable, and they can eat and talk.' },
+    o2_mask: { name: 'Simple face mask', badge: 'SFM', hex: '#5fa8d8', min: 2, max: 10, step: 1, def: 6, unit: 'L/min',
+      fio2: (f) => 0.4 + 0.04 * (f - 5), low: 5, lowMsg: 'Below 5 L/min a simple face mask rebreathes the patient’s own CO₂ — keep it at 5 L/min or more.',
+      blurb: 'About 40–60%. Needs at least 5 L/min to flush CO₂ out of the mask.' },
+    o2_venturi: { name: 'Venturi mask', badge: 'VEN', hex: '#b49ad8', valves: [[24, '#2f6fd6', 'blue', 2], [28, '#dfe5ea', 'white', 4], [31, '#e2871e', 'orange', 6], [35, '#f2cf2a', 'yellow', 8], [40, '#d8402f', 'red', 10], [60, '#3aa35b', 'green', 15]], def: 28,
+      blurb: 'A fixed, known percentage whatever the patient’s breathing — the one to use when you must not overshoot (COPD and other risk of a rising CO₂, target 88–92%).' },
+    o2_nrb: { name: 'Non-rebreathe mask', badge: 'NRB', hex: '#e2795f', min: 6, max: 15, step: 1, def: 15, unit: 'L/min',
+      fio2: (f) => 0.4 + 0.03 * f, low: 10, lowMsg: 'Below about 10 L/min the reservoir bag empties on each breath — run it at 15 L/min and check the bag stays inflated.',
+      blurb: 'The reservoir bag holds a breath of nearly pure oxygen. 15 L/min for any critically ill patient until you have a reliable reading.' },
+    hfno: { name: 'High-flow nasal oxygen', badge: 'HFNO', hex: '#3f86c6', min: 20, max: 70, step: 5, def: 60, unit: 'L/min', dial: true,
+      blurb: 'Warmed, humidified gas at a flow faster than the patient can breathe in, so the oxygen percentage you dial is the one they get, with a little PEEP.' },
+  };
+  S.O2ORDER = ['o2_off', 'o2_nc', 'o2_mask', 'o2_venturi', 'o2_nrb', 'hfno'];
+  // ---- Airway adjuncts: a tube that holds the tongue forward. Guedel (oropharyngeal) sizes are colour-coded. ----
+  S.OPA = { 0: ['#2b3138', 'black', 'infant'], 1: ['#f4f4ef', 'white', 'small child'], 2: ['#3aa35b', 'green', 'child / small adult'], 3: ['#f2cf2a', 'yellow', 'medium adult'], 4: ['#d8402f', 'red', 'large adult'] };
+  S.NPA = [6, 6.5, 7];
   S.ACTIONS = [
     // Airway & breathing
     { id: 'o2_nc', name: 'Nasal cannulae 4 L/min', grp: 'Airway & breathing' },
     { id: 'o2_mask', name: 'Simple face mask 6 L/min', grp: 'Airway & breathing', need: 'ownBreath' },
     { id: 'o2_nrb', name: 'Non-rebreathe mask 15 L/min', grp: 'Airway & breathing' },
+    { id: 'o2_venturi', name: 'Venturi mask (fixed percentage)', grp: 'Airway & breathing' },
     { id: 'hfno', name: 'High-flow nasal oxygen (FiO₂ 1.0)', grp: 'Airway & breathing' },
     { id: 'o2_off', name: 'Stop oxygen (room air)', grp: 'Airway & breathing', need: 'onO2' },
-    { id: 'airway_manoeuvre', name: 'Airway manoeuvres + adjunct (OPA/NPA)', grp: 'Airway & breathing' },
+    { id: 'airway_manoeuvre', name: 'Head tilt / chin lift and jaw thrust', grp: 'Airway & breathing' },
+    { id: 'opa', name: 'Insert an oropharyngeal (Guedel) airway', grp: 'Airway & breathing' },
+    { id: 'npa', name: 'Insert a nasopharyngeal airway', grp: 'Airway & breathing' },
+    { id: 'adjunct_out', name: 'Remove the airway adjunct', grp: 'Airway & breathing', need: 'adjunct' },
     { id: 'bvm', name: 'Bag-valve-mask ventilation (2-person)', grp: 'Airway & breathing' },
     { id: 'sga', name: 'Insert supraglottic airway', grp: 'Airway & breathing' },
     { id: 'rsi_ketamine', name: 'RSI: ketamine + rocuronium, intubate', grp: 'Airway & breathing' },
