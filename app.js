@@ -179,6 +179,7 @@
     state.pv = new S.PatientView($('#patientView'), eng, scn); ptView();
     eng.on(onEvent);
     const gaTab = $('#ctlTabs [data-tab="ga"]'); if (gaTab) gaTab.hidden = !scn.ga;
+    S.Menu.reset();
     const machTab = $('#ctlTabs [data-tab="mach"]'); if (machTab) machTab.hidden = !eng.mach;
     setTab(scn.ga ? 'ga' : 'exam', !scn.ga);
     state.coachI = null; renderCoach();
@@ -336,7 +337,7 @@
   // Search across every tab except Examine; the matching buttons work exactly as on their own tab.
   function searchHTML() {
     const sec = (name, html) => `<section class="srch-sec"><h3>${name}</h3>${html}</section>`;
-    return sec('Airway &amp; procedures', actionsHTML()) + sec('Investigations', invHTML()) + sec('Fluids &amp; blood', fluidsHTML()) + sec('Drugs', drugsHTML()) + '<p class="muted srch-none" style="display:none">No matches — try another word (e.g. a drug, procedure or test).</p>';
+    return sec('Airway &amp; procedures', actionsHTML(true)) + sec('Investigations', invHTML(true)) + sec('Fluids &amp; blood', fluidsHTML(true)) + sec('Drugs', drugsHTML(true)) + '<p class="muted srch-none" style="display:none">No matches — try another word (e.g. a drug, procedure or test).</p>';
   }
   function filterSearch(body, q) {
     const words = q.split(/\s+/).filter(Boolean);
@@ -372,19 +373,15 @@
     if (t === 'ga' && S.GA && e.ga) S.GA.wire(body, e, () => { if (state.paused || e.outcome) { toast(e.outcome ? 'Scenario has ended.' : 'Press start / resume first.', 'warn'); return false; } return true; }, renderTab);
   }
   function fmtDose(d) { return d >= 1000 && d % 1000 === 0 ? d / 1000 + ' ' : String(d); }
-  function drugsHTML() {
+  // Case actions still available, filed under a tab and section by menus.js. `show(e)` reveals one only after the step before it; `repeat` ones show a count.
+  function caseActs(tab, sec) { const e = state.eng, scn = state.scn; return (scn.extraActions || []).filter((a) => { if (a.show && !a.show(e)) return false; const w = S.Menu.place(a.id, scn.kit); return w[0] === tab && w[1] === sec; }); }
+  const actMark = (a) => { const e = state.eng; return a.repeat ? (e.count(a.id) ? ` (×${e.count(a.id)})` : '') : e.did(a.id) ? ' ✓' : ''; };
+  const actBtn = (a) => `<button class="btn ${!a.repeat && state.eng.did(a.id) ? 'done' : ''}" data-act="${a.id}">${esc(a.name)}${actMark(a)}</button>`;
+  function drugsHTML(all) {
     if (state.scn.kit && state.scn.kit.drugs === false) return `<p class="muted">${esc(state.scn.kit.note || 'No drugs are available in this setting.')}</p>`;
-    const e = state.eng;
-    const GAX = ['paracetamol', 'dexamethasone', 'ephedrine', 'metaraminol', 'glycopyrronium', 'atropine'];
-    const isGA = !!state.scn.ga;
-    let cats = S.DRUG_CATS.filter((c) => c !== 'Fluids & blood');
-    if (!isGA) { cats = cats.filter((c) => c !== 'Anaesthesia'); cats.splice(cats.indexOf('Specific therapies') + 1, 0, 'Anaesthesia'); }
-    return cats.map((c) => {
-      const ORD = ['propofol', 'fentanyl', 'alfentanil', 'morphine', 'rocuronium', 'suxamethonium', 'sugammadex', 'neostigmine', 'ondansetron', 'dexamethasone', 'paracetamol', 'metaraminol', 'ephedrine', 'glycopyrronium', 'atropine'];
-      const rank = (d) => { const i = ORD.indexOf(d.id); return i < 0 ? 99 : i; };
-      const ds = S.DRUGS.filter((d) => (isGA && GAX.includes(d.id) ? c === 'Anaesthesia' : d.cat === c)).sort((a, b) => (c === 'Anaesthesia' ? rank(a) - rank(b) : 0));
-      if (!ds.length) return '';
-      return `<div class="grp"><h4>${c}</h4>${ds.map((d) => {
+    const e = state.eng, parts = {}, theatre = !!state.scn.ga || state.scn.setting === 'theatre';
+    const drugRow = (d) => {
+      if (!d.cat) return `<div class="drug" data-d="${d.id}"><div class="dn">${esc(d.name)}</div><div class="ctl"><button class="btn sm ${!d.repeat && e.did(d.id) ? 'done' : ''}" data-act="${d.id}">Give${actMark(d)}</button></div></div>`;
         const rate = e.rate(d.id);
         const w = e.p.weight, un = d.bolus ? d.bolus.unit : '';
         const rnd = (v) => (v >= 100 ? Math.round(v) : v >= 10 ? Math.round(v * 10) / 10 : Math.round(v * 100) / 100);
@@ -395,10 +392,15 @@
         else if (d.bolus) bol = d.bolus.doses.map((x) => `<button class="btn sm" data-bolus="${d.id}" data-dose="${x}">${lab(x)}</button>`).join('');
         const inf = d.inf ? `<span class="inf"><input type="number" min="0" max="${d.inf.max}" step="${d.inf.step}" value="${rate || d.inf.presets[0]}" data-infin="${d.id}" aria-label="${d.name} infusion rate"> ${d.inf.unit} <button class="btn sm" data-inf="${d.id}">${rate ? 'Update' : 'Infuse'}</button>${rate ? `<button class="btn sm danger" data-stop="${d.id}">Stop</button>` : ''}</span>` : '';
         return `<div class="drug ${rate ? 'running' : ''}" data-d="${d.id}"><div class="dn">${esc(d.name)} <button class="info" data-info="${d.id}" title="${esc(d.info || '')}" aria-label="Info">i</button>${e.total(d.id) ? `<span class="muted small">given ${+e.total(d.id).toFixed(2)} ${d.bolus ? d.bolus.unit : ''}</span>` : ''}</div><div class="ctl">${bol}${inf}</div><div class="infotext">${esc(d.info || '')}</div></div>`;
-      }).join('')}</div>`;
-    }).join('');
+    };
+    S.Menu.SECS.drugs.forEach(([k, n]) => {
+      const M = S.Menu.DRUG, ord = Object.keys(M), ds = S.DRUGS.filter((d) => (M[d.id] || 'anti') === k).sort((a, b) => ord.indexOf(a.id) - ord.indexOf(b.id)), list = S.Menu.blend(ds, caseActs('drugs', k));
+      if (list.length) parts[k] = { html: `<div class="grp"><h4>${esc(n)}</h4>${list.map(drugRow).join('')}</div>` };
+    });
+    if (theatre && !S.Menu.cur.drugs) S.Menu.cur.drugs = 'anaes';
+    return S.Menu.wrap('drugs', parts, all);
   }
-  function fluidsHTML() {
+  function fluidsHTML(all) {
     if (state.scn.kit && state.scn.kit.fluids === false) return `<p class="muted">${esc(state.scn.kit.note || 'No IV fluids or blood are available in this setting.')}</p>`;
     const e = state.eng;
     const fl = S.FLUIDS.filter((f) => !!f.paed === !!e.p.paed);
@@ -411,33 +413,28 @@
     const running = e.fluidQ.length ? `<div class="grp fluid-running"><h4>Running now</h4>${e.fluidQ.map((r) => `<div class="drug running"><div class="dn">${esc(r.name)} <span class="muted small">${Math.round(r.left)} of ${r.ml} mL left · set ${Math.round(r.ml * 60 / r.dur)} mL/h${r.limited ? ' · limited by IV access' : ''}${e.flags.ivDown || !e.lines.length ? ' · <b class="bad">not running — no working IV access</b>' : ''}</span></div><div class="ctl"><select data-frun="${r.n}" aria-label="Change speed">${opts(r.dur)}</select><button class="btn sm danger" data-fstop="${r.n}">Stop</button></div></div>`).join('')}</div>` : '';
     const sum = Object.entries({ crystalloid: 'crystalloid', colloid: 'colloid', glucose: 'glucose-containing', hypertonic: 'hypertonic saline' }).filter(([k]) => e.fluidIn[k]).map(([k, n]) => `${n} ${Math.round(e.fluidIn[k])} mL`);
     return `${e.p.paed ? `<p class="muted small">Weight ${e.p.weight} kg — volumes are calculated per kg.</p>` : ''}${running}
-      <p class="muted small">Choose a speed for each bag, then Give. Scenario time is compressed (about 1 second per minute), so "over 1 h" runs for about a minute. Small or few cannulas limit how fast fluid can actually run; "stat" assumes a pressure bag or rapid infuser.</p>
-      ${grp('Crystalloids', fl.filter((f) => f.kind === 'crystalloid'))}${grp('Glucose-containing / maintenance', fl.filter((f) => f.kind === 'glucose'))}${grp('Colloids', fl.filter((f) => f.kind === 'colloid'))}${grp('Hypertonic saline', fl.filter((f) => f.kind === 'hypertonic'))}${grp('Blood products', fl.filter((f) => ['rbc', 'ffp', 'plt', 'cryo'].includes(f.kind)))}
-      <div class="fluid-sum">Given so far: ${sum.length ? sum.join(' · ') + ' · ' : ''}red cells ${Math.round(e.fluidIn.rbc / 280)} u · FFP ${Math.round(e.fluidIn.ffp / 270)} u · platelets ${Math.round(e.fluidIn.plt / 250)} · cryo ${Math.round(e.fluidIn.cryo / 100)}<br>Tip: a passive leg raise (Airway &amp; procedures) tests fluid responsiveness without giving fluid.</div>`;
+${S.Menu.wrap('fluids', { cryst: { html: grp('Crystalloids', fl.filter((f) => f.kind === 'crystalloid')) }, blood: { html: grp('Blood products', fl.filter((f) => ['rbc', 'ffp', 'plt', 'cryo'].includes(f.kind))) }, other: { html: grp('Glucose-containing / maintenance', fl.filter((f) => f.kind === 'glucose')) + grp('Colloids', fl.filter((f) => f.kind === 'colloid')) + grp('Hypertonic saline', fl.filter((f) => f.kind === 'hypertonic')) } }, all)}
+      <div class="fluid-sum">Given so far: ${sum.length ? sum.join(' · ') + ' · ' : ''}red cells ${Math.round(e.fluidIn.rbc / 280)} u · FFP ${Math.round(e.fluidIn.ffp / 270)} u · platelets ${Math.round(e.fluidIn.plt / 250)} · cryo ${Math.round(e.fluidIn.cryo / 100)}<br>Tip: a passive leg raise (Airway &amp; procedures) tests fluid responsiveness without giving fluid.</div>
+      <p class="muted small">Choose a speed for each bag, then Give. Scenario time is compressed (about 1 second per minute), so "over 1 h" runs for about a minute. Small or few cannulas limit how fast fluid can actually run; "stat" assumes a pressure bag or rapid infuser.</p>`;
   }
 
-  function actionsHTML() {
+  function actionsHTML(all) {
     const e = state.eng, p = e.p, scn = state.scn;
     const kit = scn.kit || {};
     const ok = (a) => (!kit.actions || kit.actions.includes(a.id)) && (!a.setting || a.setting === scn.setting) && (!a.need || (a.need === 'ventilated' && p.ventilated) || (a.need === 'pregnant' && p.pregnant) || (a.need === 'obstetric' && (p.obstetric || p.pregnant)) || (a.need === 'als' && scn.als) || (a.need === 'longBone' && scn.longBone));
-    const groups = [...new Set(S.ACTIONS.map((a) => a.grp))];
-    // Scenario-specific actions: `show(e)` reveals an action only once the preceding step is done; `repeat` actions show a count instead of a tick.
-    const xa = (scn.extraActions || []).filter((a) => !a.show || a.show(e));
-    const xlab = (a) => (a.repeat ? (e.count(a.id) ? ` (×${e.count(a.id)})` : '') : e.did(a.id) ? ' ✓' : '');
-    const xstage = scn.actionStage ? `<p class="muted small xstage">${esc(scn.actionStage(e) || '')}</p>` : '';
-    const extra = xa.length ? `<div class="grp"><h4>Scenario-specific actions</h4>${xstage}<div class="act-grid">${xa.map((a) => `<button class="btn ${!a.repeat && e.did(a.id) ? 'done' : ''}${a.primary ? ' primary-act' : ''}" data-act="${a.id}">${esc(a.name)}${xlab(a)}</button>`).join('')}</div></div>` : '';
-    const alsBar = scn.als ? `<div class="als-bar ${p.arrested ? 'on' : ''}">${p.arrested ? `CARDIAC ARREST · CPR ${e.flags.cpr ? 'IN PROGRESS' : 'NOT RUNNING'} · ${Math.floor(e.arrestT || 0)} s · shocks ${e.shocks || 0}` : 'Pulse present'}</div>` : '';
+    // The prompt about where the case has got to can give the next step away, so only juniors and tutorials see it.
+    const stageT = scn.actionStage && (scn.tutorial || e.level === 'junior') ? scn.actionStage(e) : '', xstage = stageT ? `<p class="muted small xstage">${esc(stageT)}</p>` : '';
+    const alsBar = scn.als && p.arrested ? `<div class="als-bar ${p.arrested ? 'on' : ''}">${p.arrested ? `CARDIAC ARREST · CPR ${e.flags.cpr ? 'IN PROGRESS' : 'NOT RUNNING'} · ${Math.floor(e.arrestT || 0)} s · shocks ${e.shocks || 0}` : 'Pulse present'}</div>` : '';
     const vent = p.ventilated ? `<div class="grp"><h4>Ventilator</h4>${ventHTML(e, !!scn.ga || !!e.mach)}${e.mach ? '<p class="small muted">FiO₂ is set on the anaesthetic machine (Anaesthetic machine tab).</p>' : ''}</div>` : '';
-    // Vascular access sits straight after the Circulation group (or at the end if that group isn't shown).
-    let accessDone = false;
-    const body = groups.map((g) => {
-      const acts = S.ACTIONS.filter((a) => a.grp === g && ok(a));
-      if (!acts.length) return '';
-      const html = `<div class="grp"><h4>${g}</h4><div class="act-grid">${acts.map((a) => `<button class="btn ${e.did(a.id) ? 'done' : ''}" data-act="${a.id}">${esc(a.name)}${e.did(a.id) ? ' ✓' : ''}</button>`).join('')}</div></div>`;
-      if (g === 'Circulation') { accessDone = true; return html + accessHTML(); }
-      return html;
-    }).join('');
-    return alsBar + extra + vent + body + (accessDone ? '' : accessHTML());
+    const parts = {}, access = accessHTML(); let n = 0;
+    S.Menu.SECS.actions.forEach(([k, name]) => {
+      if (k === 'vent') { if (vent) parts.vent = { html: vent }; return; }
+      const list = S.Menu.blend(S.ACTIONS.filter((a) => (S.Menu.ACTION[a.id] || 'care') === k && ok(a)), caseActs('actions', k)); n += list.length;
+      const html = (k === 'line' ? access : '') + (list.length ? `<div class="grp"><h4>${esc(name)}</h4><div class="act-grid">${list.map(actBtn).join('')}</div></div>` : '');
+      if (html) parts[k] = { html };
+    });
+    if (!S.Menu.cur.actions && p.arrested && scn.als) S.Menu.cur.actions = 'als';
+    return alsBar + xstage + S.Menu.wrap('actions', parts, all, n <= 18 && !vent);
   }
   // Vascular access: current lines as colour-coded badges, plus gauge choices for the next cannula (max 3 IV + 1 IO).
   function accessHTML() {
@@ -493,19 +490,15 @@
     const ie = $('[data-vent-ie]', body); if (ie) ie.onchange = () => guard() && e.setVent('ventIE', ie.value);
   }
   S.Vent = { html: ventHTML, wire: ventWire };
-  function invHTML() {
+  function invHTML(all) {
     const scn = state.scn, inv = scn.inv || {};
     if (scn.kit && scn.kit.inv === false) return `<p class="muted">${esc(scn.kit.note || 'No investigations are available in this setting.')}</p>`;
     const cts = inv.ct || [], pocus = inv.pocus || [];
-    return `<div class="grp"><h4>Request</h4><div class="inv-list">
-      <button class="btn" data-inv="gas">Blood gas (point-of-care, ~5 s)</button>
-      <button class="btn" data-inv="bloods">Lab bloods &amp; cultures (~20 s)</button>
-      <button class="btn" data-inv="ecg">12-lead ECG</button>
-      <button class="btn" data-inv="cxr">Portable chest X-ray (~15 s)</button>
-      ${pocus.length ? '<button class="btn" data-inv="pocus">Point-of-care ultrasound</button>' : ''}
-      ${cts.map((c, i) => `<button class="btn" data-inv="ct" data-i="${i}">${esc(c.label)} (~40 s)</button>`).join('')}
-      </div></div>
-      <div class="grp results"><h4>Results</h4>${state.results.length ? state.results.map((r, i) => `<button class="btn sm" data-res="${i}">${esc(r.name)} · ${r.at}</button>`).join('') : '<span class="muted small">No results yet.</span>'}</div>`;
+    const b = (k, t, i) => `<button class="btn" data-inv="${k}"${i == null ? '' : ` data-i="${i}"`}>${t}</button>`;
+    const base = { bed: [['gas', 'Blood gas (point-of-care, ~5 s)'], ['ecg', '12-lead ECG'], pocus.length ? ['pocus', 'Point-of-care ultrasound'] : null], lab: [['bloods', 'Lab bloods &amp; cultures (~20 s)']], img: [['cxr', 'Portable chest X-ray (~15 s)'], ...cts.map((c, i) => ['ct', `${esc(c.label)} (~40 s)`, i])] };
+    const res = `<div class="grp results"><h4>Results</h4>${state.results.length ? state.results.map((r, i) => `<button class="btn sm" data-res="${i}">${esc(r.name)} · ${r.at}</button>`).join('') : '<span class="muted small">No results yet.</span>'}</div>`;
+    const parts = {}; S.Menu.SECS.inv.forEach(([k, n]) => { const list = S.Menu.blend(base[k].filter(Boolean).map((x) => ({ id: x[0] + (x[2] == null ? '' : x[2]), html: b(...x) })), caseActs('inv', k)); parts[k] = { html: `<div class="grp"><h4>${esc(n)}</h4><div class="act-grid">${list.map((x) => x.html || actBtn(x)).join('')}</div></div>` }; });
+    return res + S.Menu.wrap('inv', parts, all, true);
   }
   // Keep the ABCDE exam consistent with airway interventions made during the scenario
   // (scenario exam text is written for the patient as they arrive).
@@ -566,6 +559,7 @@
     $$('[data-fluid]', body).forEach((b) => (b.onclick = () => { if (!guard()) return; const sel = $(`[data-fdur="${b.dataset.fluid}"]`, body); e.giveFluid(b.dataset.fluid, sel ? +sel.value : undefined); }));
     $$('[data-frun]', body).forEach((x) => (x.onchange = () => e.setFluidDur(x.dataset.frun, +x.value)));
     $$('[data-fstop]', body).forEach((b) => (b.onclick = () => e.stopFluid(b.dataset.fstop)));
+    $$('[data-msec]', body).forEach((x) => (x.onclick = () => { S.Menu.cur[x.dataset.mtab] = x.dataset.msec; renderTab(); body.scrollTop = 0; const y = $(`[data-msec="${x.dataset.msec}"]`, body); if (y) y.focus({ preventScroll: true }); }));
     $$('[data-act]', body).forEach((b) => (b.onclick = () => guard() && e.doAction(b.dataset.act)));
     $$('[data-line]', body).forEach((b) => (b.onclick = () => guard() && e.siteLine(b.dataset.line)));
     ventWire(body, e, guard);

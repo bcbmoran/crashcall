@@ -248,7 +248,7 @@
     id: 'em-community-bls', title: 'Collapse in a supermarket (BLS + AED)', field: 'EM', shock: 'Cardiogenic (arrest)', difficulty: 1, setting: 'community', als: true, arrestLimit: 480, noCprLimit: 60, satArrest: 0.4, arrestMsg: 'He is unresponsive and not breathing normally. Get help: call 999 and start CPR.',
     stem: 'You are off duty, queueing at a supermarket checkout, when the man in front of you (about 55) collapses to the floor. Other shoppers are staring. There is no hospital equipment — only you, your phone, and the people around you.',
     patient: { age: 55, sex: 'M', weight: 90, rhythm: 'vf', noMonitor: true, effort: 0, gcs: 3, look: { gown: false } },
-    kit: noKit('Off duty in a supermarket — no drugs, fluids or investigations. Use the scenario actions and CPR.', ['cpr', 'airway_manoeuvre']),
+    kit: noKit('Off duty in a supermarket — no drugs, fluids or investigations. Use Airway & procedures.', ['cpr', 'airway_manoeuvre']),
     extraActions: [
       { id: 'cb_safe', name: 'Check for danger; shake and shout' },
       { id: 'cb_breath', name: 'Open airway; look/listen/feel for breathing (≤ 10 s)' },

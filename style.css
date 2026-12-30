@@ -439,3 +439,13 @@ table.lb tr.me { background: color-mix(in srgb, var(--good) 14%, transparent); f
 .cert-row input { padding: 5px 8px; border: 1px solid var(--border); border-radius: 6px; min-width: 220px; font: inherit; background: var(--surface); color: var(--text); }
 .cert-list { list-style: none; padding: 0; margin: 6px 0; }
 .cert-list li { padding: 4px 0; border-bottom: 1px dashed var(--border); }
+
+/* ---------- sections inside the action tabs (menus.js) ---------- */
+.msecs { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 6px; padding: 2px 0 10px; margin-bottom: 4px; background: var(--surface); }
+.msecs button { font: inherit; font-size: .84rem; font-weight: 600; min-height: 36px; padding: 4px 12px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface2); color: var(--text); cursor: pointer; }
+.msecs button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.msecs button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.msec[hidden] { display: none; }
+.act-grid { grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); }
+@media (pointer: coarse) { .msecs button { min-height: 40px; } }
+@media (max-width: 760px) { .msecs { gap: 6px 5px; } .msecs button { padding: 4px 10px; font-size: .8rem; flex: 1 0 auto; } }

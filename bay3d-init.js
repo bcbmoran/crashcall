@@ -70,6 +70,7 @@
     trace(id, h) { const c = $(id === 'monitor' ? '#monitor' : '#gasMonitor'); if (!h || !c || !c.offsetParent && !c.getClientRects().length || h.v > 1 || h.v < 0) return false; const r = c.getBoundingClientRect(); c.dispatchEvent(new MouseEvent('click', { clientX: r.left + h.u * r.width, clientY: r.top + h.v * r.height })); return !$('#modal').hidden; },
     pick(id, h) {
       if (id === 'monitor' || id === 'machine') { const B = this.bay; if (B.vn === id && this.trace(id, h)) return; if (id === 'machine' && B.vn === 'machine') { this.openTab($('#ctlTabs [data-tab="ga"]').hidden ? $('#ctlTabs [data-tab="mach"]').hidden ? 'actions' : 'mach' : 'ga'); return; } B.look(B.vn === id ? 'bed' : id); return; }
+      if (id === 'defib' && S.Menu) S.Menu.cur.actions = this.bay.scn.als ? 'als' : 'circ';
       this.openTab({ patient: 'exam', drugs: 'drugs', pumps: 'fluids', pocus: 'inv', defib: 'actions' }[id]);
     },
     hover(h, x, y) { const t = this.tip; $('.bay3d-canvas').style.cursor = h ? 'pointer' : ''; if (!h) { t.hidden = true; return; } const v = this.bay.vn, a = { patient: 'Examine', monitor: v === 'monitor' ? 'Step back' : 'Look closer', machine: v === 'machine' ? 'Settings' : 'Look closer', drugs: 'Open drugs', pumps: 'Open fluids', pocus: 'Open investigations', defib: 'Open procedures' }[h.id]; t.textContent = `${h.label}: ${a.toLowerCase()}`; t.hidden = false; t.style.left = Math.min(innerWidth - 230, x + 14) + 'px'; t.style.top = y + 16 + 'px'; },
