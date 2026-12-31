@@ -74,9 +74,9 @@
     exam: (e) => ({
       A: 'Patent. Speaking in short sentences, confused.',
       B: `RR ${e.p.rr}, SpO₂ ${e.p.spo2}%. Chest clear, equal air entry, no added sounds.`,
-      C: `HR ${e.p.hr}, warm peripheries, bounding pulses, CRT 2 s. Heart sounds normal, JVP not seen. Urine output 10 mL in the last hour.`,
+      C: `HR ${e.p.hr}, warm peripheries, bounding pulses, CRT 2 s. Heart sounds normal, JVP not seen. ${e.hasCatheter() ? 'Catheter draining only small volumes.' : 'Has passed very little urine today.'}`,
       D: `GCS 14 (E4 V4 M6), disorientated to time. Capillary glucose ${e.p.glucose.toFixed(1)}. Pupils equal & reactive.`,
-      E: `T ${e.p.temp.toFixed(1)} °C. Left renal angle and suprapubic tenderness. Catheter: cloudy, offensive urine. No rash, no meningism.`,
+      E: `T ${e.p.temp.toFixed(1)} °C. Left renal angle and suprapubic tenderness. Urine cloudy and offensive. No rash, no meningism.`,
     }),
     inv: {
       bloods: (e) => labs(e, { wcc: 21.6, neut: 19.2, plt: 128, crp: 286, urea: 14.1, cr: 196, egfr: 22, bili: 24 }),
