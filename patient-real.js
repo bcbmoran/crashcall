@@ -77,7 +77,7 @@
 
   const SIDE = (scn) => { if (scn.drainSide) return scn.drainSide; const s = (scn.title + ' ' + scn.stem).toLowerCase(), m = /\b(left|right)\b[^.;]{0,28}\b(chest|thora|haemothorax|pneumothorax|subclavian|side of (his|her) chest)/.exec(s); return m && m[1] === 'right' ? 'R' : 'L'; };
   // Where an injury is, when the scenario just says "wound"
-  const WOUND = { 'em-tbi': 'scalpR', 'em-sdh-doac': 'scalpL', 'em-facial-trauma': 'face', 'em-stab-haemothorax': 'chestLatL', 'em-open-ptx': 'chestLatR', 'em-stab-tamponade': 'parasternalL', 'em-stab-abdomen': 'luq', 'em-pea-arrest': 'dressing', 'em-elderly-trauma': 'grazeL', 'paed-trauma': 'grazeL' };
+  const WOUND = { 'em-tbi': 'scalpR', 'paed-head-injury': 'scalpR', 'em-sdh-doac': 'scalpL', 'em-facial-trauma': 'face', 'em-stab-haemothorax': 'chestLatL', 'em-open-ptx': 'chestLatR', 'em-stab-tamponade': 'parasternalL', 'em-stab-abdomen': 'luq', 'em-pea-arrest': 'dressing', 'em-elderly-trauma': 'grazeL', 'paed-trauma': 'grazeL' };
 
   // Signs that sit on the skin (clipped to exposed skin by the mask)
   function skinSigns(R, eng, scn) {

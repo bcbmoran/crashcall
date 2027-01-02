@@ -24,20 +24,20 @@
   // case actions: a section of Airway & procedures, or d:<section> for a drug, i:<section> for a test
   const EXTRA = split({
     air: `pa_vl oxy_mask pa_optimise pa_declare pb_sad pc_mask pd_declare pd_fona ae_afoi tca_airway ch_cough ch_backblows ch_abdo ch_sweep ch_magill cb_breath pc_cough pc_back pc_chest pc_abdo pc_sweep pc_rescue pc_magill pb_airway nb_airway nb_2person nb_sga nb_ett
-      ob_vl ob_mask ob_cricoid_off ob_declare ob_sad ob_wake ob_proceed ft_suction ft_npa ft_plan ft_pack nls_airway pbr_stop`,
+      ob_vl ob_mask ob_cricoid_off ob_declare ob_sad ob_wake ob_proceed ft_suction ft_npa ft_plan ft_pack nls_airway pbr_stop dr_vent5`,
     br: 'niv_cpap tca_thoracostomy ob_nasal pb_rescue nb_inflation nb_vent as_capno op_vent_seal op_three op_occlusive op_burp op_drain_wound fc_cpap br_stimulate br_suction br_cpap pls_rescue nls_inflation nls_vent o2_open_cylinder o2_low_flow o2_portable pw_handvent ev_o2 burn_escharotomy',
     circ: 'clamshell tca_haem tca_thoracotomy tca_aortic cr_prefluid position_embolus pw_pulse',
     line: 'pb_io pv_io nb_access ob_iv_above pls_io nls_uvc aspirate_cvc',
     als: 'cl_mcpr cb_aed_on cb_shock pb_pads vt_pads nb_comp nls_comp ob_declare_arrest ob_pmcs_prep ob_pmcs ob_transfer',
-    care: `sit_up ad_sit ad_catheter ad_bowel tss_remove tbi_headup burn_cover hf_irrigate op_ppe av_immob supine cb_safe cb_recovery nb_clock nb_warm nls_dry ob_lateral ob_catheter as_temp ft_sit sa_cover sa_reduce sa_probe ci_warm ci_log cr_release hy_insulate hy_internal hy_handling croup_calm remove_warming`,
+    care: `sit_up ad_sit ad_catheter ad_bowel tss_remove tbi_headup burn_cover hf_irrigate op_ppe av_immob supine cb_safe cb_recovery nb_clock nb_warm nls_dry ob_lateral ob_catheter as_temp ft_sit sa_cover sa_reduce sa_probe ci_warm ci_log cr_release hy_insulate hy_internal hy_handling croup_calm remove_warming dr_drain dr_dry hi_headup mc_headup`,
     ot: 'ob_lud ob_uterotonic ob_deliver ob_maintain lighten_anaesthesia check_agent refill_vaporiser start_tiva fire_o2_off fire_drapes fire_extinguish o2_tiva pw_torch pw_monitor pw_pumps ev_declare ev_pack ev_tiva ev_monitor ev_go',
     team: `pa_senior toxbase ct_surgeon ae_ent thrombectomy tbi_neuro sdh_neuro fem_ortho gynae burn_refer hf_tox op_tox av_tox ophth_ref cl_ecpr cl_complete ch_review cb_999 cb_aed pv_cardio pvt_cardio nb_parents nb_convey nb_nicu ob_senior ob_haem ob_eclampsia_call ob_plan
-      ft_maxfax fc_fix sp_ir tp_obs tp_cs ba_cardiothoracic ci_spinal cr_fasciotomy cr_renal vt_expert hy_ecpr o2_estates pw_estates`,
-    'd:heart': 'ba_impulse', 'd:bleed': 'acs_load aspirin_load doac_reverse af_anticoag tp_antid', 'd:elec': 'iv_potassium add_kcl add_dex hf_gel hf_local', 'd:neuro': 'tbi_osmo dka_hts',
+      ft_maxfax fc_fix sp_ir tp_obs tp_cs ba_cardiothoracic ci_spinal cr_fasciotomy cr_renal vt_expert hy_ecpr o2_estates pw_estates hi_neuro hi_transfer hi_safeguard mc_public`,
+    'd:heart': 'ba_impulse', 'd:bleed': 'acs_load aspirin_load doac_reverse af_anticoag tp_antid', 'd:elec': 'iv_potassium add_kcl add_dex hf_gel hf_local', 'd:neuro': 'tbi_osmo dka_hts hi_osmo mc_osmo',
     'd:anaes': 'iv_opioid fem_block fc_block ob_sugammadex ba_analgesia_plan', 'd:lung': 'ae_icatibant',
     'd:anti': 'digifab pabrinex ciwa tss_clinda tss_ivig burn_hydroxo op_oxime av_vipera drop_timolol drop_apra drop_pilo drop_pilo_fellow drop_steroid drop_dilate as_naloxone sa_tetanus',
-    'i:bed': 'icd_check rv_leads ae_nasendo eye_exam tonometry nb_hr nb_sats nb_glucose nls_hr ob_reflexes ob_ctg as_confirm tp_fetal ci_vc vt_adverse hy_temp core_temp croup_examine fire_assess',
-    'i:lab': 'hcg ob_mg_level cr_k', 'i:img': 'cta',
+    'i:bed': 'icd_check rv_leads ae_nasendo eye_exam tonometry nb_hr nb_sats nb_glucose nls_hr ob_reflexes ob_ctg as_confirm tp_fetal ci_vc vt_adverse hy_temp core_temp croup_examine fire_assess dr_temp dr_neck',
+    'i:lab': 'hcg ob_mg_level cr_k mc_lp', 'i:img': 'cta',
   });
   const DRUG = split({
     press: 'noradrenaline metaraminol phenylephrine ephedrine vasopressin adrenaline dobutamine milrinone isoprenaline',
@@ -56,6 +56,7 @@
     'paed-status': ['head'], 'paed-trauma': ['abdo trauma'], 'paed-dka': ['head'], 'em-dissection': ['aorta'], 'em-htn-emergency': ['head'], 'em-alcohol-withdrawal': ['head'], 'em-crohns-sepsis': ['abdo'], 'em-cap-hypoxia': ['chest'], 'em-stroke': ['head'], 'em-tbi': ['head csp'], 'em-sdh-doac': ['head'],
     'em-elderly-trauma': ['trauma head chest abdo'], 'em-femur': ['limb'], 'em-angle-closure': ['head'], 'em-asystole-hypoxia': ['head'], 'em-facial-trauma': ['head csp'], 'em-open-ptx': ['chest trauma'], 'em-flail-chest': ['chest abdo trauma'], 'em-splenic': ['abdo chest trauma'],
     'em-trauma-pregnancy': ['trauma abdo'], 'em-blunt-aortic': ['aorta chest trauma'], 'em-stab-abdomen': ['abdo trauma'], 'em-cord-injury': ['csp head'], 'em-crush': ['trauma head chest abdo'], 'em-hypothermic-arrest': ['head'],
+    'em-drowning': ['head csp'], 'paed-head-injury': ['head csp'], 'paed-meningococcal': ['head'],
   };
   const scan = (id, req) => (SCANS[id] || []).findIndex((x) => x.split(' ').includes(req)); // -1: not this case's scan
   const hash = (s) => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };

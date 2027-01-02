@@ -26,6 +26,7 @@
     'paed-nls': [[/Compressions/, ...f((x, e) => x.vent && !x.comp && e.p.hr >= 60, 'the heart rate had already recovered')]], 'neo-arni': [[/compressions/, ...f((x, e) => x.vent && e.p.hr >= 60, 'the heart rate had already recovered')]],
     'em-cathlab-vf': [[/stacked shocks/, rosc, R]], 'an-qrh-vf-arrest': [[/CPR|Defibrillate|Adrenaline/, rosc, R]], 'paed-vf': [[/CPR/, ...f((x, e) => e.did('rosc') && !e.p.arrested && !e.did('cpr_on'), R)], [/^Shock|3rd shock/, rosc, R]], 'em-pea-arrest': [[/CPR|Adrenaline/, rosc, R]],
     'paed-arrest': [[/Do not shock/, no, D], [/rescue breaths|CPR|Adrenaline/, rosc, R]], 'paed-bls-ward': [[/rescue breaths|compressions/, rosc, R]], 'em-asystole-hypoxia': [[/^Continuous|Confirm asystole|^Adrenaline/, rosc, R]], 'em-community-bls': [[/CPR/, rosc, R]],
+    'em-drowning': [[/^5 initial|^Continue|^Adrenaline/, rosc, R]], 'paed-meningococcal': [[/No lumbar/, no, D]],
   };
   // ---- debrief: "Oxygen in this case" ----
   // WHY: adult cases where oxygen is a required step although SpO₂ starts at 94% or more on air

@@ -9,7 +9,7 @@
   const SETS = [
     { id: 'adult', title: 'Adult', page: G + 'adult-advanced-life-support-guidelines', items: [
       ['Adult in-hospital resuscitation', F + '2025-10/Adult%20in%20hospital%20algorithm%202025.pdf', ['em-pea-arrest', 'em-choking-adult']],
-      ['Adult advanced life support (ALS)', F + '2025-10/Adult%20ALS%20algorithm%202025.pdf', ['an-qrh-vf-arrest', 'em-pea-arrest']],
+      ['Adult advanced life support (ALS)', F + '2025-10/Adult%20ALS%20algorithm%202025.pdf', ['an-qrh-vf-arrest', 'em-pea-arrest', 'em-drowning']],
       ['Adult bradyarrhythmia', F + '2025-10/Adult%20bradyarrhythmia%202025.pdf', ['em-chb', 'an-lap-brady', 'em-inferior-rv', 'em-bb-overdose']],
       ['Adult tachyarrhythmia (V3, March 2026)', F + '2026-03/Adult%20tachyarrhythmia%20algorithm%20V3%20March%202026.pdf', ['em-unstable-svt', 'em-stable-svt', 'em-stable-af', 'em-preexcited-af', 'icu-electrical-storm', 'em-torsades']],
       ['Adult post-resuscitation care', F + '2025-12/Adult%20post-resuscitation%20care%202025%20Nov%20V2.pdf', ['an-qrh-post-rosc']],
@@ -25,7 +25,7 @@
       ['Paediatric advanced life support', F + '2025-10/Paediatric%20advanced%20life%20support%20algorithm%202025.pdf', ['paed-arrest', 'paed-vf']],
       ['Paediatric cardiac arrhythmias', F + '2025-10/Paediatric%20arrhythmia%20algorithm%202025.pdf', ['paed-svt', 'paed-vt', 'paed-brady']],
       ['Paediatric choking', F + '2025-10/Paediatric%20choking%20algorithm%202025.pdf', ['paed-choking']],
-      ['Paediatric emergency chart', F + '2026-02/RCUK%20G2025%20PAED%20PET%20Feb%2026%20V3.pdf', ['paed-anaphylaxis', 'paed-status', 'paed-septic-shock']],
+      ['Paediatric emergency chart', F + '2026-02/RCUK%20G2025%20PAED%20PET%20Feb%2026%20V3.pdf', ['paed-anaphylaxis', 'paed-status', 'paed-septic-shock', 'paed-meningococcal']],
       ['Paediatric emergency algorithms & resources (booklet, Feb 2026)', F + '2026-02/RCUK%20Paediatric%20emergency%20algorithms%20and%20resources%20Feb%2026%20V6.pdf'],
     ] },
     { id: 'newborn', title: 'Newborn', page: G + 'newborn-resuscitation-and-support-transition-infants-birth', items: [
