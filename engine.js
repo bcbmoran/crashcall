@@ -66,7 +66,7 @@
   S.HARM_FX = [
     [/crystalloid.*(haemorrhag|bleed|trauma|obstetric)|crystalloid in variceal|More than 10 mL\/kg crystalloid/i, (e) => { e.p.coag = Math.min(1.5, e.p.coag + 0.25); e.p.bleed *= 1.15; return 'dilutional coagulopathy — bleeding faster'; }],
     [/fluid.*(cardiogenic|pulmonary oedema|ARDS|leaky|neurogenic|fluid overload)|60 mL\/kg fluid/i, (e) => { e.p.pulmOedema = Math.min(1, e.p.pulmOedema + 0.18); return 'pulmonary oedema worsening — oxygenation falling'; }],
-    [/Vasopressor used as a substitute/i, (e) => { e.p.lacGen = (e.p.lacGen || 0) + 0.0006; e.p.bleed *= 1.1; return 'peripheral vasoconstriction while still bleeding — lactate rising'; }],
+    [/Vasopressor used as a substitute/i, (e) => { e.p.lacHarm = (e.p.lacHarm || 0) + 0.0006; e.p.bleed *= 1.1; return 'peripheral vasoconstriction while still bleeding — lactate rising'; }],
     [/(CT|Transfer).*(hypotens|unstable|shocked|instability)/i, (e) => { e.after(15, (en) => { if (en.outcome) return; en.p.contract *= 0.92; en.p.lactate += 1; en.p.vol = Math.max(0.3, en.p.vol - 0.04); en.say('In the scanner, away from resuscitation, the patient deteriorates.', 'bad'); }); return 'the patient deteriorates during the transfer'; }],
     [/Waiting for a CXR before decompressing/i, (e) => { e.p.obstruct = Math.min(0.9, e.p.obstruct + 0.12); return 'tension worsening while waiting'; }],
     [/positive-pressure ventilation in acute RV failure/i, (e) => { e.p.obstruct = Math.min(0.9, e.p.obstruct + 0.2); e.anaesSuppress = Math.max(e.anaesSuppress, 0.65); return 'loss of sympathetic drive and raised intrathoracic pressure — the RV is failing'; }],
@@ -804,15 +804,15 @@
       if (this.mach) S.Theatre.tick(this, dt);
       if (this.outcome) return;
       this.haemo(dt, false);
-      // lactate
+      // lactate. lacGen = production by a disease process still running (untreated sepsis, seizure, MH): while it runs, lactate cannot clear.
       const do2 = p.co * 1.34 * p.hb * p.sa;
       p.do2 = do2;
       const need = 680 * p.vo2 * (p.coRef / 5.6);
       if (do2 < need) p.lactate += ((need - do2) / need) * 0.09 * dt;
-      else if (do2 > need * 1.25) p.lactate -= (p.lactate - 1) * 0.003 * dt;
+      else if (do2 > need * 1.25 && p.lacGen < 0.0003) p.lactate -= (p.lactate - 1) * 0.003 * dt;
       if (p.map < p.mapNormal * 0.67 && !p.arrested) p.lactate += 0.01 * dt;
       if (p.arrested) p.lactate += 0.02 * dt;
-      p.lactate = clamp(p.lactate + this.L.prog * p.lacGen * dt, 0.5, 25);
+      p.lactate = clamp(p.lactate + this.L.prog * (p.lacGen + (p.lacHarm || 0)) * dt, 0.5, 25);
 
       // ---- outcome checks ----
       const arrestRhythm = ARREST_RHYTHMS.includes(p.rhythm) || (p.rhythm === 'vt' && p.pulseless);
